@@ -11,7 +11,7 @@ export default function TestimonialsSection() {
 
   return (
     <section
-      className="bg-section-warm bg-linear-to-b from-section-warm to-cream py-14 sm:py-16 lg:py-20"
+      className="bg-section-warm bg-linear-to-b from-section-warm to-cream pt-14 pb-4 sm:pt-16 sm:pb-5 lg:pt-20 lg:pb-6"
       aria-labelledby="testimonials-heading"
     >
       <div className="mx-auto w-full max-w-[1360px] px-6 sm:px-10 lg:px-14 xl:px-16">

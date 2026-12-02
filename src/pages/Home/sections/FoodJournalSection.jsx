@@ -8,7 +8,7 @@ export default function FoodJournalSection() {
   return (
     <section
       id="food-journal"
-      className="bg-section-warm bg-linear-to-b from-section-warm to-cream py-14 sm:py-16 lg:py-20"
+      className="bg-section-warm bg-linear-to-b from-cream to-section-warm pt-6 pb-14 sm:pt-7 sm:pb-16 lg:pt-8 lg:pb-20"
       aria-labelledby="food-journal-heading"
     >
       <div className="mx-auto w-full max-w-[1360px] px-6 sm:px-10 lg:px-14 xl:px-16">
@@ -46,7 +46,7 @@ export default function FoodJournalSection() {
                   />
                 </Link>
 
-                <div className="flex flex-1 flex-col p-6">
+                <div className="flex flex-1 flex-col px-6 pt-6 pb-3">
                   <h3 className="font-dm-display text-[1.12rem] leading-snug font-normal text-journal-title">
                     <Link
                       to={to}
@@ -60,15 +60,15 @@ export default function FoodJournalSection() {
                     {article.description}
                   </p>
 
-                  <div className="mt-auto pt-4">
-                    <div className="border-t-2 border-journal-divider pt-3.5">
+                  <div className="mt-auto pt-3">
+                    <div className="border-t-2 border-journal-divider pt-1.5">
                       <Link
                         to={to}
-                        className="inline-flex min-h-[44px] items-center gap-2 font-sans text-base font-semibold text-journal-link transition-colors hover:text-maroon focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
+                        className="inline-flex min-h-[32px] items-center gap-1.5 font-footer text-sm font-bold text-journal-link transition-colors hover:text-maroon focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
                       >
                         <span>Read Full Story</span>
                         <ArrowRight
-                          size={18}
+                          size={14}
                           strokeWidth={2.2}
                           aria-hidden="true"
                         />

@@ -5,11 +5,11 @@ export default function BrandIntroductionSection() {
 
   return (
     <section
-      className="bg-cream py-14 sm:py-16 lg:py-20"
+      className="bg-section-warm bg-linear-to-b from-section-warm to-cream pt-6 pb-14 sm:pt-7 sm:pb-16 lg:pt-8 lg:pb-20"
       aria-labelledby="brand-intro-heading"
     >
       <div className="mx-auto w-full max-w-[1360px] px-6 sm:px-10 lg:px-14 xl:px-16">
-        <div className="grid items-center gap-10 lg:grid-cols-2 lg:items-start lg:gap-14">
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
           {/* Left — Image + floating badge */}
           <div className="relative">
             <div className="overflow-hidden rounded-tl-[140px] rounded-tr-none rounded-br-none rounded-bl-none">
@@ -17,15 +17,15 @@ export default function BrandIntroductionSection() {
                 src={intro.image}
                 alt={intro.imageAlt}
                 width="900"
-                height="950"
+                height="750"
                 loading="lazy"
-                className="aspect-[0.95] w-full object-cover"
+                className="aspect-[1.2] w-full object-cover lg:aspect-auto lg:h-[clamp(380px,32vw,480px)]"
               />
             </div>
 
             {/* Badge — half overlapping image bottom-right */}
             {intro.badge && (
-              <div className="absolute -right-3 bottom-12 z-10 flex h-[96px] w-[96px] -rotate-[10deg] flex-col items-center justify-center rounded-full border-4 border-cream bg-accent-red text-center sm:-right-5 sm:h-[100px] sm:w-[100px] lg:-right-10 lg:bottom-14">
+              <div className="absolute -right-3 bottom-8 z-10 flex h-[96px] w-[96px] -rotate-[10deg] flex-col items-center justify-center rounded-full border-4 border-cream bg-accent-red text-center sm:-right-5 sm:h-[100px] sm:w-[100px] lg:-right-10 lg:bottom-10">
                 <span className="font-serif text-[0.7rem] text-paper">
                   Made with
                 </span>
@@ -40,7 +40,7 @@ export default function BrandIntroductionSection() {
           </div>
 
           {/* Right — Copy */}
-          <div className="relative lg:pt-8">
+          <div className="relative">
             {/* Decorative large E watermark */}
             <span
               className="pointer-events-none absolute -top-6 right-0 select-none font-serif text-[12rem] leading-none font-light text-line/30 sm:text-[14rem] lg:-top-10 lg:right-4 lg:text-[16rem]"
@@ -76,8 +76,10 @@ export default function BrandIntroductionSection() {
 
             {/* Quote */}
             {intro.quote && (
-              <blockquote className="mt-8 border-l border-brand-red py-0.5 pl-4 font-serif text-base leading-snug italic text-brand-red sm:text-lg lg:mt-14">
-                {intro.quote}
+              <blockquote className="mt-8 border-l border-brand-red py-0.5 pl-4 font-dm-text text-base font-normal leading-snug italic text-brand-red sm:text-lg">
+                &ldquo;Less preparation hassle.More traditional flavours.
+                <br />
+                More variety on your table.&rdquo;
               </blockquote>
             )}
           </div>

@@ -33,7 +33,7 @@ export default function FeaturedProductsSection() {
   return (
     <section
       id="featured-products"
-      className="bg-cream py-12 sm:py-16 lg:py-20"
+      className="bg-section-warm bg-linear-to-b from-section-warm to-cream pt-12 pb-6 sm:pt-16 sm:pb-7 lg:pt-20 lg:pb-8"
     >
       <div className="mx-auto w-full max-w-[1360px] px-6 sm:px-10 lg:px-14 xl:px-16">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center sm:gap-6">

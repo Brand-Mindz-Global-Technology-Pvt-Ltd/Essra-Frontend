@@ -153,3 +153,11 @@
   src: url('../assets/fonts/manrope-700-normal.ttf') format('truetype');
 }
 
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/dm-sans-700-normal.ttf') format('truetype');
+}
+

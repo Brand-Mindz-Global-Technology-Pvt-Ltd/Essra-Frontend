@@ -7,7 +7,7 @@ export default function ShopByCategorySection() {
   const [params] = useSearchParams();
   return (
     <section
-      className="shop-categories border-b border-line/60 bg-cream py-10 sm:py-12"
+      className="shop-categories border-b border-line/60 bg-section-warm bg-linear-to-b from-section-warm to-cream py-10 sm:py-12"
       aria-labelledby="categories-heading"
     >
       <div className="mx-auto w-full max-w-[1360px] px-6 sm:px-10 lg:px-14 xl:px-16">
