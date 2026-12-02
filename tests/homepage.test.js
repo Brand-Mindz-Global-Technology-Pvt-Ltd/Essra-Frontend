@@ -102,6 +102,34 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
       ),
     );
 
+    const heroSlides = document.querySelectorAll('.hero-image img');
+    assert.equal(heroSlides.length, 4);
+    assert.equal(heroSlides[0].getAttribute('aria-hidden'), 'false');
+    assert.equal(heroSlides[1].getAttribute('aria-hidden'), 'true');
+    assert.equal(document.querySelectorAll('.hero-image button').length, 0);
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5100));
+    });
+    assert.equal(heroSlides[0].getAttribute('aria-hidden'), 'true');
+    assert.equal(heroSlides[1].getAttribute('aria-hidden'), 'false');
+
+    const combo = document.querySelector('[aria-label="Combo offers"]');
+    const comboImages = combo.querySelectorAll('article img');
+    assert.equal(new Set([...comboImages].map((img) => img.src)).size, 3);
+    assert.equal(comboImages[1].getAttribute('aria-hidden'), 'false');
+    await act(async () => {
+      combo.querySelector('[aria-label="Next combo offer"]').click();
+    });
+    assert.equal(comboImages[2].getAttribute('aria-hidden'), 'false');
+    await act(async () => {
+      combo.querySelector('[aria-label="Previous combo offer"]').click();
+    });
+    assert.equal(comboImages[1].getAttribute('aria-hidden'), 'false');
+    await act(async () => {
+      combo.querySelector('[aria-label="Show offer 1"]').click();
+    });
+    assert.equal(comboImages[0].getAttribute('aria-hidden'), 'false');
+
     await act(async () => {
       document.querySelector('[aria-label="Add Samba Rava to cart"]').click();
     });

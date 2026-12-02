@@ -15,14 +15,16 @@ import manathakkaliIngImg from '@/assets/home/Manathakkali.webp';
 import agathiIngImg from '@/assets/home/Agathi Leaf.webp';
 import dosaComboBanner from '@/assets/home/images/combo-offers/dosa-combo-banner.jpg';
 import offerImage from '@/assets/home/Group 1437257017.webp';
+import megaSuperSaverImage from '@/assets/home/Mega-Super-Saver.webp';
+import traditionalTasteImage from '@/assets/home/Traditional-Taste.webp';
 import processFarmer from '@/assets/home/authentic_indian_farmer_in_traditional_attire_standing_in_lush_organic_green 1.webp';
 import processSelection from '@/assets/home/close_up_shot_of_hands_carefully_sorting_and_inspecting_fresh_vibrant_green 1.webp';
 import processDrying from '@/assets/home/traditional_hygienic_shade_drying_process_of_fresh_aromatic_green_culinary 1.webp';
 import processMilling from '@/assets/home/artisanal_stone_grinding_and_milling_process_fine_textured_vibrant_natural 1.webp';
 import processPacking from '@/assets/home/Group 1437256993.webp';
 
-// Re-export introductionImage as signatureImage (same spice composition photo)
-const signatureImage = introductionImage;
+// Light wood spice composition used by the signature product banner.
+const signatureImage = processPacking;
 // Re-export heroImage for journal cards
 const heroMealImage = heroImage;
 
@@ -44,6 +46,20 @@ export const home = {
     buttonText: 'Explore Products',
     buttonUrl: '/?shop=all#featured-products',
     image: heroImage,
+    slides: [
+      {
+        image: heroImage,
+        alt: 'Traditional Indian thali with chapatis, puris, rice and curries',
+      },
+      {
+        image: dosaComboBanner,
+        alt: 'ESSRA dosa and chutney powder breakfast combo',
+      },
+      {
+        image: offerImage,
+        alt: 'ESSRA traditional dosa and chutney powder range',
+      },
+    ],
     imageAlt:
       'Traditional Indian thali meal with chapatis, puris, saffron pulao, curries and ESSRA Whole Wheat Chapati pack',
   },
@@ -84,29 +100,30 @@ export const home = {
     },
     {
       id: 'breakfast-trio',
-      eyebrow: 'EVERYDAY TRADITION',
-      titleLead: 'SOUTH INDIAN',
-      titleAccent: 'BREAKFAST',
-      titleLine2: 'VALUE PACK',
-      highlight: 'Save 20% on 4-Pack Combo',
-      badgeText: 'SAVE 20%',
-      image: offerImage,
+      eyebrow: 'MEGA SUPER SAVER',
+      titleLead: 'BUY 3',
+      titleAccent: 'HEALTHY',
+      titleLine2: 'DOSA POWDERS',
+      highlight: 'Get 1 Chutney Powder',
+      badgeText: 'FREE!',
+      image: megaSuperSaverImage,
       imageAlt:
-        'ESSRA South Indian breakfast combo pack with dosa and chutney powders',
-      buttonText: 'TASTE NOW',
+        'ESSRA healthy millet dosa powder packs with crispy dosas and chutney',
+      buttonText: 'BUY NOW',
       buttonUrl: '/?category=breakfast#featured-products',
     },
     {
       id: 'family-pantry',
-      eyebrow: 'WHOLESOME ESSENTIALS',
-      titleLead: 'COMPLETE',
-      titleAccent: 'FAMILY',
-      titleLine2: 'PANTRY BUNDLE',
-      highlight: 'Free Shipping Across Germany',
-      badgeText: 'FREE SHIP',
-      image: offerImage,
-      imageAlt: 'ESSRA wholesome family pantry bundle',
-      buttonText: 'TASTE NOW',
+      eyebrow: 'TRADITIONAL TASTE',
+      titleLead: 'BUY 2',
+      titleAccent: 'HEALTHY',
+      titleLine2: 'DOSA POWDERS',
+      highlight: 'Get 1 Healthy Idli Powder',
+      badgeText: 'FREE!',
+      image: traditionalTasteImage,
+      imageAlt:
+        'ESSRA traditional dosa powder and idli podi packs with idlis and chutney',
+      buttonText: 'GRAB THE OFFER',
       buttonUrl: '/?shop=all#featured-products',
     },
   ],

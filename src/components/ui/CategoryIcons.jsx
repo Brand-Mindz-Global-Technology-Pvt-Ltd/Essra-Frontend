@@ -201,35 +201,28 @@ export function BhajiBondaIcon({ className = 'h-12 w-12' }) {
       className={className}
       aria-hidden="true"
     >
-      <path
-        d="M13 33c0 8.5 6.8 14 15.5 14S44 41.5 44 33H13z"
-        fill="#f3d57a"
+      <g
         stroke="#25231f"
         strokeWidth="1.5"
+        strokeLinecap="round"
         strokeLinejoin="round"
-      />
-      <path
-        d="M15 33c1.5-5 6.5-8.5 13.5-8.5S40.5 28 42 33"
-        fill="#ffffff"
-        stroke="#25231f"
-        strokeWidth="1.5"
-      />
-      <circle
-        cx="41"
-        cy="42"
-        r="6.5"
-        fill="#ffffff"
-        stroke="#25231f"
-        strokeWidth="1.5"
-      />
-      <circle
-        cx="48.5"
-        cy="45"
-        r="4.5"
-        fill="#f3d57a"
-        stroke="#25231f"
-        strokeWidth="1.5"
-      />
+      >
+        <ellipse cx="32" cy="44" rx="25" ry="10" fill="#ffffff" />
+        <path d="M12 46c10 6 29 6 40 0" stroke="#d9b85b" />
+        <path
+          d="M12 34c2-5 8-10 17-13 4-1 8 1 8 4-1 4-8 9-17 13-5 2-9 0-8-4Z"
+          fill="#f3d57a"
+        />
+        <path d="m18 32 9-5m-4 8 8-5" stroke="#d9b85b" />
+        <circle cx="38" cy="36" r="9" fill="#f3d57a" />
+        <circle cx="25" cy="43" r="8" fill="#f3d57a" />
+        <circle cx="45" cy="45" r="7" fill="#f3d57a" />
+        <path
+          d="m35 33 2-1m4 5 1 1m-20 2 2-1m3 6 1-1m14-1 2 1"
+          stroke="#b8963e"
+        />
+        <path d="M40 20c-3-3 3-4 0-7m-7 5c-2-2 2-3 0-5" />
+      </g>
     </svg>
   );
 }

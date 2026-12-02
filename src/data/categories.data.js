@@ -4,8 +4,8 @@ import dosaImg from '@/assets/home/2 3.png';
 import upmaImg from '@/assets/home/4 3.png';
 import sambaRavaImg from '@/assets/home/5 3.png';
 import flourVarietiesImg from '@/assets/home/6 3.png';
-import puttuImg from '@/assets/home/7 3.png';
-import bhajiBondaImg from '@/assets/home/8 3.png';
+import puttuImg from '@/assets/home/8 3.png';
+import bhajiBondaImg from '@/assets/home/7 3.png';
 
 export const categories = [
   { slug: 'combos', name: 'Combo & Deals', image: comboDealsImg },

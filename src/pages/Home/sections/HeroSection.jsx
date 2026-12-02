@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { home } from '@/data/home.data';
 import heroBackground from '@/assets/home/hero-bg-optimized.webp';
 import ProductBenefitsSection from './ProductBenefitsSection';
+import HeroImageCarousel from '@/components/ui/HeroImageCarousel';
 
 export default function HeroSection() {
   const content = home.hero;
@@ -48,14 +49,7 @@ export default function HeroSection() {
           <div className="home-hero-visual lg:col-span-7">
             <div className="home-hero-visual-inner relative mx-auto w-full max-w-[560px] lg:ml-auto lg:mr-0 lg:max-w-[620px] xl:max-w-[680px]">
               <div className="hero-image relative aspect-[1.32/1] overflow-hidden rounded-tl-[72px] rounded-tr-none rounded-br-none rounded-bl-none bg-beige shadow-[0_14px_38px_rgba(37,35,31,0.1)] sm:rounded-tl-[120px] lg:max-h-[calc(100svh-210px)] lg:rounded-tl-[155px] xl:rounded-tl-[175px]">
-                <img
-                  src={content.image}
-                  alt={content.imageAlt}
-                  width="1000"
-                  height="800"
-                  fetchPriority="high"
-                  className="h-full w-full object-cover object-center"
-                />
+                <HeroImageCarousel slides={content.slides} />
 
                 <div
                   aria-hidden="true"

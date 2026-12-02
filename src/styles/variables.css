@@ -1,4 +1,5 @@
 @theme {
+  --font-watermark: 'Cormorant Garamond', Georgia, serif;
   --background-image-ingredients-glow: radial-gradient(
     ellipse at center,
     rgb(238 238 238 / 8%) 0%,

@@ -40,17 +40,9 @@ export default function BrandIntroductionSection() {
           </div>
 
           {/* Right — Copy */}
-          <div className="relative">
-            {/* Decorative large E watermark */}
-            <span
-              className="pointer-events-none absolute -top-6 right-0 select-none font-serif text-[12rem] leading-none font-light text-line/30 sm:text-[14rem] lg:-top-10 lg:right-4 lg:text-[16rem]"
-              aria-hidden="true"
-            >
-              E
-            </span>
-
+          <div className="relative isolate">
             {/* Eyebrow */}
-            <p className="mb-4 flex items-center gap-3 font-sans text-xs font-semibold tracking-[0.14em] text-brand-red uppercase sm:text-sm">
+            <p className="mb-4 flex items-center gap-3 font-manrope text-xs font-bold tracking-[0.14em] text-brand-red uppercase sm:text-sm">
               <span
                 className="h-px w-5 flex-none bg-brand-red"
                 aria-hidden="true"
@@ -61,10 +53,16 @@ export default function BrandIntroductionSection() {
             {/* Heading */}
             <h2
               id="brand-intro-heading"
-              className="max-w-[520px] font-serif text-[2rem] leading-[1.15] font-normal tracking-[-0.01em] text-ink sm:text-[2.4rem] lg:text-[2.5rem]"
+              className="relative isolate max-w-[520px] font-dm-text text-[2rem] leading-[1.15] font-medium tracking-[-0.01em] text-ink sm:text-[2.4rem] lg:text-[2.5rem]"
             >
+              <span
+                className="pointer-events-none absolute top-0 right-0 -z-10 -translate-y-1/2 select-none font-watermark text-[12rem] leading-none font-light text-line/30 sm:text-[14rem] lg:text-[15rem]"
+                aria-hidden="true"
+              >
+                E
+              </span>
               {intro.title}{' '}
-              <em className="font-serif font-normal italic text-accent-red">
+              <em className="font-dm-text font-medium italic text-accent-red">
                 {intro.highlight}
               </em>
             </h2>

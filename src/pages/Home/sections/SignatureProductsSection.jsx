@@ -20,8 +20,8 @@ export default function SignatureProductsSection() {
       className="bg-signature-bg py-10 sm:py-12"
       aria-label="Signature products"
     >
-      <div className="mx-auto w-full max-w-[var(--page-max)] px-6 sm:px-10">
-        <article className="grid overflow-hidden rounded-2xl bg-signature-bg shadow-[0_8px_24px_rgba(37,35,31,0.05)] lg:min-h-[420px] lg:grid-cols-[58%_42%]">
+      <div className="mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-16">
+        <article className="grid overflow-hidden rounded-2xl bg-signature-bg lg:min-h-[510px] lg:grid-cols-[62%_38%]">
           <div className="relative bg-beige/30">
             <img
               src={current.image}
@@ -33,23 +33,23 @@ export default function SignatureProductsSection() {
             />
           </div>
 
-          <div className="flex flex-col rounded-b-2xl border border-signature-border p-6 sm:p-8 lg:rounded-l-none lg:rounded-r-2xl">
+          <div className="flex flex-col rounded-b-2xl border border-signature-border bg-section-warm p-7 sm:p-9 lg:rounded-l-none lg:rounded-r-2xl lg:px-10 lg:py-11">
             <div>
               <p className="flex items-center gap-3 font-sans text-xs font-bold tracking-[0.16em] text-brand-red uppercase">
                 <span className="h-px w-6 bg-brand-red/70" aria-hidden="true" />
                 <span>{current.eyebrow}</span>
               </p>
 
-              <p className="mt-6 max-w-[380px] font-signature-copy text-sm leading-[1.7] text-signature-copy sm:text-[0.95rem]">
+              <p className="mt-8 max-w-[320px] font-signature-copy text-sm leading-[1.7] text-signature-copy">
                 {current.description}
               </p>
             </div>
 
-            <div className="mt-8 flex items-start gap-4 border-y border-signature-divider py-5 lg:mt-auto">
+            <div className="mt-10 flex items-start gap-4 border-y border-signature-divider py-4 lg:mt-24">
               <span className="font-serif text-base leading-snug font-semibold text-accent-red">
                 {current.number}
               </span>
-              <p className="font-sans text-sm leading-relaxed text-ink">
+              <p className="max-w-[200px] font-signature-copy text-sm leading-relaxed text-signature-copy">
                 {current.benefit}
               </p>
             </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { home } from '@/data/home.data';
@@ -7,7 +7,31 @@ import comboBackdrop from '@/assets/home/masterpiece_commercial_fmcg_food_advert
 export default function ComboOffersSection() {
   const offers = home.offers;
   const [activeIndex, setActiveIndex] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(true);
+  const [hidden, setHidden] = useState(false);
   const current = offers[activeIndex] || offers[0];
+
+  useEffect(() => {
+    const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const updateMotion = () => setReducedMotion(media?.matches ?? false);
+    const updateVisibility = () => setHidden(document.hidden);
+    updateMotion();
+    updateVisibility();
+    media?.addEventListener?.('change', updateMotion);
+    document.addEventListener('visibilitychange', updateVisibility);
+    return () => {
+      media?.removeEventListener?.('change', updateMotion);
+      document.removeEventListener('visibilitychange', updateVisibility);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion || hidden || offers.length < 2) return;
+    const timer = window.setTimeout(() => {
+      setActiveIndex((index) => (index + 1) % offers.length);
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [activeIndex, reducedMotion, hidden, offers.length]);
 
   function handlePrev() {
     setActiveIndex((prev) => (prev === 0 ? offers.length - 1 : prev - 1));
@@ -43,17 +67,22 @@ export default function ComboOffersSection() {
           role="region"
           aria-roledescription="carousel"
           aria-label="Combo offers"
+          aria-live="off"
         >
           <div className="relative">
             <article className="relative flex min-h-[340px] items-center overflow-hidden rounded-2xl bg-[#24160e] shadow-[0_8px_24px_rgba(37,35,31,0.06)] sm:min-h-[380px] lg:min-h-[410px]">
-              <img
-                src={current.image}
-                alt={current.imageAlt}
-                width="1200"
-                height="600"
-                loading="lazy"
-                className="absolute inset-0 h-full w-full object-cover object-right"
-              />
+              {offers.map((offer, index) => (
+                <img
+                  key={offer.id}
+                  src={offer.image}
+                  alt={index === activeIndex ? offer.imageAlt : ''}
+                  aria-hidden={index !== activeIndex}
+                  width="1200"
+                  height="600"
+                  loading="lazy"
+                  className={`absolute inset-0 h-full w-full object-cover object-right transition-opacity duration-700 motion-reduce:transition-none ${index === activeIndex ? 'opacity-100' : 'opacity-0'}`}
+                />
+              ))}
               <div
                 className="absolute inset-0 bg-gradient-to-r from-[#21130b]/65 via-[#28180e]/30 via-[40%] to-transparent to-[65%]"
                 aria-hidden="true"
