@@ -1,5 +1,4 @@
 import HeroSection from './sections/HeroSection';
-import ProductBenefitsSection from './sections/ProductBenefitsSection';
 import ShopByCategorySection from './sections/ShopByCategorySection';
 import FeaturedProductsSection from './sections/FeaturedProductsSection';
 import BrandIntroductionSection from './sections/BrandIntroductionSection';
@@ -15,7 +14,6 @@ export default function Home() {
   return (
     <>
       <HeroSection />
-      <ProductBenefitsSection />
       <ShopByCategorySection />
       <FeaturedProductsSection />
       <BrandIntroductionSection />

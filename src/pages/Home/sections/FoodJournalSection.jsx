@@ -8,7 +8,7 @@ export default function FoodJournalSection() {
   return (
     <section
       id="food-journal"
-      className="bg-paper py-14 sm:py-16 lg:py-20"
+      className="bg-section-warm bg-linear-to-b from-section-warm to-cream py-14 sm:py-16 lg:py-20"
       aria-labelledby="food-journal-heading"
     >
       <div className="mx-auto w-full max-w-[1360px] px-6 sm:px-10 lg:px-14 xl:px-16">
@@ -17,7 +17,7 @@ export default function FoodJournalSection() {
           className="text-center font-serif text-[2.2rem] leading-[1.12] font-normal tracking-[-0.015em] text-ink sm:text-[2.75rem] lg:text-[3.1rem]"
         >
           {journal.title}{' '}
-          <em className="font-serif font-normal italic text-brand-red">
+          <em className="font-serif font-normal italic text-accent-red">
             {journal.highlight}
           </em>
         </h2>
@@ -28,7 +28,7 @@ export default function FoodJournalSection() {
             return (
               <article
                 key={article.slug}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-line/80 bg-paper shadow-[0_6px_22px_rgba(37,35,31,0.05)] transition-shadow hover:shadow-[0_12px_30px_rgba(37,35,31,0.09)]"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-product-border bg-paper shadow-[0_6px_22px_rgba(37,35,31,0.05)] transition-shadow hover:shadow-[0_12px_30px_rgba(37,35,31,0.09)]"
               >
                 <Link
                   to={to}
@@ -47,7 +47,7 @@ export default function FoodJournalSection() {
                 </Link>
 
                 <div className="flex flex-1 flex-col p-6">
-                  <h3 className="font-serif text-[1.12rem] leading-snug font-normal text-ink">
+                  <h3 className="font-dm-display text-[1.12rem] leading-snug font-normal text-journal-title">
                     <Link
                       to={to}
                       className="transition-colors hover:text-brand-red focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
@@ -56,19 +56,19 @@ export default function FoodJournalSection() {
                     </Link>
                   </h3>
 
-                  <p className="mt-3 font-sans text-xs leading-relaxed text-body">
+                  <p className="mt-3 font-dm-display text-xs leading-relaxed text-journal-copy">
                     {article.description}
                   </p>
 
                   <div className="mt-auto pt-4">
-                    <div className="border-t border-line/60 pt-3.5">
+                    <div className="border-t-2 border-journal-divider pt-3.5">
                       <Link
                         to={to}
-                        className="inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-brand-red transition-colors hover:text-maroon focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
+                        className="inline-flex min-h-[44px] items-center gap-2 font-sans text-base font-semibold text-journal-link transition-colors hover:text-maroon focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
                       >
                         <span>Read Full Story</span>
                         <ArrowRight
-                          size={14}
+                          size={18}
                           strokeWidth={2.2}
                           aria-hidden="true"
                         />

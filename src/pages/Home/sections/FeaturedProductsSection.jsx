@@ -39,13 +39,13 @@ export default function FeaturedProductsSection() {
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center sm:gap-6">
           <h2 className="font-serif text-[2.4rem] leading-[1.1] font-normal tracking-[-0.02em] text-ink sm:text-[2.85rem] lg:text-[3.1rem]">
             {home.featured.title}{' '}
-            <em className="font-serif font-normal italic text-brand-red">
+            <em className="font-serif font-normal italic text-accent-red">
               {home.featured.highlight}
             </em>
           </h2>
           <Link
             to={home.featured.actionUrl}
-            className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-maroon transition-colors hover:text-brand-red hover:underline hover:underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-red"
+            className="inline-flex min-h-[44px] items-center gap-2 text-base font-semibold text-deep-red transition-colors hover:text-brand-red hover:underline hover:underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-red sm:text-lg"
           >
             <span>{home.featured.actionText}</span>
             <ArrowRight size={17} strokeWidth={2} aria-hidden="true" />
@@ -65,9 +65,9 @@ export default function FeaturedProductsSection() {
                 key={tab.id}
                 onClick={() => selectTab(tab.id)}
                 aria-pressed={isActive}
-                className={`min-h-[42px] rounded-full bg-paper px-6 py-2 text-sm font-medium text-ink shadow-[0_6px_18px_rgba(37,35,31,0.08)] transition-all focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-red sm:px-7 ${
+                className={`min-h-[44px] rounded-full bg-paper px-6 py-2 font-product-tabs text-sm font-bold text-ink shadow-[0_6px_18px_rgba(37,35,31,0.08)] transition-all focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-red sm:px-7 sm:text-base ${
                   isActive
-                    ? 'border border-brand-red shadow-[0_8px_22px_rgba(191,0,19,0.12)]'
+                    ? 'border border-accent-red shadow-[0_8px_22px_rgba(191,0,19,0.12)]'
                     : 'border border-line/80 hover:border-maroon/50'
                 }`}
               >

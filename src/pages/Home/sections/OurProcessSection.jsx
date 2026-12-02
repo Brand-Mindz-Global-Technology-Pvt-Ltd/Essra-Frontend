@@ -12,29 +12,29 @@ export default function OurProcessSection() {
 
   return (
     <section
-      className="bg-cream py-14 sm:py-16 lg:py-20"
+      className="bg-process-bg pt-5 pb-12 sm:pb-14"
       aria-labelledby="our-process-heading"
     >
       <div className="mx-auto w-full max-w-[1360px] px-6 sm:px-10 lg:px-14 xl:px-16">
         <div className="text-center">
-          <p className="flex items-center justify-center gap-4 font-sans text-xs font-bold tracking-[0.2em] text-maroon uppercase sm:gap-5 sm:text-sm">
+          <p className="flex items-center justify-center gap-4 font-sans text-xs font-bold tracking-[0.2em] text-brand-red uppercase sm:gap-5 sm:text-sm">
             <span
-              className="h-px w-8 bg-maroon/40 sm:w-12"
+              className="h-px w-8 bg-brand-red sm:w-12"
               aria-hidden="true"
             />
             <span>{process.eyebrow}</span>
             <span
-              className="h-px w-8 bg-maroon/40 sm:w-12"
+              className="h-px w-8 bg-brand-red sm:w-12"
               aria-hidden="true"
             />
           </p>
 
           <h2
             id="our-process-heading"
-            className="mt-3 font-serif text-[2.2rem] leading-[1.12] font-normal tracking-[-0.015em] text-ink sm:text-[2.75rem] lg:text-[3.1rem]"
+            className="mt-3 font-serif text-[2.2rem] leading-[1.12] font-normal tracking-[-0.015em] text-section-title sm:text-[2.75rem] lg:text-[3.1rem]"
           >
             {process.title}{' '}
-            <em className="font-serif font-normal italic text-brand-red">
+            <em className="font-serif font-normal italic text-accent-red">
               {process.highlight}
             </em>
           </h2>
@@ -49,12 +49,12 @@ export default function OurProcessSection() {
           <Swiper
             modules={[A11y, Keyboard]}
             keyboard={{ enabled: true, onlyInViewport: true }}
-            spaceBetween={20}
+            spaceBetween={18}
             slidesPerView={1.15}
             breakpoints={{
               480: { slidesPerView: 1.8 },
               768: { slidesPerView: 2.6 },
-              1100: { slidesPerView: 3.4 },
+              1100: { slidesPerView: 3.85 },
             }}
             onSwiper={(swiper) => {
               swiperRef.current = swiper;
@@ -63,7 +63,7 @@ export default function OurProcessSection() {
           >
             {process.items.map((item) => (
               <SwiperSlide key={item.id} className="h-auto pb-2">
-                <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line/80 bg-paper shadow-[0_6px_22px_rgba(37,35,31,0.06)] transition-shadow hover:shadow-[0_12px_30px_rgba(37,35,31,0.1)]">
+                <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line/80 bg-paper shadow-[0_4px_3px_-2px_rgba(37,35,31,0.35)]">
                   <div className="relative bg-beige/40">
                     <img
                       src={item.image}
@@ -71,22 +71,22 @@ export default function OurProcessSection() {
                       width="400"
                       height="275"
                       loading="lazy"
-                      className="aspect-[1.45] w-full object-cover"
+                      className="aspect-[1.34] w-full object-cover"
                     />
-                    <span className="absolute top-3.5 left-3.5 grid h-9 w-9 place-items-center rounded-full bg-paper font-sans text-xs font-bold text-ink shadow-sm">
+                    <span className="absolute top-2 left-2 grid h-9 w-9 place-items-center rounded-full bg-paper font-sans text-base font-bold text-body">
                       {item.number}
                     </span>
                   </div>
 
-                  <div className="flex flex-1 flex-col p-5">
-                    <h3 className="font-serif text-[1.05rem] leading-snug font-normal text-ink">
+                  <div className="flex flex-1 flex-col px-4 py-3">
+                    <h3 className="font-process-title text-[1.05rem] leading-snug font-normal text-process-title">
                       {item.title}
                     </h3>
-                    <p className="mt-2 font-sans text-xs leading-relaxed text-body">
+                    <p className="mt-2 font-process-copy text-xs leading-relaxed text-process-copy">
                       {item.description}...{' '}
                       <Link
                         to="/?shop=all#featured-products"
-                        className="inline-flex items-center gap-1 font-semibold text-brand-red transition-colors hover:text-maroon hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
+                        className="inline-flex items-center gap-1 font-process-copy font-semibold text-process-link transition-colors hover:text-maroon hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
                       >
                         <span>Know More</span>
                         <ArrowRight

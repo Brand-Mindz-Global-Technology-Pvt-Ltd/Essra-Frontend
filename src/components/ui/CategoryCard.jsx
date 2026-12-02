@@ -8,8 +8,8 @@ export default function CategoryCard({ category, active }) {
       aria-current={active ? 'true' : undefined}
       className={`group flex flex-col items-center gap-3 border-b-2 px-1 py-2 text-center transition-colors focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-red ${
         active
-          ? 'border-brand-red text-brand-red'
-          : 'border-transparent text-ink hover:border-brand-red hover:text-brand-red'
+          ? 'border-accent-red text-brand-red'
+          : 'border-transparent text-ink hover:border-accent-red hover:text-brand-red'
       }`}
     >
       {category.image ? (

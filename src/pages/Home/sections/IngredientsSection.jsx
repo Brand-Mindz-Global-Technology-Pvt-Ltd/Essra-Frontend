@@ -7,17 +7,17 @@ export default function IngredientsSection() {
 
   return (
     <section
-      className="bg-paper py-14 sm:py-16 lg:py-20"
+      className="bg-ingredients-bg py-14 sm:py-16 lg:py-20"
       aria-labelledby="ingredients-heading"
     >
       <div className="mx-auto w-full max-w-[1360px] px-6 sm:px-10 lg:px-14 xl:px-16">
         <div className="text-center">
           <h2
             id="ingredients-heading"
-            className="font-serif text-[2.2rem] leading-[1.12] font-normal tracking-[-0.015em] text-ink sm:text-[2.75rem] lg:text-[3.1rem]"
+            className="font-serif text-[2.2rem] leading-[1.12] font-normal tracking-[-0.015em] text-section-title sm:text-[2.75rem] lg:text-[3.1rem]"
           >
             {content.title}{' '}
-            <em className="font-serif font-normal italic text-brand-red">
+            <em className="font-serif font-normal italic text-accent-red">
               {content.highlight}
             </em>
           </h2>
@@ -35,16 +35,16 @@ export default function IngredientsSection() {
               <span>{content.eyebrow}</span>
             </p>
 
-            <h3 className="mt-4 font-serif text-[2rem] leading-[1.12] font-normal text-ink sm:text-[2.25rem] lg:text-[2.45rem]">
+            <h3 className="mt-4 font-serif text-[2rem] leading-[1.12] font-normal text-section-title sm:text-[2.25rem] lg:text-[2.45rem]">
               {content.introTitle}
-              <em className="mt-1 block font-serif font-normal italic text-brand-red">
+              <em className="mt-1 block font-serif font-normal italic text-accent-red">
                 {content.introHighlight}
               </em>
             </h3>
 
             <a
               href="#ingredient-grid"
-              className="mt-7 inline-flex items-center gap-2 border-b border-brand-red/70 pb-1 font-sans text-sm font-semibold text-brand-red transition-colors hover:border-brand-red hover:text-maroon focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-red"
+              className="mt-7 inline-flex items-center gap-2 border-b border-accent-red pb-1 font-sans text-sm font-semibold text-accent-red transition-colors hover:border-brand-red hover:text-maroon focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-red"
             >
               <span>{content.linkText}</span>
               <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />

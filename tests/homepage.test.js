@@ -87,7 +87,7 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
       root.render(tree);
     });
     assert.equal(document.querySelectorAll('h1').length, 1);
-    assert.equal(document.querySelectorAll('main > section').length, 12);
+    assert.equal(document.querySelectorAll('main > section').length, 11);
     assert.equal(
       document.querySelectorAll('.product-grid .product-card').length,
       4,

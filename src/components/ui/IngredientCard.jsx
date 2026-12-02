@@ -11,7 +11,7 @@ export default function IngredientCard({ item }) {
           className="aspect-[1.42] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
       </div>
-      <h4 className="mt-2.5 font-serif text-[0.94rem] leading-snug font-normal text-ink">
+      <h4 className="mt-2.5 font-serif text-[0.94rem] leading-snug font-normal text-ingredient-name">
         {item.name}
       </h4>
       <p className="mt-1 font-sans text-xs leading-[1.45] text-body">

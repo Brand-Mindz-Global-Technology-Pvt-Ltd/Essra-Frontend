@@ -19,7 +19,7 @@ export default function ComboOffersSection() {
 
   return (
     <section
-      className="relative overflow-hidden bg-paper pt-14 pb-10 sm:pt-16 sm:pb-12 lg:pt-20 lg:pb-14"
+      className="relative overflow-hidden bg-cream pt-6 pb-10 sm:pt-7 sm:pb-12 lg:pt-8 lg:pb-14"
       aria-labelledby="combo-offers-heading"
     >
       <div
@@ -30,10 +30,10 @@ export default function ComboOffersSection() {
       <div className="relative z-10 mx-auto w-full max-w-[1360px] px-6 sm:px-10 lg:px-14 xl:px-16">
         <h2
           id="combo-offers-heading"
-          className="text-center font-serif text-[1.75rem] leading-[1.1] font-normal text-ink sm:text-[2.25rem] lg:text-[2.5rem]"
+          className="text-center font-combo-heading text-[1.75rem] leading-[1.1] font-normal text-combo-title sm:text-[2.25rem] lg:text-[2.5rem]"
         >
           In The
-          <span className="mt-0.5 block font-serif text-[2.4rem] leading-[1.08] font-normal italic text-brand-red sm:text-[3.1rem] lg:text-[3.5rem]">
+          <span className="mt-0.5 block font-combo-heading text-[2.4rem] leading-[1.08] font-normal italic text-accent-red sm:text-[3.1rem] lg:text-[3.5rem]">
             Combo Offers
           </span>
         </h2>
@@ -44,72 +44,92 @@ export default function ComboOffersSection() {
           aria-roledescription="carousel"
           aria-label="Combo offers"
         >
-          <article className="relative flex min-h-[340px] items-center overflow-hidden rounded-2xl bg-[#24160e] shadow-[0_24px_60px_rgba(37,35,31,0.18)] sm:min-h-[380px] lg:min-h-[410px]">
-            <img
-              src={current.image}
-              alt={current.imageAlt}
-              width="1200"
-              height="600"
-              loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover object-right"
-            />
-            <div
-              className="absolute inset-0 bg-gradient-to-r from-[#21130b] via-[#28180e]/90 via-[46%] to-transparent"
-              aria-hidden="true"
-            />
+          <div className="relative">
+            <article className="relative flex min-h-[340px] items-center overflow-hidden rounded-2xl bg-[#24160e] shadow-[0_8px_24px_rgba(37,35,31,0.06)] sm:min-h-[380px] lg:min-h-[410px]">
+              <img
+                src={current.image}
+                alt={current.imageAlt}
+                width="1200"
+                height="600"
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover object-right"
+              />
+              <div
+                className="absolute inset-0 bg-gradient-to-r from-[#21130b]/65 via-[#28180e]/30 via-[40%] to-transparent to-[65%]"
+                aria-hidden="true"
+              />
 
-            <div className="relative z-10 max-w-[540px] px-7 py-9 sm:px-11 sm:py-11 lg:px-14">
-              <p className="font-sans text-xs font-bold tracking-[0.14em] text-[#f2d17a] uppercase sm:text-sm">
-                {current.eyebrow}
-              </p>
+              <div className="relative z-10 max-w-[540px] px-7 py-9 sm:px-11 sm:py-11 lg:px-14">
+                <p className="mb-6 font-offer text-sm font-extrabold tracking-[0.03em] text-offer-eyebrow uppercase sm:text-base lg:text-lg">
+                  {current.eyebrow}
+                </p>
 
-              <h3 className="mt-3 font-sans text-2xl leading-[1.12] font-extrabold tracking-[-0.01em] text-paper uppercase sm:text-[2rem] lg:text-[2.35rem]">
-                {current.titleLead}{' '}
-                <span className="text-[#f6e2b3]">{current.titleAccent}</span>
-                <span className="block">{current.titleLine2}</span>
-              </h3>
+                <h3 className="font-offer text-2xl leading-[1.12] font-bold tracking-[-0.01em] text-paper uppercase sm:text-[2rem] lg:text-[2.35rem]">
+                  {current.titleLead}{' '}
+                  <span className="text-offer-title">
+                    {current.titleAccent}
+                  </span>
+                  <span className="block">{current.titleLine2}</span>
+                </h3>
 
-              <div className="mt-5 inline-flex flex-wrap items-center gap-2.5 rounded-xl border border-paper/25 bg-black/35 px-4 py-2.5 backdrop-blur-xs sm:gap-3.5">
-                <span className="font-sans text-sm font-medium text-paper sm:text-base">
-                  {current.highlight}
-                </span>
-                <span className="rounded-md bg-brand-red px-3 py-1 font-sans text-xs font-extrabold tracking-wider text-paper uppercase shadow-xs sm:text-sm">
-                  {current.badgeText}
-                </span>
+                <div className="mt-5 inline-flex flex-wrap items-center gap-2.5 rounded-xl border border-offer-box-border bg-black/35 px-4 py-2.5 backdrop-blur-xs sm:gap-3.5">
+                  <span className="font-offer text-sm font-semibold text-offer-copy sm:text-base">
+                    {current.highlight}
+                  </span>
+                  <span className="rounded-md border border-offer-button-border bg-offer-action px-3 py-1 font-offer text-xs font-bold tracking-wider text-paper uppercase sm:text-sm">
+                    {current.badgeText}
+                  </span>
+                </div>
+
+                <div>
+                  <Link
+                    to={current.buttonUrl}
+                    className="mt-6 inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-offer-button-border bg-offer-action px-6 py-2.5 font-offer text-xs font-bold tracking-wider text-paper uppercase shadow-sm transition-colors hover:bg-deep-red focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-paper sm:text-sm"
+                  >
+                    <span>{current.buttonText}</span>
+                    <ArrowRight
+                      size={16}
+                      strokeWidth={2.2}
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </div>
               </div>
+            </article>
 
-              <div>
-                <Link
-                  to={current.buttonUrl}
-                  className="mt-6 inline-flex min-h-[44px] items-center gap-2.5 rounded-full bg-brand-red px-6 py-2.5 font-sans text-xs font-bold tracking-wider text-paper uppercase shadow-[0_8px_20px_rgba(191,0,19,0.35)] transition-colors hover:bg-[#9e0010] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-paper sm:text-sm"
+            {offers.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  aria-label="Previous combo offer"
+                  className="absolute top-1/2 -left-[22px] z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-combo-title transition-transform hover:scale-105 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-red"
                 >
-                  <span>{current.buttonText}</span>
-                  <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-          </article>
-
-          {offers.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={handlePrev}
-                aria-label="Previous combo offer"
-                className="absolute top-1/2 -left-3 z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-paper text-ink shadow-[0_6px_18px_rgba(37,35,31,0.18)] transition-transform hover:scale-105 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-red sm:-left-5"
-              >
-                <ChevronLeft size={18} strokeWidth={2.2} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={handleNext}
-                aria-label="Next combo offer"
-                className="absolute top-1/2 -right-3 z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-paper text-ink shadow-[0_6px_18px_rgba(37,35,31,0.18)] transition-transform hover:scale-105 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-red sm:-right-5"
-              >
-                <ChevronRight size={18} strokeWidth={2.2} aria-hidden="true" />
-              </button>
-            </>
-          )}
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-paper shadow-[0_2px_5px_rgba(0,0,0,0.12)]">
+                    <ChevronLeft
+                      size={13}
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  aria-label="Next combo offer"
+                  className="absolute top-1/2 -right-[22px] z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-combo-title transition-transform hover:scale-105 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-red"
+                >
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-paper shadow-[0_2px_5px_rgba(0,0,0,0.12)]">
+                    <ChevronRight
+                      size={13}
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                  </span>
+                </button>
+              </>
+            )}
+          </div>
 
           {offers.length > 1 && (
             <div
@@ -125,9 +145,9 @@ export default function ComboOffersSection() {
                   aria-selected={idx === activeIndex}
                   aria-label={`Show offer ${idx + 1}`}
                   onClick={() => setActiveIndex(idx)}
-                  className={`h-2.5 w-2.5 rounded-full transition-all focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-red ${
+                  className={`h-2.5 w-2.5 rounded-full transition-all focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-red ${
                     idx === activeIndex
-                      ? 'bg-brand-red'
+                      ? 'bg-accent-red'
                       : 'bg-ink/20 hover:bg-ink/40'
                   }`}
                 />

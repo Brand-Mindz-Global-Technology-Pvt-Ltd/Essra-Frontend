@@ -13,12 +13,7 @@ import murungaiIngImg from '@/assets/home/Murungai (Moringa).webp';
 import mudakathanIngImg from '@/assets/home/Mudakathan Leaf.webp';
 import manathakkaliIngImg from '@/assets/home/Manathakkali.webp';
 import agathiIngImg from '@/assets/home/Agathi Leaf.webp';
-import heroBgImage from '@/assets/home/Hero-bg.webp';
 import dosaComboBanner from '@/assets/home/images/combo-offers/dosa-combo-banner.jpg';
-import idiyappamImg from '@/assets/home/Idiyappam.webp';
-import sambaRavaFoodImg from '@/assets/home/Samba-Rava.webp';
-import murrukuFoodImg from '@/assets/home/Murruku.webp';
-import riceFlourFoodImg from '@/assets/home/Rice-flour.webp';
 import offerImage from '@/assets/home/Group 1437257017.webp';
 import processFarmer from '@/assets/home/authentic_indian_farmer_in_traditional_attire_standing_in_lush_organic_green 1.webp';
 import processSelection from '@/assets/home/close_up_shot_of_hands_carefully_sorting_and_inspecting_fresh_vibrant_green 1.webp';
@@ -60,8 +55,8 @@ export const home = {
   ],
   introduction: {
     eyebrow: 'LOVE TRADITIONAL FOOD, BUT SHORT ON TIME?',
-    title: 'Past the following content',
-    highlight: 'in the segment!',
+    title: 'Past the following',
+    highlight: 'content in the segment!',
     description:
       '"We all love traditional South Indian breakfasts, but soaking, grinding and preparing ingredients can make busy mornings challenging. ESSRA makes it easier to enjoy traditional flavours with convenient choices across our Dosa Varieties, Chutney Varieties and Upma Varieties – bringing more variety to your breakfast without the hassle of sourcing and preparing multiple ingredients"',
     badge: 'Made with care',
@@ -216,7 +211,13 @@ export const home = {
       title,
       description,
       number: String(i + 1).padStart(2, '0'),
-      image: [processFarmer, processSelection, processDrying, processMilling, processPacking][i],
+      image: [
+        processFarmer,
+        processSelection,
+        processDrying,
+        processMilling,
+        processPacking,
+      ][i],
       imageAlt: `${title} process step`,
     })),
   },
@@ -260,7 +261,7 @@ export const home = {
     highlight: 'Naturally Good.',
     quote: '"The goodness of tradition, made for every day."',
     description:
-      'Stone-milled heirloom pantry staples crafted in authentic heritage tradition. Unadulterated purity, honest nutrition, and family wellness in every spoonful.',
+      'Stone-milled European heirloom pantry staples crafted in authentic heritage tradition. Unadulterated purity, honest nutrition, and family wellness in every spoonful.',
     buttonText: 'SEE ALL PRODUCTS',
     buttonUrl: '/?shop=all#featured-products',
   },

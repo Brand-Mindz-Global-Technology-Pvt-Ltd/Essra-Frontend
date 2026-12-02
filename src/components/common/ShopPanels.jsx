@@ -111,9 +111,9 @@ export default function ShopPanels() {
             />
             <div>
               <p className="eyebrow">ESSRA PANTRY</p>
-              <h3>{product.name}</h3>
+              <h3 className="text-product-name">{product.name}</h3>
               <p>{product.description}</p>
-              <p>{formatPrice(product.price)}</p>
+              <p className="font-price">{formatPrice(product.price)}</p>
               <Button onClick={() => addToCart(product.id)}>Add to Cart</Button>
               <button
                 className="text-link detail-wishlist"
@@ -189,11 +189,11 @@ export default function ShopPanels() {
                     <div>
                       <Link
                         to={`/?product=${item.slug}`}
-                        className="cart-product-name"
+                        className="cart-product-name text-product-name"
                       >
                         {item.name}
                       </Link>
-                      <p>{formatPrice(item.price)}</p>
+                      <p className="font-price">{formatPrice(item.price)}</p>
                       {view === 'cart' ? (
                         <div className="quantity-control">
                           <button

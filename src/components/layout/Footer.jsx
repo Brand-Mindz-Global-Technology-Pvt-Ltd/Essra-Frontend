@@ -31,12 +31,12 @@ export default function Footer() {
   );
 
   return (
-    <footer className="bg-maroon pt-14 text-paper sm:pt-16">
+    <footer className="bg-maroon pt-14 font-footer text-white/70 sm:pt-16">
       <div className="mx-auto w-full max-w-[1360px] px-6 sm:px-10 lg:px-14 xl:px-16">
         <div className="grid grid-cols-1 gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-[1.65fr_0.8fr_0.95fr_1.1fr] lg:gap-10 xl:gap-12">
           <div>
             <Brand />
-            <p className="mt-5 max-w-[320px] font-sans text-xs leading-relaxed text-paper/85">
+            <p className="mt-5 max-w-[320px] font-footer text-xs leading-relaxed text-white/70">
               {site.description}
             </p>
 
@@ -54,7 +54,7 @@ export default function Footer() {
                   className="flex-none text-emerald-700"
                   aria-hidden="true"
                 />
-                <span className="font-sans text-[0.48rem] leading-[1.1] font-bold whitespace-nowrap uppercase">
+                <span className="font-footer text-[0.48rem] leading-[1.1] font-bold whitespace-nowrap uppercase">
                   Secure
                   <span className="block">Payment</span>
                 </span>
@@ -66,7 +66,7 @@ export default function Footer() {
                   className="flex-none text-ink"
                   aria-hidden="true"
                 />
-                <span className="font-sans text-[0.48rem] leading-[1.1] font-bold whitespace-nowrap uppercase">
+                <span className="font-footer text-[0.48rem] leading-[1.1] font-bold whitespace-nowrap uppercase">
                   Lab
                   <span className="block">Verified</span>
                 </span>
@@ -78,7 +78,7 @@ export default function Footer() {
                   className="flex-none text-ink"
                   aria-hidden="true"
                 />
-                <span className="font-sans text-[0.48rem] leading-[1.1] font-bold whitespace-nowrap uppercase">
+                <span className="font-footer text-[0.48rem] leading-[1.1] font-bold whitespace-nowrap uppercase">
                   Worldwide
                   <span className="block">Shipping</span>
                 </span>
@@ -90,7 +90,7 @@ export default function Footer() {
                   className="flex-none text-emerald-700"
                   aria-hidden="true"
                 />
-                <span className="font-sans text-[0.45rem] leading-[1.1] font-bold whitespace-nowrap uppercase">
+                <span className="font-footer text-[0.45rem] leading-[1.1] font-bold whitespace-nowrap uppercase">
                   No Added
                   <span className="block">Preservatives</span>
                 </span>
@@ -99,10 +99,10 @@ export default function Footer() {
           </div>
 
           <div>
-            <h2 className="font-sans text-sm font-semibold text-paper">
+            <h2 className="font-footer text-sm font-semibold text-white/70">
               Quick Links
             </h2>
-            <ul className="mt-4 space-y-2.5 font-sans text-xs text-paper/85">
+            <ul className="mt-4 space-y-2.5 font-footer text-xs text-white/70">
               {navigation.map((item) => (
                 <li key={item.label}>
                   <Link
@@ -117,10 +117,10 @@ export default function Footer() {
           </div>
 
           <div>
-            <h2 className="font-sans text-sm font-semibold text-paper">
+            <h2 className="font-footer text-sm font-semibold text-white/70">
               Customer Support
             </h2>
-            <ul className="mt-4 space-y-2.5 font-sans text-xs text-paper/85">
+            <ul className="mt-4 space-y-2.5 font-footer text-xs text-white/70">
               {supportColumnLinks.map((item) => (
                 <li key={item.key}>
                   <Link
@@ -135,10 +135,10 @@ export default function Footer() {
           </div>
 
           <div>
-            <h2 className="font-sans text-sm font-semibold text-paper">
+            <h2 className="font-footer text-sm font-semibold text-white/70">
               Get In Touch
             </h2>
-            <div className="mt-4 space-y-3 font-sans text-xs text-paper/85">
+            <div className="mt-4 space-y-3 font-footer text-xs text-white/70">
               {site.phone && (
                 <a
                   href={`tel:${site.phone}`}
@@ -147,7 +147,7 @@ export default function Footer() {
                   <Phone
                     size={14}
                     strokeWidth={1.8}
-                    className="flex-none text-paper/75"
+                    className="flex-none text-white/70"
                     aria-hidden="true"
                   />
                   <span>{site.phone}</span>
@@ -162,7 +162,7 @@ export default function Footer() {
                   <Mail
                     size={14}
                     strokeWidth={1.8}
-                    className="flex-none text-paper/75"
+                    className="flex-none text-white/70"
                     aria-hidden="true"
                   />
                   <span>{site.email}</span>
@@ -174,7 +174,7 @@ export default function Footer() {
                   <MapPin
                     size={14}
                     strokeWidth={1.8}
-                    className="mt-0.5 flex-none text-paper/75"
+                    className="mt-0.5 flex-none text-white/70"
                     aria-hidden="true"
                   />
                   <span className="whitespace-pre-line">{site.address}</span>
@@ -184,7 +184,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-paper/20 py-5 font-sans text-xs text-paper/80 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-paper/20 py-5 font-footer text-xs text-white/70 sm:flex-row sm:items-center sm:justify-between">
           <span>
             © 2026 ESSRA Foods Private Limited. All rights reserved.
             &ldquo;It&apos;s your healthy food&rdquo;.

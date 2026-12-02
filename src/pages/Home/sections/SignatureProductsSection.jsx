@@ -17,11 +17,11 @@ export default function SignatureProductsSection() {
 
   return (
     <section
-      className="bg-cream py-14 sm:py-16 lg:py-20"
+      className="bg-signature-bg py-10 sm:py-12"
       aria-label="Signature products"
     >
-      <div className="mx-auto w-full max-w-[1360px] px-6 sm:px-10 lg:px-14 xl:px-16">
-        <article className="grid overflow-hidden rounded-2xl border border-line/90 bg-paper shadow-[0_10px_35px_rgba(37,35,31,0.06)] lg:min-h-[560px] lg:grid-cols-[62%_38%] xl:min-h-[600px]">
+      <div className="mx-auto w-full max-w-[1160px] px-6 sm:px-10">
+        <article className="grid overflow-hidden rounded-2xl bg-signature-bg shadow-[0_8px_24px_rgba(37,35,31,0.05)] lg:min-h-[420px] lg:grid-cols-[58%_42%]">
           <div className="relative bg-beige/30">
             <img
               src={current.image}
@@ -29,24 +29,24 @@ export default function SignatureProductsSection() {
               width="900"
               height="640"
               loading="lazy"
-              className="aspect-[1.4] h-full w-full object-cover lg:absolute lg:inset-0 lg:aspect-auto"
+              className="aspect-[1.6] h-full w-full object-cover lg:absolute lg:inset-0 lg:aspect-auto"
             />
           </div>
 
-          <div className="flex flex-col p-8 sm:p-10 lg:px-10 lg:py-12 xl:px-12 xl:py-14">
+          <div className="flex flex-col rounded-b-2xl border border-signature-border p-6 sm:p-8 lg:rounded-l-none lg:rounded-r-2xl">
             <div>
               <p className="flex items-center gap-3 font-sans text-xs font-bold tracking-[0.16em] text-brand-red uppercase">
                 <span className="h-px w-6 bg-brand-red/70" aria-hidden="true" />
                 <span>{current.eyebrow}</span>
               </p>
 
-              <p className="mt-6 max-w-[380px] font-sans text-sm leading-[1.7] text-body sm:text-[0.95rem]">
+              <p className="mt-6 max-w-[380px] font-signature-copy text-sm leading-[1.7] text-signature-copy sm:text-[0.95rem]">
                 {current.description}
               </p>
             </div>
 
-            <div className="mt-10 flex items-start gap-4 border-y border-line/80 py-5 lg:mt-24">
-              <span className="font-serif text-base leading-snug font-semibold text-brand-red">
+            <div className="mt-8 flex items-start gap-4 border-y border-signature-divider py-5 lg:mt-auto">
+              <span className="font-serif text-base leading-snug font-semibold text-accent-red">
                 {current.number}
               </span>
               <p className="font-sans text-sm leading-relaxed text-ink">
@@ -62,7 +62,7 @@ export default function SignatureProductsSection() {
               type="button"
               onClick={handlePrev}
               aria-label="Previous signature product"
-              className="grid h-10 w-10 place-items-center rounded-full border border-line/70 bg-paper text-ink shadow-[0_4px_14px_rgba(37,35,31,0.1)] transition-transform hover:scale-105 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
+              className="grid h-10 w-10 place-items-center rounded-full border border-signature-nav-border bg-paper text-ink shadow-[0_4px_14px_rgba(37,35,31,0.1)] transition-transform hover:scale-105 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
             >
               <ChevronLeft size={18} strokeWidth={2.2} aria-hidden="true" />
             </button>
@@ -70,7 +70,7 @@ export default function SignatureProductsSection() {
               type="button"
               onClick={handleNext}
               aria-label="Next signature product"
-              className="grid h-10 w-10 place-items-center rounded-full border border-line/70 bg-paper text-ink shadow-[0_4px_14px_rgba(37,35,31,0.1)] transition-transform hover:scale-105 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
+              className="grid h-10 w-10 place-items-center rounded-full border border-signature-nav-border bg-paper text-ink shadow-[0_4px_14px_rgba(37,35,31,0.1)] transition-transform hover:scale-105 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
             >
               <ChevronRight size={18} strokeWidth={2.2} aria-hidden="true" />
             </button>

@@ -18,7 +18,7 @@ export default function ProductCard({ product, variant = 'default' }) {
   const toneClass = TONE_CLASSES[product.tone] || 'bg-cream';
 
   return (
-    <article className="product-card flex h-full flex-col overflow-hidden rounded-xl border border-line/90 bg-paper shadow-[0_4px_18px_rgba(37,35,31,0.04)] transition-shadow hover:shadow-[0_10px_28px_rgba(37,35,31,0.08)]">
+    <article className="product-card flex h-full flex-col overflow-hidden rounded-xl border border-product-border bg-paper shadow-[0_4px_18px_rgba(37,35,31,0.04)] transition-shadow hover:shadow-[0_10px_28px_rgba(37,35,31,0.08)]">
       <div className="relative bg-paper">
         <Link
           to={`/?product=${product.slug}`}
@@ -70,7 +70,7 @@ export default function ProductCard({ product, variant = 'default' }) {
           </div>
 
           <h3
-            className={`mt-1.5 font-serif font-normal leading-snug text-ink ${
+            className={`mt-1.5 font-serif font-normal leading-snug text-product-name ${
               compact
                 ? 'mb-2 text-[0.95rem]'
                 : 'mb-3 text-[1.15rem] sm:text-[1.22rem]'
@@ -88,12 +88,12 @@ export default function ProductCard({ product, variant = 'default' }) {
         <div className="flex items-end justify-between gap-2">
           <div>
             {product.originalPrice != null && (
-              <span className="block text-xs leading-tight text-body/80 line-through">
+              <span className="block font-price text-xs leading-tight text-body/80 line-through">
                 {formatPrice(product.originalPrice)}
               </span>
             )}
             <span
-              className={`block font-bold leading-tight text-ink ${
+              className={`block font-price font-bold leading-tight text-ink ${
                 compact ? 'text-sm' : 'text-base sm:text-[1.05rem]'
               }`}
             >
