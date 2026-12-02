@@ -12,7 +12,7 @@ export default function HeroSection() {
       className="home-hero relative overflow-hidden bg-cream bg-cover bg-center bg-no-repeat lg:bg-[length:100%_100%]"
       style={{ backgroundImage: `url(${heroBackground})` }}
     >
-      <div className="home-hero-content relative z-10 mx-auto w-full max-w-[1360px] px-6 pt-7 pb-3 sm:px-10 sm:pt-9 sm:pb-4 lg:px-14 lg:pt-7 lg:pb-2 xl:px-16">
+      <div className="home-hero-content relative z-10 mx-auto w-full max-w-[1440px] px-6 pt-7 pb-3 sm:px-10 sm:pt-9 sm:pb-4 lg:px-14 lg:pt-7 lg:pb-2 xl:px-16">
         <div className="home-hero-grid grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-6 xl:gap-10">
           <div className="lg:col-span-5 lg:pr-2">
             <div className="mb-4 flex items-center gap-3 sm:mb-5">
@@ -25,7 +25,7 @@ export default function HeroSection() {
               </p>
             </div>
 
-            <h1 className="max-w-[500px] font-serif text-[2.45rem] leading-[1.12] font-normal tracking-[-0.02em] text-ink sm:text-[3rem] lg:text-[3.1rem] xl:text-[3.5rem]">
+            <h1 className="max-w-[600px] font-serif text-[2.45rem] leading-[1.12] font-normal tracking-[-0.02em] text-ink sm:text-[3rem] lg:text-[3.1rem] xl:text-[3.5rem]">
               {content.title}{' '}
               <em className="font-serif font-normal italic text-accent-red">
                 {content.highlight}
@@ -46,7 +46,7 @@ export default function HeroSection() {
           </div>
 
           <div className="home-hero-visual lg:col-span-7">
-            <div className="home-hero-visual-inner relative mx-auto w-full max-w-[560px] lg:ml-auto lg:mr-0 lg:max-w-[580px] xl:max-w-[640px]">
+            <div className="home-hero-visual-inner relative mx-auto w-full max-w-[560px] lg:ml-auto lg:mr-0 lg:max-w-[620px] xl:max-w-[680px]">
               <div className="hero-image relative aspect-[1.32/1] overflow-hidden rounded-tl-[72px] rounded-tr-none rounded-br-none rounded-bl-none bg-beige shadow-[0_14px_38px_rgba(37,35,31,0.1)] sm:rounded-tl-[120px] lg:max-h-[calc(100svh-210px)] lg:rounded-tl-[155px] xl:rounded-tl-[175px]">
                 <img
                   src={content.image}

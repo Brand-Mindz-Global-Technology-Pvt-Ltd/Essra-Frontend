@@ -10,7 +10,7 @@ export default function ShopByCategorySection() {
       className="shop-categories border-b border-line/60 bg-section-warm bg-linear-to-b from-section-warm to-cream py-10 sm:py-12"
       aria-labelledby="categories-heading"
     >
-      <div className="mx-auto w-full max-w-[1360px] px-6 sm:px-10 lg:px-14 xl:px-16">
+      <div className="mx-auto w-full max-w-[var(--page-max)] px-6 sm:px-10 lg:px-14 xl:px-16">
         <h2
           id="categories-heading"
           className="flex items-center justify-center gap-4 font-sans text-sm font-bold tracking-[0.2em] text-brand-red uppercase sm:gap-6 sm:text-base"

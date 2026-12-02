@@ -32,7 +32,7 @@ export default function Footer() {
 
   return (
     <footer className="bg-maroon pt-14 font-footer text-white/70 sm:pt-16">
-      <div className="mx-auto w-full max-w-[1360px] px-6 sm:px-10 lg:px-14 xl:px-16">
+      <div className="mx-auto w-full max-w-[var(--page-max)] px-6 sm:px-10 lg:px-14 xl:px-16">
         <div className="grid grid-cols-1 gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-[1.65fr_0.8fr_0.95fr_1.1fr] lg:gap-10 xl:gap-12">
           <div>
             <Brand />

@@ -29,7 +29,7 @@ export default function EverydayEssentialsSection() {
         aria-hidden="true"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-[1360px] px-6 sm:px-10 lg:px-14 xl:px-16">
+      <div className="relative z-10 mx-auto w-full max-w-[var(--page-max)] px-6 sm:px-10 lg:px-14 xl:px-16">
         <div className="grid items-center gap-10 lg:grid-cols-[28%_1fr] lg:gap-10 xl:gap-12">
           <div>
             <p className="flex items-center gap-3 font-manrope text-xs font-bold tracking-[0.16em] text-brand-red uppercase">

@@ -11,7 +11,7 @@ export default function FoodJournalSection() {
       className="bg-section-warm bg-linear-to-b from-cream to-section-warm pt-6 pb-14 sm:pt-7 sm:pb-16 lg:pt-8 lg:pb-20"
       aria-labelledby="food-journal-heading"
     >
-      <div className="mx-auto w-full max-w-[1360px] px-6 sm:px-10 lg:px-14 xl:px-16">
+      <div className="mx-auto w-full max-w-[var(--page-max)] px-6 sm:px-10 lg:px-14 xl:px-16">
         <h2
           id="food-journal-heading"
           className="text-center font-serif text-[2.2rem] leading-[1.12] font-normal tracking-[-0.015em] text-ink sm:text-[2.75rem] lg:text-[3.1rem]"

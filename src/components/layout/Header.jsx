@@ -43,7 +43,7 @@ export default function Header() {
         if (event.key === 'Escape') setMenuOpen(false);
       }}
     >
-      <div className="mx-auto flex min-h-[76px] w-full max-w-[1360px] flex-wrap items-center gap-x-4 gap-y-3 px-6 py-3 sm:px-10 md:flex-nowrap md:gap-5 lg:min-h-[84px] lg:gap-7 lg:px-14 xl:px-16">
+      <div className="mx-auto flex min-h-[76px] w-full max-w-[var(--page-max)] flex-wrap items-center gap-x-4 gap-y-3 px-6 py-3 sm:px-10 md:flex-nowrap md:gap-5 lg:min-h-[84px] lg:gap-7 lg:px-14 xl:px-16">
         <Brand />
 
         <nav

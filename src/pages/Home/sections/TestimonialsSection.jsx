@@ -14,7 +14,7 @@ export default function TestimonialsSection() {
       className="bg-section-warm bg-linear-to-b from-section-warm to-cream pt-14 pb-4 sm:pt-16 sm:pb-5 lg:pt-20 lg:pb-6"
       aria-labelledby="testimonials-heading"
     >
-      <div className="mx-auto w-full max-w-[1360px] px-6 sm:px-10 lg:px-14 xl:px-16">
+      <div className="mx-auto w-full max-w-[var(--page-max)] px-6 sm:px-10 lg:px-14 xl:px-16">
         <div className="flex items-center justify-between gap-4">
           <h2
             id="testimonials-heading"

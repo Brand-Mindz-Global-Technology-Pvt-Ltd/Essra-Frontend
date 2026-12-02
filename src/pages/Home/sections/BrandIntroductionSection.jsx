@@ -8,7 +8,7 @@ export default function BrandIntroductionSection() {
       className="bg-section-warm bg-linear-to-b from-section-warm to-cream pt-6 pb-14 sm:pt-7 sm:pb-16 lg:pt-8 lg:pb-20"
       aria-labelledby="brand-intro-heading"
     >
-      <div className="mx-auto w-full max-w-[1360px] px-6 sm:px-10 lg:px-14 xl:px-16">
+      <div className="mx-auto w-full max-w-[var(--page-max)] px-6 sm:px-10 lg:px-14 xl:px-16">
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
           {/* Left — Image + floating badge */}
           <div className="relative">

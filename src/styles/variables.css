@@ -1,4 +1,10 @@
 @theme {
+  --background-image-ingredients-glow: radial-gradient(
+    ellipse at center,
+    rgb(238 238 238 / 8%) 0%,
+    rgb(198 161 91 / 0%) 70%
+  );
+  --page-max: 1520px;
   --font-footer: 'DM Sans', Arial, sans-serif;
   --color-journal-title: #1c1917;
   --color-journal-copy: #57534e;
@@ -72,7 +78,7 @@
   --font-weight-semibold: 600;
   --leading-body: 1.7;
   --leading-heading: 1.22;
-  --container-max: 1200px;
+  --container-max: var(--page-max);
   --spacing-section: clamp(3.5rem, 6vw, 5.5rem);
   --radius-card: 0.65rem;
   --radius-pill: 999px;

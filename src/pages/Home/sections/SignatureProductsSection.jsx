@@ -20,7 +20,7 @@ export default function SignatureProductsSection() {
       className="bg-signature-bg py-10 sm:py-12"
       aria-label="Signature products"
     >
-      <div className="mx-auto w-full max-w-[1160px] px-6 sm:px-10">
+      <div className="mx-auto w-full max-w-[var(--page-max)] px-6 sm:px-10">
         <article className="grid overflow-hidden rounded-2xl bg-signature-bg shadow-[0_8px_24px_rgba(37,35,31,0.05)] lg:min-h-[420px] lg:grid-cols-[58%_42%]">
           <div className="relative bg-beige/30">
             <img

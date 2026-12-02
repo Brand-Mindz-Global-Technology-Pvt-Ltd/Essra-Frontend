@@ -35,7 +35,7 @@ export default function FeaturedProductsSection() {
       id="featured-products"
       className="bg-section-warm bg-linear-to-b from-section-warm to-cream pt-12 pb-6 sm:pt-16 sm:pb-7 lg:pt-20 lg:pb-8"
     >
-      <div className="mx-auto w-full max-w-[1360px] px-6 sm:px-10 lg:px-14 xl:px-16">
+      <div className="mx-auto w-full max-w-[var(--page-max)] px-6 sm:px-10 lg:px-14 xl:px-16">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center sm:gap-6">
           <h2 className="font-serif text-[2.4rem] leading-[1.1] font-normal tracking-[-0.02em] text-ink sm:text-[2.85rem] lg:text-[3.1rem]">
             {home.featured.title}{' '}

@@ -6,7 +6,7 @@ export default function MobileMenu({ onNavigate }) {
     <nav
       id="mobile-navigation"
       aria-label="Mobile navigation"
-      className="mx-auto flex w-full max-w-[1360px] flex-col gap-1 border-t border-white/20 px-6 py-3 sm:px-10 md:flex-row md:flex-wrap md:gap-4 lg:px-14 xl:px-16"
+      className="mx-auto flex w-full max-w-[var(--page-max)] flex-col gap-1 border-t border-white/20 px-6 py-3 sm:px-10 md:flex-row md:flex-wrap md:gap-4 lg:px-14 xl:px-16"
     >
       {navigation.map((item) => (
         <Link

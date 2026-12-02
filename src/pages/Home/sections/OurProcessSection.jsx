@@ -15,7 +15,7 @@ export default function OurProcessSection() {
       className="bg-process-bg pt-5 pb-12 sm:pb-14"
       aria-labelledby="our-process-heading"
     >
-      <div className="mx-auto w-full max-w-[1360px] px-6 sm:px-10 lg:px-14 xl:px-16">
+      <div className="mx-auto w-full max-w-[var(--page-max)] px-6 sm:px-10 lg:px-14 xl:px-16">
         <div className="text-center">
           <p className="flex items-center justify-center gap-4 font-sans text-xs font-bold tracking-[0.2em] text-brand-red uppercase sm:gap-5 sm:text-sm">
             <span

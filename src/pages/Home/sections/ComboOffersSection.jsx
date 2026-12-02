@@ -27,7 +27,7 @@ export default function ComboOffersSection() {
         style={{ backgroundImage: `url(${comboBackdrop})` }}
         aria-hidden="true"
       />
-      <div className="relative z-10 mx-auto w-full max-w-[1360px] px-6 sm:px-10 lg:px-14 xl:px-16">
+      <div className="relative z-10 mx-auto w-full max-w-[var(--page-max)] px-6 sm:px-10 lg:px-14 xl:px-16">
         <h2
           id="combo-offers-heading"
           className="text-center font-combo-heading text-[1.75rem] leading-[1.1] font-normal text-combo-title sm:text-[2.25rem] lg:text-[2.5rem]"
