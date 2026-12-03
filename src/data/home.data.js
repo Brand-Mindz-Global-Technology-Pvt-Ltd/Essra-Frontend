@@ -71,8 +71,8 @@ export const home = {
   ],
   introduction: {
     eyebrow: 'LOVE TRADITIONAL FOOD, BUT SHORT ON TIME?',
-    title: 'Past the following',
-    highlight: 'content in the segment!',
+    title: 'Made for Busy Mornings',
+    highlight: 'Inspired by Tradition.',
     description:
       '"We all love traditional South Indian breakfasts, but soaking, grinding and preparing ingredients can make busy mornings challenging. ESSRA makes it easier to enjoy traditional flavours with convenient choices across our Dosa Varieties, Chutney Varieties and Upma Varieties – bringing more variety to your breakfast without the hassle of sourcing and preparing multiple ingredients"',
     badge: 'Made with care',

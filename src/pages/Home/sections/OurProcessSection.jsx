@@ -12,7 +12,7 @@ export default function OurProcessSection() {
 
   return (
     <section
-      className="bg-process-bg pt-5 pb-12 sm:pb-14"
+      className="bg-process-bg pt-5 pb-6"
       aria-labelledby="our-process-heading"
     >
       <div className="mx-auto w-full max-w-[var(--page-max)] px-6 sm:px-10 lg:px-14 xl:px-16">

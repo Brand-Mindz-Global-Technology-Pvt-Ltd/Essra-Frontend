@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { site } from '@/data/site.data';
 
-export default function Brand() {
+export default function Brand({ variant = 'header' }) {
   return (
     <Link
       to="/"
@@ -14,7 +14,11 @@ export default function Brand() {
           alt={site.name}
           width="112"
           height="44"
-          className="h-9 w-auto object-contain sm:h-10"
+          className={
+            variant === 'footer'
+              ? 'h-[56px] w-auto object-contain sm:h-[64px]'
+              : 'h-9 w-auto object-contain sm:h-10'
+          }
         />
       ) : (
         <>
