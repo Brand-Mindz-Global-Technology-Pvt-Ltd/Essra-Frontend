@@ -5,8 +5,10 @@ import { navigation } from '@/data/navigation.data';
 import Brand from '@/components/common/Brand';
 import { useShop } from '@/hooks/ShopContext';
 import MobileMenu from './MobileMenu';
+import { useAuth } from '@/hooks/AuthContext';
 
 export default function Header() {
+  const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -115,8 +117,8 @@ export default function Header() {
           </Link>
           <Link
             className={`${iconButtonClass} hidden min-[380px]:inline-flex`}
-            to={panel('account')}
-            aria-label="Your account"
+            to="/login"
+            aria-label={user ? `Your account, ${user.name}` : 'Your account'}
           >
             <UserRound size={20} strokeWidth={1.5} />
           </Link>

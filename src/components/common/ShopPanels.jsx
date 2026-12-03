@@ -156,12 +156,11 @@ export default function ShopPanels() {
         )}
         {view === 'account' && (
           <div className="empty-state">
-            <p>Account services are not connected yet.</p>
-            <p>
-              You can explore products and save your cart and wishlist in this
-              browser. Sign-in will be added with the store backend.
-            </p>
-            <Button onClick={close}>Continue Exploring</Button>
+            <p>Welcome to the ESSRA family.</p>
+            <Button to="/login">Log in</Button>
+            <Link to="/signup" className="text-link">
+              Create an account
+            </Link>
           </div>
         )}
         {(view === 'cart' || view === 'wishlist') && (

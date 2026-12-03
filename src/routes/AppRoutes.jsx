@@ -6,6 +6,7 @@ import SEO from '@/components/common/SEO';
 
 const Home = lazy(() => import('@/pages/Home/Home'));
 const NotFound = lazy(() => import('@/pages/NotFound/NotFound'));
+const AuthPage = lazy(() => import('@/pages/Auth/AuthPage'));
 
 export default function AppRoutes() {
   return (
@@ -20,6 +21,11 @@ export default function AppRoutes() {
                 <Home />
               </>
             }
+          />
+          <Route path="login" element={<AuthPage key="login" mode="login" />} />
+          <Route
+            path="signup"
+            element={<AuthPage key="signup" mode="signup" />}
           />
           <Route path="*" element={<NotFound />} />
         </Route>

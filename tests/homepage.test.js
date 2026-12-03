@@ -64,7 +64,7 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
       server.ssrLoadModule('/src/components/common/ShopProvider.jsx'),
       server.ssrLoadModule('/src/pages/NotFound/NotFound.jsx'),
     ]);
-    const tree = h(
+    const pageTree = h(
       BrowserRouter,
       null,
       h(
@@ -81,6 +81,20 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
           ),
         ),
       ),
+    );
+    const { default: AuthProvider } = await server.ssrLoadModule(
+      '/src/components/common/AuthProvider.jsx',
+    );
+    const tree = h(
+      AuthProvider,
+      {
+        api: {
+          me: async () => {
+            throw Object.assign(new Error('Signed out'), { status: 401 });
+          },
+        },
+      },
+      pageTree,
     );
     root = createRoot(document.getElementById('root'));
     await act(async () => {

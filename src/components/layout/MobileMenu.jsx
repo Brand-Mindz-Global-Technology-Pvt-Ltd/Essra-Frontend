@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
 import { navigation } from '@/data/navigation.data';
+import { useAuth } from '@/hooks/AuthContext';
 
 export default function MobileMenu({ onNavigate }) {
+  const { user } = useAuth();
   return (
     <nav
       id="mobile-navigation"
@@ -18,6 +20,13 @@ export default function MobileMenu({ onNavigate }) {
           {item.label}
         </Link>
       ))}
+      <Link
+        to="/login"
+        onClick={onNavigate}
+        className="rounded-md px-3 py-2 text-sm text-paper transition-colors hover:bg-white/10 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-paper"
+      >
+        {user ? 'Your account' : 'Log in / Sign up'}
+      </Link>
     </nav>
   );
 }
