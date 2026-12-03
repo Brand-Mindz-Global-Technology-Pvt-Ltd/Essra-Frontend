@@ -89,7 +89,7 @@ export default function ComboOffersSection() {
                 aria-hidden="true"
               />
 
-              <div className="relative z-10 max-w-[540px] px-7 py-9 sm:px-11 sm:py-11 lg:px-14">
+              <div className="relative z-10 max-w-[540px] px-7 py-9 sm:px-11 sm:py-11 lg:px-8">
                 <p className="mb-6 font-offer text-sm font-extrabold tracking-[0.03em] text-offer-eyebrow uppercase sm:text-base lg:text-lg">
                   {current.eyebrow}
                 </p>

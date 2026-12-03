@@ -1,0 +1,210 @@
+import { useState } from 'react';
+import { ArrowLeft, ArrowRight, LockKeyhole } from 'lucide-react';
+import { useAuth } from '@/hooks/AuthContext';
+import { useShop } from '@/hooks/ShopContext';
+import { products } from '@/data/products.data';
+import { formatPrice } from '@/utils/catalog';
+
+const fields = [
+  { name: 'name', label: 'Full name', autoComplete: 'shipping name' },
+  {
+    name: 'email',
+    label: 'Email address',
+    type: 'email',
+    autoComplete: 'email',
+  },
+  { name: 'phone', label: 'Phone number', type: 'tel', autoComplete: 'tel' },
+  {
+    name: 'address',
+    label: 'Street address',
+    autoComplete: 'shipping street-address',
+    wide: true,
+  },
+  { name: 'city', label: 'City', autoComplete: 'shipping address-level2' },
+  {
+    name: 'region',
+    label: 'State / region',
+    autoComplete: 'shipping address-level1',
+  },
+  {
+    name: 'postalCode',
+    label: 'Postal code',
+    autoComplete: 'shipping postal-code',
+  },
+  { name: 'country', label: 'Country', autoComplete: 'shipping country-name' },
+];
+
+export default function CheckoutPanel({ onBack }) {
+  const { user } = useAuth();
+  const { cart } = useShop();
+  const [details, setDetails] = useState(() => ({
+    name: user?.name || '',
+    email: user?.email || '',
+    phone: user?.phone || '',
+  }));
+  const [reviewing, setReviewing] = useState(false);
+  const items = products.filter((product) => cart[product.id]);
+  const priced = items.every(
+    (item) => typeof item.price === 'number' && Number.isFinite(item.price),
+  );
+  const subtotal = items.reduce(
+    (sum, item) => sum + (item.price || 0) * cart[item.id],
+    0,
+  );
+  if (!items.length)
+    return (
+      <div className="py-8 text-center">
+        <p className="font-dm-text text-2xl text-ink">Your cart is empty.</p>
+        <button
+          type="button"
+          onClick={onBack}
+          className="mt-4 font-semibold text-brand-red"
+        >
+          Back to cart
+        </button>
+      </div>
+    );
+
+  return (
+    <div className="font-manrope">
+      <button
+        type="button"
+        onClick={onBack}
+        className="mb-6 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-brand-red"
+      >
+        <ArrowLeft size={16} /> Back to cart
+      </button>
+      <div className="grid gap-7 lg:grid-cols-[1.15fr_1fr]">
+        <div>
+          <h3 className="font-dm-text text-2xl text-ink">
+            {reviewing ? 'Review delivery details' : 'Delivery details'}
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-body">
+            {reviewing
+              ? 'Check your details before continuing.'
+              : 'Enter your contact information and delivery address.'}
+          </p>
+          {reviewing ? (
+            <div className="mt-6 rounded-xl border border-product-border bg-cream p-5">
+              <dl className="grid gap-4 text-sm">
+                {fields.map((field) => (
+                  <div key={field.name}>
+                    <dt className="text-xs text-body">{field.label}</dt>
+                    <dd className="mt-1 break-words font-medium text-ink">
+                      {details[field.name]}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <button
+                type="button"
+                onClick={() => setReviewing(false)}
+                className="mt-5 font-semibold text-brand-red underline underline-offset-4"
+              >
+                Edit details
+              </button>
+            </div>
+          ) : (
+            <form
+              className="mt-6 grid gap-4 sm:grid-cols-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                setReviewing(true);
+              }}
+            >
+              {fields.map((field) => (
+                <label
+                  key={field.name}
+                  className={`grid gap-2 text-sm font-medium text-ink ${field.wide ? 'sm:col-span-2' : ''}`}
+                >
+                  {field.label}
+                  <input
+                    name={field.name}
+                    type={field.type || 'text'}
+                    autoComplete={field.autoComplete}
+                    required
+                    maxLength={field.name === 'address' ? 250 : 100}
+                    value={details[field.name] || ''}
+                    onChange={(event) =>
+                      setDetails((current) => ({
+                        ...current,
+                        [field.name]: event.target.value,
+                      }))
+                    }
+                    className="h-12 min-w-0 rounded-lg border border-product-border bg-cream px-3 text-base font-normal text-ink focus-visible:outline-2 focus-visible:outline-brand-red"
+                  />
+                </label>
+              ))}
+              <button
+                type="submit"
+                className="mt-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-action-red px-6 py-3 text-sm font-semibold text-white hover:bg-deep-red sm:col-span-2"
+              >
+                Review details <ArrowRight size={17} />
+              </button>
+            </form>
+          )}
+        </div>
+        <aside
+          className="self-start rounded-xl border border-product-border bg-section-warm p-5 sm:p-6"
+          aria-label="Order summary"
+        >
+          <h3 className="font-dm-text text-2xl text-ink">Order summary</h3>
+          <ul className="mt-5 divide-y divide-product-border">
+            {items.map((item) => (
+              <li
+                key={item.id}
+                className="flex items-center gap-3 py-4 first:pt-0"
+              >
+                <img
+                  src={item.image}
+                  alt=""
+                  width="56"
+                  height="64"
+                  className="h-16 w-14 flex-none object-contain"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-product-name">{item.name}</p>
+                  <p className="mt-1 text-xs text-body">
+                    Quantity: {cart[item.id]}
+                  </p>
+                </div>
+                <p className="font-price text-sm font-semibold text-ink">
+                  {formatPrice(
+                    item.price == null ? null : item.price * cart[item.id],
+                  )}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-3 border-t border-signature-divider pt-4 text-sm">
+            <p className="flex justify-between gap-4 font-semibold text-ink">
+              <span>Subtotal</span>
+              <span className="font-price">
+                {priced ? formatPrice(subtotal) : 'To be confirmed'}
+              </span>
+            </p>
+            <p className="mt-3 leading-relaxed text-body">
+              Shipping and taxes have not been calculated.
+            </p>
+          </div>
+          <div
+            className="mt-5 rounded-lg border border-product-border bg-paper p-4 text-sm leading-relaxed text-body"
+            role="status"
+          >
+            Online ordering is not available yet. Your cart is saved; no order
+            or payment has been submitted.
+          </div>
+          {reviewing && (
+            <button
+              type="button"
+              disabled
+              className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action-red px-6 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <LockKeyhole size={16} /> Place order
+            </button>
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}

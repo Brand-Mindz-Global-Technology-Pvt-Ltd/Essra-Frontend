@@ -1,13 +1,14 @@
 import { storefrontClasses } from '@/styles/storefront.classes';
 import { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { X, Minus, Plus, Trash2, ShoppingBag, Heart } from 'lucide-react';
+import { X, Minus, Plus, Trash2, ShoppingBag } from 'lucide-react';
 import { products } from '@/data/products.data';
 import { home } from '@/data/home.data';
 import { supportLinks } from '@/data/site.data';
 import { useShop } from '@/hooks/ShopContext';
 import { formatPrice } from '@/utils/catalog';
 import Button from '@/components/ui/Button';
+import CheckoutPanel from './CheckoutPanel';
 
 export default function ShopPanels() {
   const [params, setParams] = useSearchParams();
@@ -19,23 +20,26 @@ export default function ShopPanels() {
     setQuantity,
     toggleWishlist,
     storageError,
+    cartNotice,
   } = useShop();
-  const productSlug = params.get('product');
   const articleSlug = params.get('article');
   const policyKey = params.get('policy');
   const view = params.get('view');
-  const open = Boolean(productSlug || articleSlug || policyKey || view);
-  const product = products.find((item) => item.slug === productSlug);
+  const open = Boolean(
+    articleSlug ||
+    policyKey ||
+    ['cart', 'wishlist', 'account', 'checkout'].includes(view),
+  );
   const article = home.journal.items.find((item) => item.slug === articleSlug);
   const policy = supportLinks.find((item) => item.key === policyKey);
-  const title = productSlug
-    ? product?.name || 'Product unavailable'
-    : articleSlug
-      ? article?.title || 'Story unavailable'
-      : policyKey
-        ? policy?.label || 'Information unavailable'
-        : view === 'cart'
-          ? 'Your cart'
+  const title = articleSlug
+    ? article?.title || 'Story unavailable'
+    : policyKey
+      ? policy?.label || 'Information unavailable'
+      : view === 'cart'
+        ? 'Your cart'
+        : view === 'checkout'
+          ? 'Checkout'
           : view === 'wishlist'
             ? 'Your wishlist'
             : view === 'account'
@@ -59,13 +63,26 @@ export default function ShopPanels() {
     };
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    ref.current.scrollTop = 0;
+    ref.current.querySelector('#panel-title')?.focus();
+  }, [open, view]);
+
+  function changeView(nextView) {
+    const next = new URLSearchParams(params);
+    ['product', 'article', 'policy'].forEach((key) => next.delete(key));
+    next.set('view', nextView);
+    setParams(next, { preventScrollReset: true });
+  }
+
   const cartProducts = products.filter((item) => cart[item.id]);
   const wishProducts = products.filter((item) => wishlist.includes(item.id));
   const hasUnpricedItems = cartProducts.some((item) => item.price == null);
   return (
     <dialog
       ref={ref}
-      className={storefrontClasses('shop-dialog')}
+      className={`${storefrontClasses('shop-dialog')} ${view === 'checkout' ? 'w-[min(1040px,calc(100%_-_2rem))]!' : ''}`}
       aria-labelledby="panel-title"
       onCancel={(event) => {
         event.preventDefault();
@@ -85,7 +102,9 @@ export default function ShopPanels() {
       }}
     >
       <div className={storefrontClasses('dialog-heading')}>
-        <h2 id="panel-title">{title}</h2>
+        <h2 id="panel-title" tabIndex={-1}>
+          {title}
+        </h2>
         <button
           className={storefrontClasses('icon-button')}
           type="button"
@@ -102,40 +121,15 @@ export default function ShopPanels() {
             this visit.
           </p>
         )}
-        {product && (
-          <div className={storefrontClasses('product-detail')}>
-            <img
-              src={product.image}
-              alt={product.imageAlt}
-              width="400"
-              height="420"
-            />
-            <div>
-              <p className={storefrontClasses('eyebrow')}>ESSRA PANTRY</p>
-              <h3 className="text-product-name">{product.name}</h3>
-              <p>{product.description}</p>
-              <p className="font-price">{formatPrice(product.price)}</p>
-              <Button onClick={() => addToCart(product.id)}>Add to Cart</Button>
-              <button
-                className={storefrontClasses('text-link detail-wishlist')}
-                type="button"
-                onClick={() => toggleWishlist(product.id)}
-              >
-                <Heart
-                  size={17}
-                  fill={wishlist.includes(product.id) ? 'currentColor' : 'none'}
-                />
-                {wishlist.includes(product.id)
-                  ? 'Remove from wishlist'
-                  : 'Save to wishlist'}
-              </button>
-            </div>
-          </div>
+        {view === 'checkout' && (
+          <CheckoutPanel onBack={() => changeView('cart')} />
         )}
-        {productSlug && !product && (
-          <p>
-            This product could not be found. Close this panel to browse the
-            catalogue.
+        {cartNotice && (view === 'cart' || view === 'wishlist') && (
+          <p
+            role="status"
+            className="mb-4 rounded-lg border border-product-border bg-cream p-3 text-sm text-product-name"
+          >
+            {cartNotice}
           </p>
         )}
         {article && (
@@ -189,14 +183,13 @@ export default function ShopPanels() {
                   <li key={item.id}>
                     <img src={item.image} alt="" width="74" height="84" />
                     <div>
-                      <Link
-                        to={`/?product=${item.slug}`}
+                      <p
                         className={storefrontClasses(
                           'cart-product-name text-product-name',
                         )}
                       >
                         {item.name}
-                      </Link>
+                      </p>
                       <p className="font-price">{formatPrice(item.price)}</p>
                       {view === 'cart' ? (
                         <div className={storefrontClasses('quantity-control')}>
@@ -254,9 +247,14 @@ export default function ShopPanels() {
                     ? 'Total unavailable until product prices are confirmed.'
                     : `Subtotal: ${formatPrice(cartProducts.reduce((sum, item) => sum + item.price * cart[item.id], 0))}`}
                 </p>
-                <p className={storefrontClasses('notice')}>
-                  Preview only. Checkout and payments are not available.
-                </p>
+                <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                  <Button onClick={() => changeView('checkout')}>
+                    Checkout
+                  </Button>
+                  <Button variant="secondary" onClick={close}>
+                    Continue shopping
+                  </Button>
+                </div>
               </div>
             )}
           </>

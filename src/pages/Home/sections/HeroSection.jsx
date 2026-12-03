@@ -15,7 +15,7 @@ export default function HeroSection() {
         src={heroBackground}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover lg:object-fill"
+        className="pointer-events-none opacity-[10%] absolute inset-0 h-full w-full object-cover lg:object-fill"
       />
       <div className="home-hero-content relative z-10 mx-auto w-full max-w-[1440px] px-6 pt-7 pb-3 sm:px-10 sm:pt-9 sm:pb-4 lg:px-14 lg:pt-7 lg:pb-2 xl:px-16">
         <div className="home-hero-grid grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-6 xl:gap-10">

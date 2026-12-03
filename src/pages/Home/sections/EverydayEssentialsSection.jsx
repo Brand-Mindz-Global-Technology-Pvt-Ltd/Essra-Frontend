@@ -1,5 +1,5 @@
-import { ArrowRight, Heart, ShoppingCart } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { ArrowRight, Heart, ShoppingCart } from 'lucide-react';
 import { useShop } from '@/hooks/ShopContext';
 import { home } from '@/data/home.data';
 import { products } from '@/data/products.data';
@@ -104,11 +104,7 @@ export default function EverydayEssentialsSection() {
                       </button>
                     </div>
 
-                    <Link
-                      to={`/?product=${product.slug}`}
-                      aria-label={`View ${product.name}`}
-                      className="my-3 block"
-                    >
+                    <div className="my-3 block">
                       <img
                         src={product.image}
                         alt={product.imageAlt}
@@ -117,15 +113,10 @@ export default function EverydayEssentialsSection() {
                         loading="lazy"
                         className="mx-auto aspect-[1/1.05] w-full object-contain transition-transform duration-200 hover:scale-[1.03]"
                       />
-                    </Link>
+                    </div>
 
                     <h3 className="font-serif text-base leading-snug font-normal text-product-name">
-                      <Link
-                        to={`/?product=${product.slug}`}
-                        className="transition-colors hover:text-brand-red focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
-                      >
-                        {product.name}
-                      </Link>
+                      {product.name}
                     </h3>
                     <p className="mt-0.5 truncate font-sans text-xs text-body">
                       {meta.subtitle}

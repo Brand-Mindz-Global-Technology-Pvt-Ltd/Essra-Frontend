@@ -22,6 +22,8 @@ import processSelection from '@/assets/home/close_up_shot_of_hands_carefully_sor
 import processDrying from '@/assets/home/traditional_hygienic_shade_drying_process_of_fresh_aromatic_green_culinary 1.webp';
 import processMilling from '@/assets/home/artisanal_stone_grinding_and_milling_process_fine_textured_vibrant_natural 1.webp';
 import processPacking from '@/assets/home/Group 1437256993.webp';
+import processBlending from '@/assets/home/Our-Process-5.png';
+import processSealedPacking from '@/assets/home/Our-Process-6.png';
 
 // Light wood spice composition used by the signature product banner.
 const signatureImage = processPacking;
@@ -202,39 +204,44 @@ export const home = {
         'sourcing',
         'Sourced from Local Farmers',
         'Fresh, quality ingredients sourced directly from trusted local farmers',
+        processFarmer,
       ],
       [
         'selection',
         'Careful Selection & Cleaning',
         'Every ingredient is carefully cleaned and inspected for best quality',
+        processSelection,
       ],
       [
         'drying',
         'Natural Shade Drying',
         'Naturally shade-dried to preserve authentic aroma, colour and nutrients',
+        processDrying,
       ],
       [
         'milling',
         'Gentle Low-Heat Milling',
         'Slowly milled at low heat to retain goodness and nutrition',
+        processMilling,
+      ],
+      [
+        'blending',
+        'Expert Nutrition Blending',
+        'Expertly blended for the right balance of taste and nutrition',
+        processBlending,
       ],
       [
         'packing',
-        'Hygienic Fresh Packing',
-        'Packed in airtight pouches to lock in aroma, freshness and purity',
+        'Hygienic Sealed Packing',
+        'Hygienically packed and sealed to maintain lasting freshness & quality',
+        processSealedPacking,
       ],
-    ].map(([id, title, description], i) => ({
+    ].map(([id, title, description, image], i) => ({
       id,
       title,
       description,
       number: String(i + 1).padStart(2, '0'),
-      image: [
-        processFarmer,
-        processSelection,
-        processDrying,
-        processMilling,
-        processPacking,
-      ][i],
+      image,
       imageAlt: `${title} process step`,
     })),
   },

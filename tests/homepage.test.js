@@ -45,7 +45,7 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
     this.removeAttribute('open');
   };
   const server = await createServer({
-    server: { middlewareMode: true },
+    server: { middlewareMode: true, hmr: false },
     appType: 'custom',
   });
   let root;
@@ -180,6 +180,74 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
       JSON.parse(localStorage.getItem('essra-store-v1')).cart['samba-rava'],
       2,
     );
+    assert.ok(
+      [...document.querySelectorAll('[role="status"]')].some((element) =>
+        element.textContent.includes('Samba Rava added to your cart.'),
+      ),
+    );
+    await act(async () =>
+      [...document.querySelectorAll('dialog button')]
+        .find((button) => button.textContent === 'Checkout')
+        .click(),
+    );
+    assert.equal(
+      document.querySelector('#panel-title').textContent,
+      'Checkout',
+    );
+    assert.match(
+      document.querySelector('[aria-label="Order summary"]').textContent,
+      /398/,
+    );
+    assert.equal(document.activeElement.id, 'panel-title');
+    const delivery = {
+      name: 'Checkout Test',
+      email: 'checkout@example.invalid',
+      phone: '+4915112345678',
+      address: '10 Test Street',
+      city: 'Berlin',
+      region: 'Berlin',
+      postalCode: '10115',
+      country: 'Germany',
+    };
+    for (const [name, value] of Object.entries(delivery)) {
+      const input = document.querySelector('dialog input[name="' + name + '"]');
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(
+          dom.window.HTMLInputElement.prototype,
+          'value',
+        ).set.call(input, value);
+        input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+      });
+    }
+    const checkoutForm = document.querySelector('dialog form');
+    assert.equal(checkoutForm.checkValidity(), true);
+    await act(async () =>
+      checkoutForm.dispatchEvent(
+        new dom.window.Event('submit', { bubbles: true, cancelable: true }),
+      ),
+    );
+    assert.ok(
+      [...document.querySelectorAll('dialog button')].find((button) =>
+        button.textContent.includes('Place order'),
+      ).disabled,
+    );
+    assert.match(
+      document.querySelector('dialog').textContent,
+      /no order or payment has been submitted/,
+    );
+    assert.equal(
+      localStorage.getItem('essra-store-v1').includes('10 Test Street'),
+      false,
+    );
+    await act(async () =>
+      [...document.querySelectorAll('dialog button')]
+        .find((button) => button.textContent.includes('Back to cart'))
+        .click(),
+    );
+    assert.equal(
+      document.querySelector('#panel-title').textContent,
+      'Your cart',
+    );
     await act(async () => {
       document
         .querySelector('[aria-label="Remove Samba Rava from cart"]')
@@ -253,18 +321,8 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
       document.querySelector('.product-tabs [aria-pressed="true"]').textContent,
       'Customer Favorites',
     );
-    await act(async () => {
-      document.querySelector('.product-grid a').click();
-    });
-    assert.match(
-      document.querySelector('#panel-title').textContent,
-      /Rice Flour/,
-    );
-    await act(async () => {
-      document
-        .querySelector('dialog')
-        .dispatchEvent(new dom.window.Event('cancel', { cancelable: true }));
-    });
+    assert.equal(document.querySelectorAll('a[href*="?product="]').length, 0);
+    await act(async () => document.querySelector('.product-grid img').click());
     assert.equal(document.querySelector('dialog[open]'), null);
 
     // Reloading the provider restores saved data rather than resetting the wishlist.
