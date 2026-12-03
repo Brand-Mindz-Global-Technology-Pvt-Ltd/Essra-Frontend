@@ -1,3 +1,4 @@
+import { authClasses } from '@/styles/auth.classes';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -11,7 +12,6 @@ import {
 import SEO from '@/components/common/SEO';
 import { validateAuth, validateAuthField } from '@/utils/authValidation';
 import pantryImage from '@/assets/home/Group 1437256993.webp';
-import './auth.css';
 import { useAuth } from '@/hooks/AuthContext';
 
 const FIELDS = {
@@ -139,9 +139,9 @@ export default function AuthPage({ mode = 'login' }) {
     const error = errors[name];
     const id = `auth-${name}`;
     return (
-      <div className="auth-field" key={name}>
+      <div className={authClasses('auth-field')} key={name}>
         <label htmlFor={id}>{config.label}</label>
-        <div className="auth-input-wrap">
+        <div className={authClasses('auth-input-wrap')}>
           <input
             id={id}
             name={name}
@@ -196,7 +196,7 @@ export default function AuthPage({ mode = 'login' }) {
             <button
               type="button"
               disabled={auth.busy}
-              className="auth-reveal"
+              className={authClasses('auth-reveal')}
               aria-label={`${visiblePasswords[name] ? 'Hide' : 'Show'} ${config.label.toLowerCase()}`}
               aria-controls={id}
               aria-pressed={Boolean(visiblePasswords[name])}
@@ -216,11 +216,11 @@ export default function AuthPage({ mode = 'login' }) {
           )}
         </div>
         {error ? (
-          <p id={`${id}-error`} className="auth-error">
+          <p id={`${id}-error`} className={authClasses('auth-error')}>
             {error}
           </p>
         ) : hint ? (
-          <p id={`${id}-hint`} className="auth-hint">
+          <p id={`${id}-hint`} className={authClasses('auth-hint')}>
             {hint}
           </p>
         ) : null}
@@ -234,21 +234,31 @@ export default function AuthPage({ mode = 'login' }) {
         title={`${signup ? 'Create an account' : 'Log in'} | ESSRA`}
         noIndex
       />
-      <section className="auth-section" aria-labelledby="auth-heading">
-        <div className="auth-container">
-          <Link to="/" className="auth-back">
+      <section
+        className={authClasses('auth-section')}
+        aria-labelledby="auth-heading"
+      >
+        <div className={authClasses('auth-container')}>
+          <Link to="/" className={authClasses('auth-back')}>
             <ArrowLeft size={16} aria-hidden="true" /> Back to ESSRA
           </Link>
-          <div className={`auth-card ${signup ? 'auth-card-signup' : ''}`}>
-            <aside className="auth-visual" aria-label="The ESSRA kitchen">
+          <div
+            className={authClasses(
+              `auth-card ${signup ? 'auth-card-signup' : ''}`,
+            )}
+          >
+            <aside
+              className={authClasses('auth-visual')}
+              aria-label="The ESSRA kitchen"
+            >
               <img
                 src={pantryImage}
                 alt="Fresh spices, herbs, ginger and garlic on a light wood table"
                 width="900"
                 height="1000"
               />
-              <div className="auth-visual-copy">
-                <span className="auth-visual-eyebrow">
+              <div className={authClasses('auth-visual-copy')}>
+                <span className={authClasses('auth-visual-eyebrow')}>
                   <Leaf size={17} aria-hidden="true" /> IT’S YOUR HEALTHY FOOD
                 </span>
                 <p>
@@ -263,8 +273,8 @@ export default function AuthPage({ mode = 'login' }) {
                 </span>
               </div>
             </aside>
-            <div className="auth-form-panel">
-              <p className="auth-eyebrow">
+            <div className={authClasses('auth-form-panel')}>
+              <p className={authClasses('auth-eyebrow')}>
                 {signup ? 'JOIN THE ESSRA FAMILY' : 'WELCOME BACK TO ESSRA'}
               </p>
               <h1 id="auth-heading">
@@ -281,7 +291,7 @@ export default function AuthPage({ mode = 'login' }) {
                       : 'you back.'}
                 </em>
               </h1>
-              <p className="auth-intro">
+              <p className={authClasses('auth-intro')}>
                 {auth.user
                   ? `You’re signed in as ${auth.user.email}.`
                   : signup
@@ -289,16 +299,16 @@ export default function AuthPage({ mode = 'login' }) {
                     : 'Log in to your account and come back to your favourites.'}
               </p>
               {auth.user ? (
-                <div className="auth-account">
+                <div className={authClasses('auth-account')}>
                   <Link
-                    className="auth-submit"
+                    className={authClasses('auth-submit')}
                     to="/?shop=all#featured-products"
                   >
                     Explore products <ArrowRight size={18} aria-hidden="true" />
                   </Link>
                   <button
                     type="button"
-                    className="auth-google"
+                    className={authClasses('auth-google')}
                     disabled={auth.busy}
                     onClick={async () => {
                       setStatus('');
@@ -313,14 +323,17 @@ export default function AuthPage({ mode = 'login' }) {
                     {auth.busy ? 'Logging out…' : 'Log out'}
                   </button>
                   {status && (
-                    <p className="auth-status" role="status">
+                    <p className={authClasses('auth-status')} role="status">
                       {status}
                     </p>
                   )}
                 </div>
               ) : (
                 <>
-                  <div className="auth-tabs" aria-label="Account pages">
+                  <div
+                    className={authClasses('auth-tabs')}
+                    aria-label="Account pages"
+                  >
                     <Link
                       to="/login"
                       aria-current={!signup ? 'page' : undefined}
@@ -336,16 +349,16 @@ export default function AuthPage({ mode = 'login' }) {
                   </div>
                   {!showDetails && (
                     <div
-                      className="auth-methods"
+                      className={authClasses('auth-methods')}
                       aria-label="Choose how to continue"
                     >
-                      <p className="auth-method-hint">
+                      <p className={authClasses('auth-method-hint')}>
                         Choose how you’d like to{' '}
                         {signup ? 'create your account' : 'log in'}.
                       </p>
                       <button
                         type="button"
-                        className="auth-google"
+                        className={authClasses('auth-google')}
                         onClick={() =>
                           setStatus(
                             'Google sign-in is not available yet. Please check back soon.',
@@ -377,13 +390,13 @@ export default function AuthPage({ mode = 'login' }) {
                         </svg>
                         Continue with Google
                       </button>
-                      <div className="auth-method-divider">
+                      <div className={authClasses('auth-method-divider')}>
                         <span>or</span>
                       </div>
                       <button
                         ref={methodRef}
                         type="button"
-                        className="auth-submit"
+                        className={authClasses('auth-submit')}
                         onClick={() => {
                           setStatus('');
                           setShowDetails(true);
@@ -396,7 +409,7 @@ export default function AuthPage({ mode = 'login' }) {
                         <ArrowRight size={18} aria-hidden="true" />
                       </button>
                       {status && (
-                        <p className="auth-status" role="status">
+                        <p className={authClasses('auth-status')} role="status">
                           {status}
                         </p>
                       )}
@@ -406,7 +419,7 @@ export default function AuthPage({ mode = 'login' }) {
                     <>
                       <button
                         type="button"
-                        className="auth-change-method"
+                        className={authClasses('auth-change-method')}
                         onClick={chooseAnotherMethod}
                       >
                         <ArrowLeft size={14} aria-hidden="true" /> Choose
@@ -417,7 +430,7 @@ export default function AuthPage({ mode = 'login' }) {
                         onSubmit={submit}
                         noValidate
                         aria-busy={auth.busy}
-                        className="auth-form"
+                        className={authClasses('auth-form')}
                         aria-label={
                           signup
                             ? 'Create your ESSRA account'
@@ -426,7 +439,7 @@ export default function AuthPage({ mode = 'login' }) {
                       >
                         {signup ? (
                           <>
-                            <div className="auth-field-row">
+                            <div className={authClasses('auth-field-row')}>
                               {field('name')}
                               {field('phone')}
                             </div>
@@ -441,18 +454,21 @@ export default function AuthPage({ mode = 'login' }) {
                           </>
                         )}
                         {Object.values(errors).some(Boolean) && (
-                          <p className="auth-error" role="alert">
+                          <p className={authClasses('auth-error')} role="alert">
                             Please check the highlighted fields.
                           </p>
                         )}
                         {status && (
-                          <p className="auth-status" role="status">
+                          <p
+                            className={authClasses('auth-status')}
+                            role="status"
+                          >
                             {status}
                           </p>
                         )}
                         <button
                           type="submit"
-                          className="auth-submit"
+                          className={authClasses('auth-submit')}
                           disabled={auth.busy}
                         >
                           {auth.busy
@@ -467,13 +483,13 @@ export default function AuthPage({ mode = 'login' }) {
                       </form>
                     </>
                   )}
-                  <p className="auth-switch">
+                  <p className={authClasses('auth-switch')}>
                     {signup ? 'Already part of the family?' : 'New to ESSRA?'}{' '}
                     <Link to={signup ? '/login' : '/signup'}>
                       {signup ? 'Log in' : 'Create an account'}
                     </Link>
                   </p>
-                  <p className="auth-explore">
+                  <p className={authClasses('auth-explore')}>
                     Just looking around?{' '}
                     <Link to="/?shop=all#featured-products">
                       Explore our products{' '}

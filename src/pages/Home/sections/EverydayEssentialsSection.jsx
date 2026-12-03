@@ -23,9 +23,10 @@ export default function EverydayEssentialsSection() {
       className="relative overflow-hidden bg-cream py-14 sm:py-16 lg:py-20"
       aria-labelledby="everyday-essentials-heading"
     >
-      <div
-        className="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `url("${productsBackground}")` }}
+      <img
+        src={productsBackground}
+        alt=""
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
         aria-hidden="true"
       />
 

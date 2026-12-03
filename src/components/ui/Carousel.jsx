@@ -1,3 +1,4 @@
+import { storefrontClasses } from '@/styles/storefront.classes';
 import { useId, useRef, useState } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { A11y, Keyboard, Pagination } from 'swiper/modules';
@@ -28,7 +29,9 @@ export default function Carousel({
   }
   return (
     <div
-      className={`carousel carousel--${controlsPosition} ${className}`}
+      className={storefrontClasses(
+        `carousel carousel--${controlsPosition} ${className}`,
+      )}
       role="region"
       aria-roledescription="carousel"
       aria-label={label}

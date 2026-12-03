@@ -1,0 +1,126 @@
+import { createAuthApi } from './authApi.js';
+
+const resources = new Set([
+  'dashboard',
+  'customers',
+  'categories',
+  'products',
+  'orders',
+  'inventory',
+  'banners',
+  'pages',
+  'testimonials',
+  'profile',
+  'settings',
+]);
+
+export class AdminApiError extends Error {
+  constructor(message, status = 0, details = []) {
+    super(message);
+    this.status = status;
+    this.details = details;
+  }
+}
+
+export function createAdminApi({
+  baseUrl = '/api/v1/admin',
+  fetchImpl = (...args) => fetch(...args),
+  getCsrfToken,
+} = {}) {
+  async function request(
+    resource,
+    { query = {}, signal, method = 'GET', body, id } = {},
+  ) {
+    if (!resources.has(resource))
+      throw new AdminApiError('Unknown admin resource.');
+    const params = new URLSearchParams(
+      Object.entries(query).filter(
+        ([, value]) => value !== '' && value != null,
+      ),
+    );
+    const controller = new AbortController();
+    const abort = () => controller.abort();
+    if (signal?.aborted) controller.abort();
+    signal?.addEventListener('abort', abort, { once: true });
+    const timeout = setTimeout(abort, 15000);
+    try {
+      const csrfToken = method !== 'GET' ? await getCsrfToken?.() : null;
+      if (method !== 'GET' && !csrfToken)
+        throw new AdminApiError('Sign in again before saving changes.', 401);
+      const response = await fetchImpl(
+        `${baseUrl.replace(/\/$/, '')}/${resource}${id != null ? `/${encodeURIComponent(id)}` : ''}${params.size ? `?${params}` : ''}`,
+        {
+          method,
+          signal: controller.signal,
+          credentials: 'include',
+          headers: {
+            ...(body !== undefined
+              ? { 'Content-Type': 'application/json' }
+              : {}),
+            ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
+          },
+          ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+        },
+      );
+      if (response.status === 204) return null;
+      let payload;
+      try {
+        payload = await response.json();
+      } catch {
+        /* A proxy can return HTML. */
+      }
+      if (!response.ok) {
+        const message =
+          response.status === 404
+            ? 'This admin API is not available on the local backend yet.'
+            : response.status === 401
+              ? 'Sign in to access admin data.'
+              : response.status === 403
+                ? 'Your account does not have permission to access this admin resource.'
+                : payload?.error?.message ||
+                  'The admin service is unavailable. Please try again.';
+        throw new AdminApiError(
+          message,
+          response.status,
+          payload?.error?.details || [],
+        );
+      }
+      if (!payload || !Object.hasOwn(payload, 'data'))
+        throw new AdminApiError(
+          'The admin service returned an invalid response.',
+          502,
+        );
+      return payload.data;
+    } catch (error) {
+      if (signal?.aborted)
+        throw new DOMException('Request cancelled', 'AbortError');
+      if (error instanceof AdminApiError) throw error;
+      if (Number.isInteger(error.status) && error.status > 0)
+        throw new AdminApiError(error.message, error.status, error.details);
+      throw new AdminApiError(
+        error.name === 'AbortError'
+          ? 'The admin request timed out. Please try again.'
+          : 'Unable to reach the admin service. Please try again.',
+      );
+    } finally {
+      clearTimeout(timeout);
+      signal?.removeEventListener('abort', abort);
+    }
+  }
+  return {
+    get: (resource, options) => request(resource, options),
+    save: (resource, body, id) =>
+      request(resource, { method: id == null ? 'POST' : 'PATCH', body, id }),
+    update: (resource, body) => request(resource, { method: 'PATCH', body }),
+    remove: (resource, id) =>
+      request(resource, { method: 'DELETE', body: {}, id }),
+  };
+}
+
+const authApi = createAuthApi({
+  baseUrl: import.meta.env?.VITE_API_BASE_URL || '/api/v1',
+});
+export const adminApi = createAdminApi({
+  baseUrl: import.meta.env?.VITE_ADMIN_API_BASE_URL || '/api/v1/admin',
+  getCsrfToken: async () => (await authApi.me()).csrfToken,
+});

@@ -1,3 +1,4 @@
+import { storefrontClasses } from '@/styles/storefront.classes';
 import { Link } from 'react-router-dom';
 
 export default function Button({
@@ -7,7 +8,7 @@ export default function Button({
   children,
   ...props
 }) {
-  const classes = `button button--${variant} ${className}`;
+  const classes = storefrontClasses(`button button--${variant} ${className}`);
   return to ? (
     <Link to={to} className={classes} {...props}>
       {children}

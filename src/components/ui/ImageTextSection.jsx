@@ -1,3 +1,4 @@
+import { storefrontClasses } from '@/styles/storefront.classes';
 import SectionHeading from './SectionHeading';
 
 export default function ImageTextSection({
@@ -6,8 +7,8 @@ export default function ImageTextSection({
   children,
 }) {
   return (
-    <div className={`image-text image-text--${variant}`}>
-      <div className="image-text-photo">
+    <div className={storefrontClasses(`image-text image-text--${variant}`)}>
+      <div className={storefrontClasses('image-text-photo')}>
         <img
           src={content.image}
           alt={content.imageAlt}
@@ -16,7 +17,7 @@ export default function ImageTextSection({
           loading="lazy"
         />
       </div>
-      <div className="image-text-copy">
+      <div className={storefrontClasses('image-text-copy')}>
         <SectionHeading {...content} />
         <p>{content.description}</p>
         {content.quote && <blockquote>{content.quote}</blockquote>}

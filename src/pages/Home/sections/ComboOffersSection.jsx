@@ -46,9 +46,10 @@ export default function ComboOffersSection() {
       className="relative overflow-hidden bg-cream pt-6 pb-10 sm:pt-7 sm:pb-12 lg:pt-8 lg:pb-14"
       aria-labelledby="combo-offers-heading"
     >
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-[76%] bg-cover bg-top sm:h-[78%]"
-        style={{ backgroundImage: `url(${comboBackdrop})` }}
+      <img
+        src={comboBackdrop}
+        alt=""
+        className="pointer-events-none absolute inset-x-0 top-0 h-[76%] w-full object-cover object-top sm:h-[78%]"
         aria-hidden="true"
       />
       <div className="relative z-10 mx-auto w-full max-w-[var(--page-max)] px-6 sm:px-10 lg:px-14 xl:px-16">

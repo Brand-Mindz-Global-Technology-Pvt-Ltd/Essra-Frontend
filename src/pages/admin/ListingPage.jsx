@@ -1,0 +1,196 @@
+import { adminClasses } from '@/styles/admin.classes';
+import { Plus, Download, Pencil, Trash2 } from 'lucide-react';
+import DataState from '@/components/admin/DataState';
+
+function display(value) {
+  return value == null || typeof value === 'object' ? '—' : String(value);
+}
+function exportRows(title, columns, rows) {
+  const cell = (value) =>
+    `"${display(value)
+      .replace(/^[=+@-]/, "'$&")
+      .replaceAll('"', '""')}"`;
+  const csv = [
+    columns.map(([, label]) => cell(label)).join(','),
+    ...rows.map((row) => columns.map(([key]) => cell(row[key])).join(',')),
+  ].join('\r\n');
+  const url = URL.createObjectURL(
+    new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }),
+  );
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = `${title.toLowerCase()}-page.csv`;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+export default function ListingPage({
+  title,
+  columns,
+  rows,
+  addLabel,
+  onAdd,
+  onEdit,
+  onDelete,
+  loading,
+  error,
+  onRetry,
+  search,
+  onSearch,
+  status,
+  onStatus,
+  statuses = [],
+  page,
+  pageSize,
+  total,
+  onPage,
+  capabilities = {},
+}) {
+  return (
+    <div className={adminClasses('bm-listing-page')}>
+      <div className={adminClasses('bm-page-heading')}>
+        <div>
+          <h2>{title} Management</h2>
+          <p>Manage and organize your {title.toLowerCase()} here.</p>
+        </div>
+        <div className={adminClasses('bm-heading-actions')}>
+          <button
+            type="button"
+            className={adminClasses('bm-outline-button')}
+            disabled={loading || !!error || !rows.length}
+            onClick={() => exportRows(title, columns, rows)}
+          >
+            <Download size={16} /> Export page
+          </button>
+          <button
+            type="button"
+            className={adminClasses('bm-primary-button')}
+            disabled={!capabilities.create || !onAdd || loading || !!error}
+            title={
+              !capabilities.create
+                ? 'Creation is unavailable until the API grants permission and supplies editable fields.'
+                : undefined
+            }
+            onClick={onAdd}
+          >
+            <Plus size={17} /> Add {addLabel}
+          </button>
+        </div>
+      </div>
+      <section
+        className={adminClasses('bm-panel bm-listing-panel')}
+        aria-busy={loading}
+      >
+        <div className={adminClasses('bm-list-toolbar')}>
+          <div>
+            <b>All {title}</b>
+            <span className={adminClasses('bm-count-pill')}>
+              {loading || error ? '—' : `${total} records`}
+            </span>
+          </div>
+          <div className={adminClasses('bm-list-tools')}>
+            <input
+              aria-label={`Search ${title.toLowerCase()}`}
+              value={search}
+              onChange={(event) => onSearch(event.target.value)}
+              placeholder={`Search ${title.toLowerCase()}…`}
+            />
+            <select
+              aria-label="Filter by status"
+              disabled={!statuses.length}
+              value={status}
+              onChange={(event) => onStatus(event.target.value)}
+              className="h-[38px] max-w-40 rounded-lg border border-[#e2e7ef] bg-white px-2 text-sm"
+            >
+              <option value="">All statuses</option>
+              {statuses.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <DataState loading={loading} error={error} onRetry={onRetry}>
+          <div className={adminClasses('bm-table-scroll')}>
+            <table className={adminClasses('bm-table')}>
+              <thead>
+                <tr>
+                  {columns.map(([key, label]) => (
+                    <th key={key}>{label}</th>
+                  ))}
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.length ? (
+                  rows.map((row) => (
+                    <tr key={row.id}>
+                      {columns.map(([key]) => (
+                        <td key={key}>{display(row[key])}</td>
+                      ))}
+                      <td>
+                        <div className={adminClasses('bm-row-actions')}>
+                          <button
+                            type="button"
+                            aria-label={`Edit ${display(row.name || row.title || row.id)}`}
+                            disabled={!capabilities.update}
+                            onClick={() => onEdit(row)}
+                          >
+                            <Pencil size={16} />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Delete ${display(row.name || row.title || row.id)}`}
+                            disabled={!capabilities.delete}
+                            onClick={() => onDelete(row)}
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td
+                      colSpan={columns.length + 1}
+                      className={adminClasses('bm-empty-state')}
+                    >
+                      No records found.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          <div className={adminClasses('bm-table-footer')}>
+            <span>
+              Showing {rows.length ? (page - 1) * pageSize + 1 : 0}–
+              {rows.length ? (page - 1) * pageSize + rows.length : 0} of {total}{' '}
+              records
+            </span>
+            <div>
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => onPage(page - 1)}
+              >
+                Previous
+              </button>
+              <span aria-current="page" className="px-2 py-1">
+                {page}
+              </span>
+              <button
+                type="button"
+                disabled={page * pageSize >= total}
+                onClick={() => onPage(page + 1)}
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        </DataState>
+      </section>
+    </div>
+  );
+}

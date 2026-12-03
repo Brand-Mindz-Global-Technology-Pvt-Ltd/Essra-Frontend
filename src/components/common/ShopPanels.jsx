@@ -1,3 +1,4 @@
+import { storefrontClasses } from '@/styles/storefront.classes';
 import { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { X, Minus, Plus, Trash2, ShoppingBag, Heart } from 'lucide-react';
@@ -64,7 +65,7 @@ export default function ShopPanels() {
   return (
     <dialog
       ref={ref}
-      className="shop-dialog"
+      className={storefrontClasses('shop-dialog')}
       aria-labelledby="panel-title"
       onCancel={(event) => {
         event.preventDefault();
@@ -83,10 +84,10 @@ export default function ShopPanels() {
         }
       }}
     >
-      <div className="dialog-heading">
+      <div className={storefrontClasses('dialog-heading')}>
         <h2 id="panel-title">{title}</h2>
         <button
-          className="icon-button"
+          className={storefrontClasses('icon-button')}
           type="button"
           onClick={close}
           aria-label="Close panel"
@@ -94,15 +95,15 @@ export default function ShopPanels() {
           <X size={21} />
         </button>
       </div>
-      <div className="dialog-body">
+      <div className={storefrontClasses('dialog-body')}>
         {storageError && (
-          <p role="status" className="notice">
+          <p role="status" className={storefrontClasses('notice')}>
             Browser storage is unavailable. Your selections will only last for
             this visit.
           </p>
         )}
         {product && (
-          <div className="product-detail">
+          <div className={storefrontClasses('product-detail')}>
             <img
               src={product.image}
               alt={product.imageAlt}
@@ -110,13 +111,13 @@ export default function ShopPanels() {
               height="420"
             />
             <div>
-              <p className="eyebrow">ESSRA PANTRY</p>
+              <p className={storefrontClasses('eyebrow')}>ESSRA PANTRY</p>
               <h3 className="text-product-name">{product.name}</h3>
               <p>{product.description}</p>
               <p className="font-price">{formatPrice(product.price)}</p>
               <Button onClick={() => addToCart(product.id)}>Add to Cart</Button>
               <button
-                className="text-link detail-wishlist"
+                className={storefrontClasses('text-link detail-wishlist')}
                 type="button"
                 onClick={() => toggleWishlist(product.id)}
               >
@@ -138,14 +139,16 @@ export default function ShopPanels() {
           </p>
         )}
         {article && (
-          <article className="article-preview">
+          <article className={storefrontClasses('article-preview')}>
             <img
               src={article.image}
               alt={article.imageAlt}
               width="640"
               height="420"
             />
-            <p className="eyebrow">EDITORIAL PLACEHOLDER</p>
+            <p className={storefrontClasses('eyebrow')}>
+              EDITORIAL PLACEHOLDER
+            </p>
             <p>{article.description}</p>
             <p>{article.body}</p>
           </article>
@@ -155,10 +158,10 @@ export default function ShopPanels() {
           <p>{policy?.text || 'The requested information is not available.'}</p>
         )}
         {view === 'account' && (
-          <div className="empty-state">
+          <div className={storefrontClasses('empty-state')}>
             <p>Welcome to the ESSRA family.</p>
             <Button to="/login">Log in</Button>
-            <Link to="/signup" className="text-link">
+            <Link to="/signup" className={storefrontClasses('text-link')}>
               Create an account
             </Link>
           </div>
@@ -166,7 +169,7 @@ export default function ShopPanels() {
         {(view === 'cart' || view === 'wishlist') && (
           <>
             {(view === 'cart' ? cartProducts : wishProducts).length === 0 ? (
-              <div className="empty-state">
+              <div className={storefrontClasses('empty-state')}>
                 <ShoppingBag size={34} strokeWidth={1} />
                 <h3>
                   {view === 'cart'
@@ -181,23 +184,25 @@ export default function ShopPanels() {
                 <Button onClick={close}>Continue Exploring</Button>
               </div>
             ) : (
-              <ul className="cart-list">
+              <ul className={storefrontClasses('cart-list')}>
                 {(view === 'cart' ? cartProducts : wishProducts).map((item) => (
                   <li key={item.id}>
                     <img src={item.image} alt="" width="74" height="84" />
                     <div>
                       <Link
                         to={`/?product=${item.slug}`}
-                        className="cart-product-name text-product-name"
+                        className={storefrontClasses(
+                          'cart-product-name text-product-name',
+                        )}
                       >
                         {item.name}
                       </Link>
                       <p className="font-price">{formatPrice(item.price)}</p>
                       {view === 'cart' ? (
-                        <div className="quantity-control">
+                        <div className={storefrontClasses('quantity-control')}>
                           <button
                             type="button"
-                            className="icon-button"
+                            className={storefrontClasses('icon-button')}
                             aria-label={`Decrease ${item.name} quantity`}
                             onClick={() =>
                               setQuantity(item.id, cart[item.id] - 1)
@@ -210,7 +215,7 @@ export default function ShopPanels() {
                           </span>
                           <button
                             type="button"
-                            className="icon-button"
+                            className={storefrontClasses('icon-button')}
                             aria-label={`Increase ${item.name} quantity`}
                             disabled={cart[item.id] >= 99}
                             onClick={() =>
@@ -228,7 +233,7 @@ export default function ShopPanels() {
                     </div>
                     <button
                       type="button"
-                      className="icon-button"
+                      className={storefrontClasses('icon-button')}
                       aria-label={`Remove ${item.name} from ${view}`}
                       onClick={() =>
                         view === 'cart'
@@ -243,13 +248,13 @@ export default function ShopPanels() {
               </ul>
             )}
             {view === 'cart' && cartProducts.length > 0 && (
-              <div className="cart-summary">
+              <div className={storefrontClasses('cart-summary')}>
                 <p>
                   {hasUnpricedItems
                     ? 'Total unavailable until product prices are confirmed.'
                     : `Subtotal: ${formatPrice(cartProducts.reduce((sum, item) => sum + item.price * cart[item.id], 0))}`}
                 </p>
-                <p className="notice">
+                <p className={storefrontClasses('notice')}>
                   Preview only. Checkout and payments are not available.
                 </p>
               </div>

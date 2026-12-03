@@ -2,73 +2,13 @@
 @import './variables.css';
 @import './fonts.css';
 
-.hero-scroll-cue {
-  position: relative;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 8px 12px 16px;
-  color: var(--color-body);
-  font-size: 10px;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-}
-
-.hero-scroll-cue::before {
-  content: '';
-  width: 32px;
-  height: 1px;
-  background: currentColor;
-}
-
-/* On desktop, render the rotated "SCROLL TO DISCOVER" cue cleanly along the bottom-left edge */
-@media (min-width: 1024px) {
-  .hero-scroll-cue {
-    position: absolute;
-    left: 6px;
-    bottom: 14px;
-    flex-direction: row-reverse;
-    padding: 6px 3px;
-    gap: 10px;
-    background: var(--color-cream);
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: 0.16em;
-    color: var(--color-ink);
-    opacity: 0.72;
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-  }
-
-  .hero-scroll-cue:hover {
-    opacity: 1;
-    color: var(--color-maroon);
-  }
-
-  .hero-scroll-cue::before {
-    width: 1px;
-    height: 34px;
-  }
-}
-
+/* Shared document defaults; component styling lives in Tailwind utility compositions. */
 @layer base {
-  * {
-    box-sizing: border-box;
-  }
   html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 1.5rem;
+    @apply scroll-smooth scroll-pt-6 min-[1600px]:[--container-max:var(--page-max)] motion-reduce:scroll-auto;
   }
   body {
-    margin: 0;
-    background: var(--color-cream);
-    color: var(--color-body);
-    font-family: var(--font-sans);
-    font-size: var(--text-body);
-    line-height: var(--leading-body);
-    -webkit-font-smoothing: antialiased;
+    @apply m-0 bg-cream text-body font-sans text-base leading-[var(--leading-body)] antialiased;
   }
   h1,
   h2,
@@ -76,380 +16,57 @@
   h4,
   p,
   figure {
-    margin: 0;
+    @apply m-0;
   }
   h1,
   h2,
   h3,
   h4 {
-    color: var(--color-ink);
-    font-weight: var(--font-weight-medium);
-    line-height: var(--leading-heading);
+    @apply text-ink font-medium leading-[var(--leading-heading)];
   }
   h1,
   h2 {
-    font-family: var(--font-serif);
+    @apply font-serif;
   }
   a {
-    color: inherit;
-    text-decoration: none;
+    @apply text-inherit no-underline;
   }
   button,
-  input {
-    font: inherit;
+  input,
+  select,
+  textarea {
+    @apply [font:inherit];
   }
   button {
-    cursor: pointer;
+    @apply cursor-pointer;
   }
   button:disabled {
-    cursor: default;
-    opacity: 0.4;
+    @apply cursor-default opacity-40;
   }
   img {
-    display: block;
-    max-width: 100%;
-    height: auto;
+    @apply block max-w-full h-auto;
   }
   button,
   a,
   input {
-    -webkit-tap-highlight-color: transparent;
+    @apply [-webkit-tap-highlight-color:transparent];
   }
   a,
   button {
-    transition:
-      color var(--transition-fast),
-      background-color var(--transition-fast),
-      border-color var(--transition-fast);
+    @apply transition-colors duration-[180ms];
   }
   :focus-visible {
-    outline: 3px solid var(--color-brand-red);
-    outline-offset: 4px;
+    @apply outline-3 outline-brand-red outline-offset-4;
   }
   em {
-    color: var(--color-brand-red);
-    font-weight: var(--font-weight-normal);
+    @apply text-brand-red font-normal;
   }
   ::selection {
-    background: var(--color-maroon);
-    color: var(--color-paper);
-  }
-}
-
-@layer components {
-  .container {
-    width: min(var(--container-max), calc(100% - 3rem));
-    margin-inline: auto;
-  }
-  .section {
-    padding-block: var(--spacing-section);
-  }
-  .section-heading {
-    margin-bottom: 1.8rem;
-  }
-  .section-heading h2 {
-    font-size: var(--text-heading);
-    letter-spacing: -0.035em;
-  }
-  .section-heading--center {
-    text-align: center;
-  }
-  .section-subtitle {
-    margin-top: 0.9rem;
-    font-size: var(--text-small);
-  }
-  .eyebrow {
-    color: var(--color-brand-red);
-    font-size: 0.75rem;
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: 0.16em;
-    line-height: 1.6;
-    margin-bottom: 0.9rem;
-  }
-  .button {
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.75rem 1.75rem;
-    border-radius: var(--radius-pill);
-    border: 1px solid transparent;
-    font-size: var(--text-small);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.4;
-  }
-  .button--primary {
-    background: var(--color-brand-red);
-    color: var(--color-paper);
-  }
-  .button--primary:hover {
-    background: var(--color-maroon);
-  }
-  .button--secondary {
-    border-color: var(--color-maroon);
-    color: var(--color-maroon);
-  }
-  .text-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: var(--color-brand-red);
-    font-size: var(--text-small);
-    font-weight: var(--font-weight-medium);
-    min-height: 44px;
-  }
-  .text-link:hover {
-    color: var(--color-maroon);
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-  .icon-button {
-    width: 44px;
-    height: 44px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--color-line);
-    background: transparent;
-    border-radius: 50%;
-    flex: none;
-    color: var(--color-maroon);
-  }
-  .icon-button:hover:not(:disabled) {
-    background: var(--color-beige);
-    border-color: var(--color-maroon);
-  }
-  .content-note {
-    font-size: 0.75rem;
-    line-height: 1.6;
-    margin-top: 1rem;
-    color: var(--color-body);
-  }
-  .carousel {
-    min-width: 0;
-    position: relative;
-  }
-  .carousel .swiper-slide {
-    height: auto;
-  }
-  .carousel .swiper-slide > * {
-    height: 100%;
-  }
-  .carousel-controls {
-    display: flex;
-    gap: 0.65rem;
-    justify-content: center;
-    margin-top: 1.2rem;
-  }
-  .carousel--top > .carousel-controls {
-    position: absolute;
-    right: 0;
-    top: -4.8rem;
-    margin-top: 0;
-  }
-  .carousel .swiper-pagination {
-    position: static;
-    padding-top: 1.2rem;
-  }
-  .carousel .swiper-pagination-bullet {
-    width: 10px;
-    height: 10px;
-    background: var(--color-maroon);
-    margin-inline: 8px !important;
-  }
-  .carousel .swiper-pagination-bullet:only-child {
-    display: inline-block !important;
-  }
-  .shop-dialog {
-    position: fixed;
-    inset: 0;
-    margin: auto;
-    width: min(760px, calc(100% - 2rem));
-    max-height: min(85dvh, 850px);
-    padding: 0;
-    border: 1px solid var(--color-line);
-    border-radius: 1rem;
-    color: var(--color-body);
-    background: var(--color-cream);
-    overscroll-behavior: contain;
-  }
-  .shop-dialog::backdrop {
-    background: rgb(37 35 31 / 60%);
-  }
-  .dialog-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 1.5rem;
-    border-bottom: 1px solid var(--color-line);
-    position: sticky;
-    top: 0;
-    background: var(--color-cream);
-    z-index: 1;
-  }
-  .dialog-heading h2 {
-    font-size: 1.6rem;
-  }
-  .dialog-body {
-    padding: 1.5rem;
-  }
-  .product-detail {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    gap: 2rem;
-  }
-  .product-detail h3 {
-    font-family: var(--font-serif);
-    font-size: 1.8rem;
-  }
-  .product-detail p {
-    margin-block: 1rem;
-    font-size: var(--text-small);
-  }
-  .detail-wishlist {
-    display: flex;
-    margin-top: 0.7rem;
-  }
-  .cart-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-  .cart-list li {
-    display: flex;
-    gap: 1rem;
-    align-items: flex-start;
-    padding-block: 1rem;
-    border-bottom: 1px solid var(--color-line);
-  }
-  .cart-list li > div {
-    flex: 1;
-  }
-  .cart-product-name {
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-ink);
-  }
-  .cart-list p {
-    font-size: 0.8rem;
-    margin-block: 0.3rem;
-  }
-  .quantity-control {
-    display: inline-flex;
-    align-items: center;
-    gap: 1rem;
-    margin-top: 0.5rem;
-  }
-  .quantity-control .icon-button {
-    width: 36px;
-    height: 36px;
-  }
-  .cart-summary {
-    padding-top: 1.5rem;
-  }
-  .notice {
-    font-size: var(--text-small);
-    color: var(--color-maroon);
-    background: var(--color-beige);
-    padding: 1rem;
-    border-radius: var(--radius-card);
-    margin-block: 1rem;
-  }
-  .empty-state {
-    text-align: center;
-    padding: 2.5rem 1rem;
-  }
-  .empty-state > svg {
-    margin: 0 auto 1rem;
-  }
-  .empty-state h3 {
-    font-family: var(--font-serif);
-    font-size: 1.5rem;
-  }
-  .empty-state p {
-    margin-block: 1rem;
-  }
-  .not-found {
-    min-height: 60vh;
-    padding-block: 6rem;
-  }
-  .not-found h1 {
-    font-size: var(--text-heading);
-  }
-  .article-preview > img {
-    width: 100%;
-    margin-bottom: 1.5rem;
-  }
-  .article-preview > p {
-    margin-block: 1rem;
-  }
-  .loading-state {
-    padding: 5rem 1.5rem;
-    text-align: center;
-  }
-}
-
-@media (min-width: 1600px) {
-  :root {
-    --container-max: var(--page-max);
-  }
-}
-@media (max-width: 1199px) {
-  .image-text {
-    gap: 3rem;
-  }
-}
-@media (max-width: 1023px) {
-}
-@media (max-width: 767px) {
-  .container {
-    width: calc(100% - 2rem);
-  }
-  .image-text {
-    grid-template-columns: 1fr;
-    gap: 2rem;
-  }
-  .image-text-photo {
-    border-radius: 2rem 0.5rem;
-  }
-  .image-text-photo img {
-    max-height: 450px;
-  }
-  .image-text-copy h2 {
-    max-width: 100%;
-  }
-  .carousel--top > .carousel-controls {
-    position: static;
-    margin-top: 1.2rem;
-  }
-  .product-detail {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-  .product-detail > img {
-    max-height: 270px;
-    margin: auto;
-  }
-  .dialog-heading {
-    padding-inline: 1rem;
-  }
-  .dialog-heading h2 {
-    font-size: 1.35rem;
-  }
-  .dialog-body {
-    padding: 1rem;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+    @apply bg-maroon text-paper;
   }
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+    @apply motion-reduce:[animation-duration:0.01ms]! motion-reduce:[transition-duration:0.01ms]! motion-reduce:scroll-auto!;
   }
 }

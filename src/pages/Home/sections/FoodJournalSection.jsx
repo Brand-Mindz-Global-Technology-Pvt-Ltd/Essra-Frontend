@@ -28,7 +28,7 @@ export default function FoodJournalSection() {
             return (
               <article
                 key={article.slug}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-product-border bg-paper shadow-[0_6px_22px_rgba(37,35,31,0.05)] transition-shadow hover:shadow-[0_12px_30px_rgba(37,35,31,0.09)]"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-product-border bg-paper font-journal shadow-[0_6px_22px_rgba(37,35,31,0.05)] transition-shadow hover:shadow-[0_12px_30px_rgba(37,35,31,0.09)]"
               >
                 <Link
                   to={to}
@@ -47,7 +47,7 @@ export default function FoodJournalSection() {
                 </Link>
 
                 <div className="flex flex-1 flex-col px-6 pt-6 pb-3">
-                  <h3 className="font-dm-display text-[1.12rem] leading-snug font-normal text-journal-title">
+                  <h3 className="font-journal text-[1.12rem] leading-snug font-normal text-journal-title">
                     <Link
                       to={to}
                       className="transition-colors hover:text-brand-red focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
@@ -56,7 +56,7 @@ export default function FoodJournalSection() {
                     </Link>
                   </h3>
 
-                  <p className="mt-3 font-dm-display text-xs leading-relaxed text-journal-copy">
+                  <p className="mt-3 text-xs leading-relaxed text-journal-copy">
                     {article.description}
                   </p>
 

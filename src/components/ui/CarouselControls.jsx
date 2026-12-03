@@ -1,3 +1,4 @@
+import { storefrontClasses } from '@/styles/storefront.classes';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export default function CarouselControls({
@@ -9,9 +10,9 @@ export default function CarouselControls({
   canNext = true,
 }) {
   return (
-    <div className="carousel-controls">
+    <div className={storefrontClasses('carousel-controls')}>
       <button
-        className="icon-button"
+        className={storefrontClasses('icon-button')}
         type="button"
         onClick={onPrevious}
         disabled={!canPrevious}
@@ -21,7 +22,7 @@ export default function CarouselControls({
         <ChevronLeft size={18} />
       </button>
       <button
-        className="icon-button"
+        className={storefrontClasses('icon-button')}
         type="button"
         onClick={onNext}
         disabled={!canNext}

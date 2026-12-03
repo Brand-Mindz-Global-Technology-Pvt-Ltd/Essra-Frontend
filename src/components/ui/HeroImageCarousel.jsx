@@ -42,8 +42,8 @@ export default function HeroImageCarousel({ slides }) {
       aria-live="off"
     >
       <div
-        className={`flex h-full w-full ${animated ? 'transition-transform duration-700 ease-in-out motion-reduce:transition-none' : ''}`}
-        style={{ transform: `translateX(-${active * 100}%)` }}
+        className={`flex h-full w-full [transform:translateX(var(--slide-offset))] ${animated ? 'transition-transform duration-700 ease-in-out motion-reduce:transition-none' : ''}`}
+        style={{ '--slide-offset': `-${active * 100}%` }}
         onTransitionEnd={(event) => {
           if (
             event.target === event.currentTarget &&

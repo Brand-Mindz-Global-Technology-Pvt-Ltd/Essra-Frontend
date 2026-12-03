@@ -1,3 +1,4 @@
+import { storefrontClasses } from '@/styles/storefront.classes';
 export default function SectionHeading({
   title,
   highlight,
@@ -8,8 +9,12 @@ export default function SectionHeading({
   className = '',
 }) {
   return (
-    <div className={`section-heading section-heading--${align} ${className}`}>
-      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+    <div
+      className={storefrontClasses(
+        `section-heading section-heading--${align} ${className}`,
+      )}
+    >
+      {eyebrow && <p className={storefrontClasses('eyebrow')}>{eyebrow}</p>}
       <Tag>
         {title}
         {highlight && (
@@ -19,7 +24,9 @@ export default function SectionHeading({
           </>
         )}
       </Tag>
-      {subtitle && <p className="section-subtitle">{subtitle}</p>}
+      {subtitle && (
+        <p className={storefrontClasses('section-subtitle')}>{subtitle}</p>
+      )}
     </div>
   );
 }

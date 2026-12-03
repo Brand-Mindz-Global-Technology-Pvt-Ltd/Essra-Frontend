@@ -1,3 +1,4 @@
+import { storefrontClasses } from '@/styles/storefront.classes';
 export default function Container({
   as: Tag = 'div',
   className = '',
@@ -5,7 +6,7 @@ export default function Container({
   ...props
 }) {
   return (
-    <Tag className={`container ${className}`} {...props}>
+    <Tag className={storefrontClasses(`container ${className}`)} {...props}>
       {children}
     </Tag>
   );

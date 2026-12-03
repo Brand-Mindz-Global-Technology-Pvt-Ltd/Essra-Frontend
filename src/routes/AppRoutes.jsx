@@ -4,6 +4,8 @@ import MainLayout from '@/components/layout/MainLayout';
 import Loader from '@/components/common/Loader';
 import SEO from '@/components/common/SEO';
 
+const AdminDashboard = lazy(() => import('@/pages/admin/AdminDashboard'));
+
 const Home = lazy(() => import('@/pages/Home/Home'));
 const NotFound = lazy(() => import('@/pages/NotFound/NotFound'));
 const AuthPage = lazy(() => import('@/pages/Auth/AuthPage'));
@@ -12,6 +14,8 @@ export default function AppRoutes() {
   return (
     <Suspense fallback={<Loader />}>
       <Routes>
+        <Route path="admin" element={<AdminDashboard />} />
+        <Route path="admin/dashboard" element={<AdminDashboard />} />
         <Route element={<MainLayout />}>
           <Route
             index

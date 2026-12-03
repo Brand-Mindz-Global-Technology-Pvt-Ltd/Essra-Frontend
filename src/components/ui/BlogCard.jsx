@@ -1,3 +1,4 @@
+import { storefrontClasses } from '@/styles/storefront.classes';
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -22,7 +23,7 @@ export default function BlogCard({ article }) {
           <Link to={to}>{article.title}</Link>
         </h3>
         <p>{article.description}</p>
-        <Link className="text-link" to={to}>
+        <Link className={storefrontClasses('text-link')} to={to}>
           Read Full Story <ArrowUpRight size={15} />
         </Link>
       </div>
