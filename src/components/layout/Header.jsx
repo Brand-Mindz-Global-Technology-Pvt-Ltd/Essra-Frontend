@@ -72,7 +72,7 @@ export default function Header() {
         </nav>
 
         <form
-          className="order-3 flex w-full basis-full items-center overflow-hidden rounded-full bg-paper text-ink md:order-none md:ml-auto md:w-[230px] md:basis-auto lg:ml-0 lg:w-[240px] xl:w-[265px]"
+          className="order-3 flex w-full basis-full items-center overflow-hidden rounded-full bg-paper text-ink md:order-none md:ml-auto md:w-[200px] md:basis-auto lg:ml-0 lg:w-[210px] xl:w-[230px]"
           role="search"
           onSubmit={search}
         >
@@ -117,7 +117,7 @@ export default function Header() {
           </Link>
           <Link
             className={`${iconButtonClass} hidden min-[380px]:inline-flex`}
-            to="/login"
+            to={user ? '/profile' : '/login'}
             aria-label={user ? `Your account, ${user.name}` : 'Your account'}
           >
             <UserRound size={20} strokeWidth={1.5} />

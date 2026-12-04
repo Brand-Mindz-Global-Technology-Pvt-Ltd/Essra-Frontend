@@ -1,6 +1,6 @@
 import { authClasses } from '@/styles/auth.classes';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,6 +13,7 @@ import SEO from '@/components/common/SEO';
 import { validateAuth, validateAuthField } from '@/utils/authValidation';
 import pantryImage from '@/assets/home/Group 1437256993.webp';
 import { useAuth } from '@/hooks/AuthContext';
+import SignupVerification from './SignupVerification';
 
 const FIELDS = {
   name: {
@@ -63,11 +64,21 @@ export default function AuthPage({ mode = 'login' }) {
   const signup = mode === 'signup';
   const auth = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const loginPath =
+    params.get('redirect') === '/profile'
+      ? '/login?redirect=%2Fprofile'
+      : '/login';
+  const signupPath =
+    params.get('redirect') === '/profile'
+      ? '/signup?redirect=%2Fprofile'
+      : '/signup';
   const [values, setValues] = useState({});
   const [errors, setErrors] = useState({});
   const [visiblePasswords, setVisiblePasswords] = useState({});
   const [status, setStatus] = useState('');
   const [showDetails, setShowDetails] = useState(false);
+  const [pendingSignup, setPendingSignup] = useState(null);
   const formRef = useRef(null);
   const methodRef = useRef(null);
 
@@ -79,6 +90,7 @@ export default function AuthPage({ mode = 'login' }) {
   }, [showDetails, signup]);
 
   function chooseAnotherMethod() {
+    setPendingSignup(null);
     setShowDetails(false);
     setValues({});
     setErrors({});
@@ -99,21 +111,26 @@ export default function AuthPage({ mode = 'login' }) {
       return;
     }
     try {
-      if (signup)
-        await auth.signup({
+      if (signup) {
+        const challenge = await auth.signup({
           name: values.name.trim(),
           phone: values.phone.trim(),
           email: values.email.trim(),
           password: values.password,
           confirmPassword: values.confirmPassword,
         });
-      else
+        setPendingSignup(challenge);
+        setValues({});
+        return;
+      } else
         await auth.login({
           username: values.username.trim(),
           password: values.password,
         });
       setValues({});
-      navigate('/', { replace: true });
+      navigate(params.get('redirect') === '/profile' ? '/profile' : '/', {
+        replace: true,
+      });
     } catch (error) {
       const fieldErrors = Object.fromEntries(
         (error.details || [])
@@ -300,6 +317,9 @@ export default function AuthPage({ mode = 'login' }) {
               </p>
               {auth.user ? (
                 <div className={authClasses('auth-account')}>
+                  <Link className={authClasses('auth-google')} to="/profile">
+                    My profile
+                  </Link>
                   <Link
                     className={authClasses('auth-submit')}
                     to="/?shop=all#featured-products"
@@ -335,13 +355,13 @@ export default function AuthPage({ mode = 'login' }) {
                     aria-label="Account pages"
                   >
                     <Link
-                      to="/login"
+                      to={loginPath}
                       aria-current={!signup ? 'page' : undefined}
                     >
                       Log in
                     </Link>
                     <Link
-                      to="/signup"
+                      to={signupPath}
                       aria-current={signup ? 'page' : undefined}
                     >
                       Sign up
@@ -415,7 +435,25 @@ export default function AuthPage({ mode = 'login' }) {
                       )}
                     </div>
                   )}
-                  {showDetails && (
+                  {pendingSignup && (
+                    <SignupVerification
+                      challenge={pendingSignup}
+                      onVerified={() =>
+                        navigate(
+                          params.get('redirect') === '/profile'
+                            ? '/profile'
+                            : '/',
+                          { replace: true },
+                        )
+                      }
+                      onChangeEmail={() => {
+                        setPendingSignup(null);
+                        setStatus('');
+                        setErrors({});
+                      }}
+                    />
+                  )}
+                  {showDetails && !pendingSignup && (
                     <>
                       <button
                         type="button"
@@ -473,10 +511,10 @@ export default function AuthPage({ mode = 'login' }) {
                         >
                           {auth.busy
                             ? signup
-                              ? 'Creating account…'
+                              ? 'Sending code…'
                               : 'Logging in…'
                             : signup
-                              ? 'Create account'
+                              ? 'Send verification code'
                               : 'Log in'}
                           <ArrowRight size={18} aria-hidden="true" />
                         </button>
@@ -485,7 +523,7 @@ export default function AuthPage({ mode = 'login' }) {
                   )}
                   <p className={authClasses('auth-switch')}>
                     {signup ? 'Already part of the family?' : 'New to ESSRA?'}{' '}
-                    <Link to={signup ? '/login' : '/signup'}>
+                    <Link to={signup ? loginPath : signupPath}>
                       {signup ? 'Log in' : 'Create an account'}
                     </Link>
                   </p>

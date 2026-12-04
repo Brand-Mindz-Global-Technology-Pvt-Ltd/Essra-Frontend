@@ -21,7 +21,7 @@ export default function MobileMenu({ onNavigate }) {
         </Link>
       ))}
       <Link
-        to="/login"
+        to={user ? '/profile' : '/login'}
         onClick={onNavigate}
         className="rounded-md px-3 py-2 text-sm text-paper transition-colors hover:bg-white/10 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-paper"
       >

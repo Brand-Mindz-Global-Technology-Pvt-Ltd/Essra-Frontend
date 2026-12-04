@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { adminClasses } from '@/styles/admin.classes';
 import AdminDialog from './AdminDialog';
-import { adminApi } from '@/services/adminApi';
+import { adminClient } from '@/lib/http/adminClient';
 
 export default function RecordEditor({
   resource,
@@ -33,7 +33,7 @@ export default function RecordEditor({
     setBusy(true);
     setError('');
     try {
-      await adminApi.save(resource, values, record?.id);
+      await adminClient.save(resource, values, record?.id);
       onSaved();
     } catch (error) {
       setError(error.message);

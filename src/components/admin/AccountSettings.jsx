@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Save } from 'lucide-react';
 import { adminClasses } from '@/styles/admin.classes';
 import useAdminData from '@/hooks/useAdminData';
-import { adminApi } from '@/services/adminApi';
+import { adminClient } from '@/lib/http/adminClient';
 import DataState from './DataState';
 
 function ValuesForm({ resource, data, onSaved }) {
@@ -27,7 +27,7 @@ function ValuesForm({ resource, data, onSaved }) {
     setError('');
     setSaved(false);
     try {
-      await adminApi.update(resource, values);
+      await adminClient.update(resource, values);
       setSaved(true);
       onSaved();
     } catch (error) {

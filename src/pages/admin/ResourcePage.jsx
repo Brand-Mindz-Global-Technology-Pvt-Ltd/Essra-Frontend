@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import ListingPage from './ListingPage';
 import useAdminData from '@/hooks/useAdminData';
-import { adminApi } from '@/services/adminApi';
+import { adminClient } from '@/lib/http/adminClient';
 import { adminResources } from '@/data/adminResources';
 import AdminDialog from '@/components/admin/AdminDialog';
 import RecordEditor from '@/components/admin/RecordEditor';
@@ -38,7 +38,7 @@ export default function ResourcePage({ resource }) {
     setBusy(true);
     setMutationError('');
     try {
-      await adminApi.remove(resource, deleteTarget.id);
+      await adminClient.remove(resource, deleteTarget.id);
       setDeleteTarget(null);
       if (rows.length === 1 && page > 1) setPage(page - 1);
       else reload();

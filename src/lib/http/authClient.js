@@ -1,17 +1,24 @@
-export class AuthApiError extends Error {
+import { API_BASE_URL } from './config.js';
+export class HttpClientError extends Error {
   constructor(message, status = 0, code = 'NETWORK_ERROR', details = []) {
     super(message);
     Object.assign(this, { status, code, details });
   }
 }
 
-export function createAuthApi({
-  baseUrl = '/api/v1',
+export function createAuthClient({
+  baseUrl = API_BASE_URL,
   fetchImpl = (...args) => fetch(...args),
 } = {}) {
-  async function request(path, { method = 'GET', body, csrfToken } = {}) {
+  async function request(
+    path,
+    { method = 'GET', body, csrfToken, verification = false } = {},
+  ) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
+    const timeout = setTimeout(
+      () => controller.abort(),
+      path.startsWith('/signup') ? 30000 : 15000,
+    );
     try {
       const response = await fetchImpl(
         `${baseUrl.replace(/\/$/, '')}/auth${path}`,
@@ -34,23 +41,37 @@ export function createAuthApi({
         /* A failed proxy may return HTML. */
       }
       if (!response.ok)
-        throw new AuthApiError(
+        throw new HttpClientError(
           payload?.error?.message ||
             'The account service is unavailable. Please try again.',
           response.status,
           payload?.error?.code || 'SERVICE_ERROR',
           payload?.error?.details || [],
         );
+      if (verification) {
+        if (
+          payload?.data?.verificationRequired !== true ||
+          typeof payload.data.challengeId !== 'string' ||
+          typeof payload.data.email !== 'string' ||
+          !Number.isFinite(Date.parse(payload.data.expiresAt))
+        )
+          throw new HttpClientError(
+            'The verification service returned invalid data.',
+            502,
+            'INVALID_RESPONSE',
+          );
+        return payload.data;
+      }
       if (!payload?.data?.user || !payload.data.csrfToken)
-        throw new AuthApiError(
+        throw new HttpClientError(
           'The account service returned an invalid response.',
           502,
           'INVALID_RESPONSE',
         );
       return payload.data;
     } catch (error) {
-      if (error instanceof AuthApiError) throw error;
-      throw new AuthApiError(
+      if (error instanceof HttpClientError) throw error;
+      throw new HttpClientError(
         error.name === 'AbortError'
           ? 'The request timed out. Please try again.'
           : 'Unable to reach the account service. Please try again.',
@@ -62,7 +83,11 @@ export function createAuthApi({
   return {
     me: () => request('/me'),
     login: (body) => request('/login', { method: 'POST', body }),
-    signup: (body) => request('/signup', { method: 'POST', body }),
+    signup: (body) =>
+      request('/signup', { method: 'POST', body, verification: true }),
+    verifySignup: (body) => request('/signup/verify', { method: 'POST', body }),
+    resendSignup: (body) =>
+      request('/signup/resend', { method: 'POST', body, verification: true }),
     google: (credential) =>
       request('/google', { method: 'POST', body: { credential } }),
     logout: (csrfToken) =>

@@ -1,4 +1,5 @@
-import { createAuthApi } from './authApi.js';
+import { API_BASE_URL, ADMIN_API_BASE_URL } from './config.js';
+import { createAuthClient } from './authClient.js';
 
 const resources = new Set([
   'dashboard',
@@ -14,7 +15,7 @@ const resources = new Set([
   'settings',
 ]);
 
-export class AdminApiError extends Error {
+export class AdminClientError extends Error {
   constructor(message, status = 0, details = []) {
     super(message);
     this.status = status;
@@ -22,8 +23,8 @@ export class AdminApiError extends Error {
   }
 }
 
-export function createAdminApi({
-  baseUrl = '/api/v1/admin',
+export function createAdminClient({
+  baseUrl = ADMIN_API_BASE_URL,
   fetchImpl = (...args) => fetch(...args),
   getCsrfToken,
 } = {}) {
@@ -32,7 +33,7 @@ export function createAdminApi({
     { query = {}, signal, method = 'GET', body, id } = {},
   ) {
     if (!resources.has(resource))
-      throw new AdminApiError('Unknown admin resource.');
+      throw new AdminClientError('Unknown admin resource.');
     const params = new URLSearchParams(
       Object.entries(query).filter(
         ([, value]) => value !== '' && value != null,
@@ -46,7 +47,7 @@ export function createAdminApi({
     try {
       const csrfToken = method !== 'GET' ? await getCsrfToken?.() : null;
       if (method !== 'GET' && !csrfToken)
-        throw new AdminApiError('Sign in again before saving changes.', 401);
+        throw new AdminClientError('Sign in again before saving changes.', 401);
       const response = await fetchImpl(
         `${baseUrl.replace(/\/$/, '')}/${resource}${id != null ? `/${encodeURIComponent(id)}` : ''}${params.size ? `?${params}` : ''}`,
         {
@@ -79,14 +80,14 @@ export function createAdminApi({
                 ? 'Your account does not have permission to access this admin resource.'
                 : payload?.error?.message ||
                   'The admin service is unavailable. Please try again.';
-        throw new AdminApiError(
+        throw new AdminClientError(
           message,
           response.status,
           payload?.error?.details || [],
         );
       }
       if (!payload || !Object.hasOwn(payload, 'data'))
-        throw new AdminApiError(
+        throw new AdminClientError(
           'The admin service returned an invalid response.',
           502,
         );
@@ -94,10 +95,10 @@ export function createAdminApi({
     } catch (error) {
       if (signal?.aborted)
         throw new DOMException('Request cancelled', 'AbortError');
-      if (error instanceof AdminApiError) throw error;
+      if (error instanceof AdminClientError) throw error;
       if (Number.isInteger(error.status) && error.status > 0)
-        throw new AdminApiError(error.message, error.status, error.details);
-      throw new AdminApiError(
+        throw new AdminClientError(error.message, error.status, error.details);
+      throw new AdminClientError(
         error.name === 'AbortError'
           ? 'The admin request timed out. Please try again.'
           : 'Unable to reach the admin service. Please try again.',
@@ -117,10 +118,10 @@ export function createAdminApi({
   };
 }
 
-const authApi = createAuthApi({
-  baseUrl: import.meta.env?.VITE_API_BASE_URL || '/api/v1',
+const authClient = createAuthClient({
+  baseUrl: API_BASE_URL,
 });
-export const adminApi = createAdminApi({
-  baseUrl: import.meta.env?.VITE_ADMIN_API_BASE_URL || '/api/v1/admin',
-  getCsrfToken: async () => (await authApi.me()).csrfToken,
+export const adminClient = createAdminClient({
+  baseUrl: ADMIN_API_BASE_URL,
+  getCsrfToken: async () => (await authClient.me()).csrfToken,
 });

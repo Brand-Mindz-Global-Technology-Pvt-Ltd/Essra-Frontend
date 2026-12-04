@@ -1,9 +1,10 @@
+import { API_BASE_URL } from '@/lib/http/config';
 import { useEffect, useRef, useState } from 'react';
 import { AuthContext } from '@/hooks/AuthContext';
-import { createAuthApi } from '@/services/authApi';
+import { createAuthClient } from '@/lib/http/authClient';
 
-const defaultApi = createAuthApi({
-  baseUrl: import.meta.env.VITE_API_BASE_URL || '/api/v1',
+const defaultApi = createAuthClient({
+  baseUrl: API_BASE_URL,
 });
 
 export default function AuthProvider({ children, api = defaultApi }) {
@@ -43,6 +44,7 @@ export default function AuthProvider({ children, api = defaultApi }) {
     setBusy(true);
     try {
       const result = await api[method](values);
+      if (method === 'signup' || method === 'resendSignup') return result;
       csrf.current = result.csrfToken;
       setUser(result.user);
       setChecking(false);
@@ -50,6 +52,14 @@ export default function AuthProvider({ children, api = defaultApi }) {
     } finally {
       pending.current = false;
       setBusy(false);
+    }
+  }
+  async function refreshUser() {
+    const version = generation.current;
+    const result = await api.me();
+    if (generation.current === version) {
+      csrf.current = result.csrfToken;
+      setUser(result.user);
     }
   }
   async function logout() {
@@ -76,8 +86,11 @@ export default function AuthProvider({ children, api = defaultApi }) {
         user,
         checking,
         busy,
+        refreshUser,
         login: (values) => authenticate('login', values),
         signup: (values) => authenticate('signup', values),
+        verifySignup: (values) => authenticate('verifySignup', values),
+        resendSignup: (values) => authenticate('resendSignup', values),
         google: (credential) => authenticate('google', credential),
         logout,
       }}

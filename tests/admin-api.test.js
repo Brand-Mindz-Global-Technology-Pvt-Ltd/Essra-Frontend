@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createAdminApi, AdminApiError } from '../src/services/adminApi.js';
+import { createAdminClient, AdminClientError } from '../src/lib/http/adminClient.js';
 
 test('admin adapter encodes queries and IDs, includes cookies and CSRF for writes', async () => {
   const calls = [];
-  const api = createAdminApi({
+  const api = createAdminClient({
     getCsrfToken: async () => 'session-csrf',
     fetchImpl: async (url, options) => {
       calls.push({ url, ...options });
@@ -21,7 +21,7 @@ test('admin adapter encodes queries and IDs, includes cookies and CSRF for write
   assert.match(calls[0].url, /search=rice\+%26\+flour&page=2/);
   assert.equal(calls[0].credentials, 'include');
   await api.save('products', { name: 'Updated name' }, 'a/b');
-  assert.equal(calls[1].url, '/api/v1/admin/products/a%2Fb');
+  assert.equal(calls[1].url, 'https://api.essrafoods.com/api/v1/admin/products/a%2Fb');
   assert.equal(calls[1].method, 'PATCH');
   assert.equal(calls[1].headers['X-CSRF-Token'], 'session-csrf');
   assert.deepEqual(JSON.parse(calls[1].body), { name: 'Updated name' });
@@ -31,7 +31,7 @@ test('admin adapter encodes queries and IDs, includes cookies and CSRF for write
 });
 
 test('missing admin routes and rejected writes never become sample data or fake success', async () => {
-  const missing = createAdminApi({
+  const missing = createAdminClient({
     fetchImpl: async () => ({
       ok: false,
       status: 404,
@@ -41,7 +41,7 @@ test('missing admin routes and rejected writes never become sample data or fake 
   await assert.rejects(
     missing.get('dashboard'),
     (error) =>
-      error instanceof AdminApiError &&
+      error instanceof AdminClientError &&
       error.status === 404 &&
       /not available/.test(error.message),
   );
@@ -49,14 +49,14 @@ test('missing admin routes and rejected writes never become sample data or fake 
     missing.save('products', { name: 'x' }),
     (error) => error.status === 401,
   );
-  const forbidden = createAdminApi({
+  const forbidden = createAdminClient({
     fetchImpl: async () => ({ ok: false, status: 403, json: async () => ({}) }),
   });
   await assert.rejects(
     forbidden.get('customers'),
     (error) => error.status === 403 && /permission/.test(error.message),
   );
-  const malformed = createAdminApi({
+  const malformed = createAdminClient({
     fetchImpl: async () => ({
       ok: true,
       status: 200,
@@ -67,7 +67,7 @@ test('missing admin routes and rejected writes never become sample data or fake 
     malformed.get('orders'),
     (error) => error.status === 502,
   );
-  const proxy = createAdminApi({
+  const proxy = createAdminClient({
     fetchImpl: async () => ({
       ok: false,
       status: 502,
@@ -77,7 +77,7 @@ test('missing admin routes and rejected writes never become sample data or fake 
     }),
   });
   await assert.rejects(proxy.get('orders'), /unavailable/);
-  const unavailable = createAdminApi({
+  const unavailable = createAdminClient({
     fetchImpl: async () => {
       throw Error('offline');
     },

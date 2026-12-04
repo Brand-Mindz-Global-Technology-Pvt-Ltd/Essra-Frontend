@@ -2,7 +2,7 @@
 
 UI: http://127.0.0.1:5173/admin/dashboard
 
-Local Node backend: http://127.0.0.1:4000. It currently implements only `/api/v1/auth/*`. **No admin endpoints exist yet.** The following contract describes the frontend adapter, not working backend routes. No SQL or backend changes were made.
+Local Node backend: http://127.0.0.1:4000. It implements `/api/v1/auth/*` and authenticated `/api/v1/account/*` routes. **No admin endpoints exist yet.** The following contract describes the frontend adapter, not working backend routes. No SQL or backend changes were made.
 
 `VITE_ADMIN_API_BASE_URL` defaults to `/api/v1/admin`, through the existing Vite `/api` proxy to port 4000. Change this public setting when the admin API is supplied. Never put secrets in Vite settings. Requests include session cookies; mutations obtain CSRF from the existing `/api/v1/auth/me` endpoint. The future server must enforce administrator authorization and field validation independently. The current customer login does not grant admin permissions.
 
@@ -20,7 +20,7 @@ Writes: `POST /{resource}`, `PATCH /{resource}/{id}`, `DELETE /{resource}/{id}`.
 
 `GET /profile` and `GET /settings`: `{ "data": { "values": {}, "fields": [], "canUpdate": false } }`. `PATCH /profile` and `PATCH /settings` save allowed fields. These forms do not contain fictional initial names, emails or store settings.
 
-Adapt `src/services/adminApi.js` and the column mappings to the actual API documentation once available. Missing endpoints currently show an unavailable message and retry option.
+Adapt `src/lib/http/adminClient.js` and the column mappings to the actual API documentation once available. Missing endpoints currently show an unavailable message and retry option.
 
 ## Tailwind
 

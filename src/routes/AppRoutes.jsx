@@ -9,6 +9,7 @@ const AdminDashboard = lazy(() => import('@/pages/admin/AdminDashboard'));
 const Home = lazy(() => import('@/pages/Home/Home'));
 const NotFound = lazy(() => import('@/pages/NotFound/NotFound'));
 const AuthPage = lazy(() => import('@/pages/Auth/AuthPage'));
+const ProfilePage = lazy(() => import('@/pages/Profile/ProfilePage'));
 
 export default function AppRoutes() {
   return (
@@ -27,6 +28,7 @@ export default function AppRoutes() {
             }
           />
           <Route path="login" element={<AuthPage key="login" mode="login" />} />
+          <Route path="profile" element={<ProfilePage />} />
           <Route
             path="signup"
             element={<AuthPage key="signup" mode="signup" />}

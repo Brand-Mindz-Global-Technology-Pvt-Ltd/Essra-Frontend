@@ -1,20 +1,32 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createAuthApi, AuthApiError } from '../src/services/authApi.js';
+import {
+  createAuthClient,
+  HttpClientError,
+} from '../src/lib/http/authClient.js';
 
 const session = {
   user: { id: 'user-id', name: 'Test Customer', email: 'test@example.com' },
   csrfToken: 'csrf-value',
 };
+const verification = {
+  verificationRequired: true,
+  challengeId: '11111111-1111-4111-8111-111111111111',
+  email: 'test@example.com',
+  expiresAt: new Date(Date.now() + 600000).toISOString(),
+  resendAfterSeconds: 60,
+};
 
 test('auth transport uses the API endpoints and cookie credentials without persisting tokens', async () => {
   const requests = [];
-  const api = createAuthApi({
+  const api = createAuthClient({
     fetchImpl: async (url, options) => {
       requests.push({ url, ...options });
       return url.endsWith('/logout')
         ? new Response(null, { status: 204 })
-        : Response.json({ data: session });
+        : Response.json({
+            data: url.endsWith('/signup') ? verification : session,
+          });
     },
   });
   const input = { username: 'test@example.com', password: 'test password' };
@@ -31,10 +43,10 @@ test('auth transport uses the API endpoints and cookie credentials without persi
   assert.deepEqual(
     requests.map((request) => request.url),
     [
-      '/api/v1/auth/login',
-      '/api/v1/auth/signup',
-      '/api/v1/auth/me',
-      '/api/v1/auth/logout',
+      'https://api.essrafoods.com/api/v1/auth/login',
+      'https://api.essrafoods.com/api/v1/auth/signup',
+      'https://api.essrafoods.com/api/v1/auth/me',
+      'https://api.essrafoods.com/api/v1/auth/logout',
     ],
   );
   assert.ok(requests.every((request) => request.credentials === 'include'));
@@ -46,7 +58,7 @@ test('auth transport uses the API endpoints and cookie credentials without persi
 
 test('backend failures and field validation are surfaced without fake success', async () => {
   const details = [{ field: 'email', message: 'Email is invalid.' }];
-  const api = createAuthApi({
+  const api = createAuthClient({
     fetchImpl: async () =>
       Response.json(
         {
@@ -62,11 +74,11 @@ test('backend failures and field validation are surfaced without fake success', 
   await assert.rejects(
     api.signup({}),
     (error) =>
-      error instanceof AuthApiError &&
+      error instanceof HttpClientError &&
       error.status === 422 &&
       error.details[0].field === 'email',
   );
-  const unavailable = createAuthApi({
+  const unavailable = createAuthClient({
     fetchImpl: async () =>
       new Response('<html>proxy error</html>', { status: 502 }),
   });
@@ -74,13 +86,13 @@ test('backend failures and field validation are surfaced without fake success', 
     unavailable.login({}),
     (error) => error.status === 502 && error.code === 'SERVICE_ERROR',
   );
-  const network = createAuthApi({
+  const network = createAuthClient({
     fetchImpl: async () => {
       throw new TypeError('fetch failed');
     },
   });
   await assert.rejects(network.login({}), /Unable to reach/);
-  const malformed = createAuthApi({
+  const malformed = createAuthClient({
     fetchImpl: async () => Response.json({ data: { user: null } }),
   });
   await assert.rejects(

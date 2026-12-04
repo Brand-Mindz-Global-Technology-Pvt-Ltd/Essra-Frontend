@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { adminApi, AdminApiError } from '@/services/adminApi';
+import { adminClient, AdminClientError } from '@/lib/http/adminClient';
 
 export default function useAdminData(resource, query = {}) {
   const [revision, setRevision] = useState(0);
@@ -8,7 +8,7 @@ export default function useAdminData(resource, query = {}) {
   const key = `${resource}?${queryString}#${revision}`;
   useEffect(() => {
     const controller = new AbortController();
-    adminApi
+    adminClient
       .get(resource, {
         query: Object.fromEntries(new URLSearchParams(queryString)),
         signal: controller.signal,
@@ -30,13 +30,13 @@ export default function useAdminData(resource, query = {}) {
             !Number.isInteger(data.total) ||
             data.total < data.items.length)
         ) {
-          throw new AdminApiError(
+          throw new AdminClientError(
             'The admin service returned an invalid collection.',
             502,
           );
         }
         if (!data || typeof data !== 'object' || Array.isArray(data))
-          throw new AdminApiError(
+          throw new AdminClientError(
             'The admin service returned invalid data.',
             502,
           );
@@ -58,7 +58,7 @@ export default function useAdminData(resource, query = {}) {
                     ))),
             ))
         ) {
-          throw new AdminApiError(
+          throw new AdminClientError(
             'The admin service returned invalid form fields.',
             502,
           );
@@ -68,7 +68,7 @@ export default function useAdminData(resource, query = {}) {
           (!Array.isArray(data.statuses) ||
             data.statuses.some((status) => typeof status !== 'string'))
         ) {
-          throw new AdminApiError(
+          throw new AdminClientError(
             'The admin service returned invalid filters.',
             502,
           );
