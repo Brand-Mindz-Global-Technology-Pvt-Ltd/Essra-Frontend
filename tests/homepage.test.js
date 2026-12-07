@@ -85,6 +85,12 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
     const { default: AuthProvider } = await server.ssrLoadModule(
       '/src/components/common/AuthProvider.jsx',
     );
+    const { useAuth } = await server.ssrLoadModule('/src/hooks/AuthContext.js');
+    let auth;
+    function CaptureAuth() {
+      auth = useAuth();
+      return null;
+    }
     const tree = h(
       AuthProvider,
       {
@@ -92,8 +98,18 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
           me: async () => {
             throw Object.assign(new Error('Signed out'), { status: 401 });
           },
+          login: async () => ({
+            user: {
+              id: 'customer',
+              name: 'Customer',
+              email: 'customer@example.invalid',
+            },
+            csrfToken: 'test-csrf',
+          }),
+          logout: async () => null,
         },
       },
+      h(CaptureAuth),
       pageTree,
     );
     root = createRoot(document.getElementById('root'));
@@ -101,6 +117,76 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
       root.render(tree);
     });
     assert.equal(document.querySelectorAll('h1').length, 1);
+    const menuButton = document.querySelector(
+      'button[aria-controls="mobile-navigation"]',
+    );
+    await act(async () => menuButton.click());
+    const accountMenu = document.querySelector(
+      'nav[aria-label="About and contact"]',
+    );
+    assert.ok(accountMenu.querySelector('a[href="/about"]'));
+    assert.ok(accountMenu.querySelector('a[href="/contact"]'));
+    assert.equal(accountMenu.querySelector('a[href="/login"]'), null);
+    const accountButton = document.querySelector(
+      'button[aria-controls="account-actions"]',
+    );
+    assert.ok(accountButton);
+    assert.doesNotMatch(accountMenu.textContent, /Shop All|Top Pick|Recipes/);
+    assert.ok(
+      document
+        .querySelector('nav[aria-label="Mobile shopping navigation"]')
+        .classList.contains('lg:hidden'),
+    );
+    await act(async () =>
+      menuButton.dispatchEvent(
+        new dom.window.KeyboardEvent('keydown', {
+          key: 'Escape',
+          bubbles: true,
+        }),
+      ),
+    );
+    assert.equal(document.getElementById('mobile-navigation'), null);
+    await act(async () => accountButton.click());
+    const accountPopup = document.getElementById('account-actions');
+    assert.ok(
+      accountPopup.querySelector('a[href="/login?redirect=%2Fprofile"]'),
+    );
+    assert.ok(
+      accountPopup.querySelector('a[href="/signup?redirect=%2Fprofile"]'),
+    );
+    assert.equal(dom.window.location.pathname, '/');
+    await act(async () =>
+      accountPopup.dispatchEvent(
+        new dom.window.KeyboardEvent('keydown', {
+          key: 'Escape',
+          bubbles: true,
+        }),
+      ),
+    );
+    assert.equal(document.getElementById('account-actions'), null);
+    assert.equal(document.activeElement, accountButton);
+    await act(async () =>
+      auth.login({ username: 'test', password: 'test-only' }),
+    );
+    const profileButton = document.querySelector(
+      'header a[aria-label="My profile, Customer"]',
+    );
+    assert.equal(profileButton.getAttribute('href'), '/profile');
+    assert.match(profileButton.textContent, /Customer/);
+    assert.doesNotMatch(profileButton.textContent, /Profile/);
+    assert.equal(
+      document.querySelector('button[aria-controls="account-actions"]'),
+      null,
+    );
+    assert.equal(document.getElementById('account-actions'), null);
+    await act(async () => auth.logout());
+    await act(async () => menuButton.click());
+    await act(async () =>
+      document.body.dispatchEvent(
+        new dom.window.Event('pointerdown', { bubbles: true }),
+      ),
+    );
+    assert.equal(document.getElementById('mobile-navigation'), null);
     assert.equal(document.querySelectorAll('main > section').length, 11);
     assert.equal(
       document.querySelectorAll('.product-grid .product-card').length,

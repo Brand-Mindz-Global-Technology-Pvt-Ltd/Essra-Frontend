@@ -38,6 +38,43 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
   globalThis.fetch = async (url, options = {}) => {
     const parsed = new URL(url, 'http://localhost');
     requests.push({ url: parsed, options });
+    if (parsed.pathname.endsWith('/admin/auth/email/request'))
+      return {
+        ok: true,
+        status: 202,
+        json: async () => ({
+          data: {
+            challengeId: '11111111-1111-4111-8111-111111111111',
+            email: 'admin@example.com',
+            expiresAt: new Date(Date.now() + 600000).toISOString(),
+            resendAfterSeconds: 60,
+          },
+        }),
+      };
+    if (parsed.pathname.endsWith('/admin/auth/email/verify'))
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: { admin: account, csrfToken: 'email-admin-csrf' },
+        }),
+      };
+    if (parsed.pathname.endsWith('/admin/auth/config'))
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ data: { googleClientId: null } }),
+      };
+    if (parsed.pathname.endsWith('/admin/auth/logout'))
+      return { ok: true, status: 204 };
+    if (parsed.pathname.endsWith('/admin/auth/me'))
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: { admin: account, csrfToken: 'admin-csrf' },
+        }),
+      };
     if (parsed.pathname.endsWith('/auth/me'))
       return {
         ok: true,
@@ -162,7 +199,7 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
       requests.some(
         (request) =>
           request.options.method === 'PATCH' &&
-          request.options.headers['X-CSRF-Token'] === 'live-csrf',
+          request.options.headers['X-CSRF-Token'] === 'admin-csrf',
       ),
     );
     await click('.bm-table-footer button', 'Next');
@@ -197,36 +234,67 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
       document.querySelector('.bm-table').textContent,
       /No records found/,
     );
-    for (const page of [
-      'Customers',
-      'Category',
-      'Inventory',
-      'Profile',
-      'Settings',
-    ]) {
+    for (const page of ['Customers', 'Category', 'Settings']) {
       await click('.bm-nav-link', page);
       assert.equal(
         document.querySelector('.bm-topbar-title').textContent,
         page,
       );
-      if (page === 'Profile' || page === 'Settings')
+      if (page === 'Settings')
         assert.equal(
           document.querySelector('.bm-form-grid input').value,
           'From the API',
         );
     }
-    await click('.bm-nav-link', 'CMS');
-    for (const page of ['Banners', 'Pages', 'Testimonials']) {
-      await click('.bm-subnav-link', page);
-      assert.equal(
-        document.querySelector('.bm-topbar-title').textContent,
-        page,
-      );
-    }
+    assert.ok(
+      ![...document.querySelectorAll('.bm-nav-link')].some((node) =>
+        ['Inventory', 'CMS', 'Profile'].includes(node.textContent.trim()),
+      ),
+    );
     assert.doesNotMatch(
       document.querySelector('.bm-app').textContent,
       /Wireless Headphones|Brand Mindz|ORD-5001/,
     );
+    await click('.bm-signout', 'Sign Out');
+    assert.equal(document.querySelector('.bm-app'), null);
+    const googleButton = [...document.querySelectorAll('button')].find((node) =>
+      node.textContent.includes('Continue with Google'),
+    );
+    assert.ok(googleButton?.disabled);
+    assert.match(document.body.textContent, /once setup is complete/);
+    assert.equal(document.querySelector('input[type="password"]'), null);
+    const setInput = async (selector, value) => {
+      const input = document.querySelector(selector);
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(
+          dom.window.HTMLInputElement.prototype,
+          'value',
+        ).set.call(input, value);
+        input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+      });
+    };
+    await setInput('#admin-email', 'admin@example.com');
+    await act(async () =>
+      document
+        .querySelector('form')
+        .dispatchEvent(
+          new dom.window.Event('submit', { bubbles: true, cancelable: true }),
+        ),
+    );
+    assert.ok(document.querySelector('#admin-otp'));
+    await setInput('#admin-otp', '123456');
+    await act(async () =>
+      document
+        .querySelector('form')
+        .dispatchEvent(
+          new dom.window.Event('submit', { bubbles: true, cancelable: true }),
+        ),
+    );
+    assert.ok(document.querySelector('.bm-dashboard'));
+    const verification = requests.find((request) =>
+      request.url.pathname.endsWith('/email/verify'),
+    );
+    assert.equal(JSON.parse(verification.options.body).otp, '123456');
   } finally {
     await act(async () => root.unmount());
     await server.close();

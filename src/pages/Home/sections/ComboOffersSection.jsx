@@ -137,8 +137,8 @@ export default function ComboOffersSection() {
                 >
                   <span className="grid h-8 w-8 place-items-center rounded-full bg-paper shadow-[0_2px_5px_rgba(0,0,0,0.12)]">
                     <ChevronLeft
-                      size={13}
-                      strokeWidth={1.5}
+                      size={18}
+                      strokeWidth={2.5}
                       aria-hidden="true"
                     />
                   </span>
@@ -151,8 +151,8 @@ export default function ComboOffersSection() {
                 >
                   <span className="grid h-8 w-8 place-items-center rounded-full bg-paper shadow-[0_2px_5px_rgba(0,0,0,0.12)]">
                     <ChevronRight
-                      size={13}
-                      strokeWidth={1.5}
+                      size={18}
+                      strokeWidth={2.5}
                       aria-hidden="true"
                     />
                   </span>

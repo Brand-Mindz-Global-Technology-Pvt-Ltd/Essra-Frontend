@@ -13,7 +13,7 @@ export default function AdminLayout({ activePage, onNavigate, children }) {
           <div className={adminClasses('bm-breadcrumb')}>
             <Home size={15} aria-hidden="true" />
             <ChevronRight
-              className="text-[#8793a5]"
+              className="text-[#68635f]"
               size={15}
               aria-hidden="true"
             />

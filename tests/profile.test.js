@@ -176,6 +176,7 @@ test('profile loads real API data, saves details and addresses, shows orders and
       user.email,
     );
     assert.equal(document.querySelector('input[type="email"]').readOnly, true);
+    assert.doesNotMatch(document.querySelector('form[aria-label="Account details"]').textContent, /Username/);
     const details = document.querySelector(
       'form[aria-label="Account details"]',
     );

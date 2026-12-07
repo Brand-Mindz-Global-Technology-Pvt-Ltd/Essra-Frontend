@@ -103,7 +103,7 @@ export default function ResourcePage({ resource }) {
             Delete this record? This action cannot be undone.
           </p>
           {mutationError && (
-            <p role="alert" className="mt-3 text-sm text-red-700">
+            <p role="alert" className="mt-3 text-sm text-[#bf0013]">
               {mutationError}
             </p>
           )}
@@ -120,7 +120,7 @@ export default function ResourcePage({ resource }) {
               type="button"
               disabled={busy}
               onClick={remove}
-              className="rounded-lg bg-red-600 px-4 py-2 text-white"
+              className="rounded-lg bg-[#e61919] px-4 py-2 text-white"
             >
               {busy ? 'Deleting…' : 'Delete'}
             </button>

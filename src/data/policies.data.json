@@ -1,0 +1,780 @@
+[
+  {
+    "title": "Privacy Policy",
+    "slug": "privacy-policy",
+    "key": "privacy",
+    "intro": [
+      "We value your privacy and are committed to protecting your personal information. This Privacy Policy explains how we collect, use, store, and protect your information when you visit our website or purchase products from us."
+    ],
+    "sections": [
+      {
+        "heading": "1. Information We Collect",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "We may collect the following types of information:"
+          },
+          {
+            "type": "list-item",
+            "text": "Personal Information: Name, phone number, email address, billing address, and shipping address."
+          },
+          {
+            "type": "list-item",
+            "text": "Payment Information: Payment details are processed securely through authorized third-party payment gateways. We do not directly store sensitive card or banking information."
+          },
+          {
+            "type": "list-item",
+            "text": "Website Usage Information: Browser type, device information, IP address, and browsing activity to improve website performance and user experience."
+          }
+        ]
+      },
+      {
+        "heading": "2. How We Use Your Information",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "We use the collected information for the following purposes:"
+          },
+          {
+            "type": "list-item",
+            "text": "To process, confirm, and deliver orders."
+          },
+          {
+            "type": "list-item",
+            "text": "To communicate order confirmations, payment updates, and delivery notifications."
+          },
+          {
+            "type": "list-item",
+            "text": "To respond to customer inquiries and support requests."
+          },
+          {
+            "type": "list-item",
+            "text": "To improve our website, products, and services."
+          },
+          {
+            "type": "list-item",
+            "text": "To send promotional offers, updates, and newsletters where consent has been provided."
+          }
+        ]
+      },
+      {
+        "heading": "3. Data Protection",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "We take appropriate security measures to protect your personal information against unauthorized access, alteration, disclosure, or destruction."
+          },
+          {
+            "type": "list-item",
+            "text": "We use secure connections and encryption technologies where applicable."
+          },
+          {
+            "type": "list-item",
+            "text": "Access to personal information is restricted to authorized personnel."
+          },
+          {
+            "type": "list-item",
+            "text": "We regularly review our security practices to maintain data protection."
+          }
+        ]
+      },
+      {
+        "heading": "4. Information Sharing",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "We do not sell, rent, or trade your personal information to third parties."
+          },
+          {
+            "type": "paragraph",
+            "text": "Your information may be shared with trusted third parties, including:"
+          },
+          {
+            "type": "list-item",
+            "text": "Payment gateways for secure transaction processing."
+          },
+          {
+            "type": "list-item",
+            "text": "Delivery and logistics partners for order fulfilment."
+          },
+          {
+            "type": "list-item",
+            "text": "Service providers who assist in operating and maintaining our website."
+          },
+          {
+            "type": "paragraph",
+            "text": "Such information is shared only when necessary to provide our services or meet legal requirements."
+          }
+        ]
+      },
+      {
+        "heading": "5. Cookies",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Our website may use cookies and similar technologies to improve browsing experiences, remember preferences, and understand website usage. You can manage cookie preferences through your browser settings."
+          }
+        ]
+      },
+      {
+        "heading": "6. Your Rights",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "You have the right to:"
+          },
+          {
+            "type": "list-item",
+            "text": "Request access to your personal information."
+          },
+          {
+            "type": "list-item",
+            "text": "Request correction of inaccurate information."
+          },
+          {
+            "type": "list-item",
+            "text": "Request deletion of your personal information, subject to applicable legal obligations."
+          },
+          {
+            "type": "list-item",
+            "text": "Withdraw consent for promotional communications."
+          }
+        ]
+      },
+      {
+        "heading": "7. Changes to This Privacy Policy",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "We reserve the right to update this Privacy Policy at any time. Any changes will be published on this page with the revised date."
+          }
+        ]
+      },
+      {
+        "heading": "8. Contact Us",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "For questions or concerns regarding this Privacy Policy, please contact us through the contact information provided on our website."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Terms \u0026 Conditions",
+    "slug": "terms-and-conditions",
+    "key": "terms",
+    "intro": [
+      "Welcome to our website. By accessing or using this website and purchasing products from us, you agree to comply with the following Terms and Conditions. Please read them carefully before using our services."
+    ],
+    "sections": [
+      {
+        "heading": "1. Introduction",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "These Terms and Conditions govern your use of our website, products, and services. By accessing the website, you acknowledge that you have read and agreed to these terms."
+          }
+        ]
+      },
+      {
+        "heading": "2. Use of Website",
+        "blocks": [
+          {
+            "type": "list-item",
+            "text": "You agree to use this website only for lawful purposes."
+          },
+          {
+            "type": "list-item",
+            "text": "You must not misuse, damage, or attempt to disrupt the website or its services."
+          },
+          {
+            "type": "list-item",
+            "text": "You must provide accurate and complete information while placing an order."
+          },
+          {
+            "type": "list-item",
+            "text": "Unauthorized use of this website may result in appropriate legal action."
+          }
+        ]
+      },
+      {
+        "heading": "3. Products and Pricing",
+        "blocks": [
+          {
+            "type": "list-item",
+            "text": "We make every effort to display accurate product descriptions, images, and prices."
+          },
+          {
+            "type": "list-item",
+            "text": "Product images are for illustrative purposes and actual products may vary slightly."
+          },
+          {
+            "type": "list-item",
+            "text": "Prices, product availability, and offers are subject to change without prior notice."
+          },
+          {
+            "type": "list-item",
+            "text": "We reserve the right to correct pricing errors and update product information."
+          }
+        ]
+      },
+      {
+        "heading": "4. Orders and Payments",
+        "blocks": [
+          {
+            "type": "list-item",
+            "text": "All orders are subject to acceptance and product availability."
+          },
+          {
+            "type": "list-item",
+            "text": "Customers must provide accurate delivery and contact details."
+          },
+          {
+            "type": "list-item",
+            "text": "Payments must be completed through the available payment methods at checkout."
+          },
+          {
+            "type": "list-item",
+            "text": "We reserve the right to cancel or reject an order in cases of incorrect information, suspected fraudulent activity, or product unavailability."
+          },
+          {
+            "type": "list-item",
+            "text": "Order confirmation does not guarantee acceptance if an unforeseen issue arises."
+          }
+        ]
+      },
+      {
+        "heading": "5. Shipping and Delivery",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "We aim to deliver orders within the estimated delivery period displayed during checkout. Delivery timelines may vary depending on the delivery location, courier availability, weather conditions, and other unforeseen circumstances."
+          }
+        ]
+      },
+      {
+        "heading": "6. Cancellation, Returns and Refunds",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Order cancellations, returns, replacements, and refunds are governed by our Refund \u0026 Return Policy and Shipping Policy published on this website."
+          }
+        ]
+      },
+      {
+        "heading": "7. Intellectual Property",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "All website content, including text, images, graphics, logos, designs, and other materials, belongs to the website owner or its respective licensors."
+          },
+          {
+            "type": "paragraph",
+            "text": "Unauthorized copying, reproduction, distribution, or commercial use of website content is prohibited."
+          }
+        ]
+      },
+      {
+        "heading": "8. Limitation of Liability",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "We shall not be responsible for indirect, incidental, or consequential damages arising from the use of our website or services, to the extent permitted by applicable law."
+          },
+          {
+            "type": "paragraph",
+            "text": "Nothing in these terms excludes liability that cannot legally be excluded under applicable law."
+          }
+        ]
+      },
+      {
+        "heading": "9. Governing Law and Jurisdiction",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "These Terms and Conditions shall be governed by the laws of India. Any disputes arising in connection with the website or its services shall be subject to the jurisdiction of the competent courts in the applicable jurisdiction."
+          }
+        ]
+      },
+      {
+        "heading": "10. Changes to Terms",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "We reserve the right to modify or update these Terms and Conditions at any time. Updated terms will be published on this page."
+          }
+        ]
+      },
+      {
+        "heading": "11. Contact Us",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "For any questions or clarification regarding these Terms and Conditions, please contact us using the contact details available on our website."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Refund \u0026 Return Policy",
+    "slug": "refund-return-policy",
+    "key": "refund",
+    "intro": [
+      "We are committed to providing quality products and a satisfactory shopping experience. This policy explains the conditions under which orders may be cancelled, returned, replaced, or refunded."
+    ],
+    "sections": [
+      {
+        "heading": "1. Returns",
+        "blocks": [
+          {
+            "type": "list-item",
+            "text": "Returns are generally not accepted after dispatch due to hygiene, safety, and reverse logistics considerations, except where required by applicable consumer law."
+          },
+          {
+            "type": "list-item",
+            "text": "Any damaged, expired, spoiled, incorrect, tampered, or missing products should be reported to ESSRA within 24-48 hours of delivery via contact form available on the website,"
+          },
+          {
+            "type": "list-item",
+            "text": "Products must be unused, unopened, and in their original packaging wherever applicable."
+          },
+          {
+            "type": "list-item",
+            "text": "Customers should provide the order number, registered mobile number and supporting photographs or videos. Batch and date details should be provided for food-quality complaints where available."
+          },
+          {
+            "type": "list-item",
+            "text": "Depending on the circumstances, ESSRA may provide an appropriate resolution, including a refund, replacement, store credit, or coupon, subject to applicable law."
+          }
+        ]
+      },
+      {
+        "heading": "2. Order Cancellation",
+        "blocks": [
+          {
+            "type": "list-item",
+            "text": "Customers may request cancellation before the order is dispatched."
+          },
+          {
+            "type": "list-item",
+            "text": "Once an order has been dispatched, cancellation may not be possible."
+          },
+          {
+            "type": "list-item",
+            "text": "Cancellation requests are subject to verification and approval."
+          },
+          {
+            "type": "list-item",
+            "text": "If an order is successfully cancelled before dispatch, the applicable refund will be initiated."
+          }
+        ]
+      },
+      {
+        "heading": "4. Refund Eligibility",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Refunds may be issued under the following circumstances:"
+          },
+          {
+            "type": "list-item",
+            "text": "Order cancellation before dispatch."
+          },
+          {
+            "type": "list-item",
+            "text": "Product unavailability after order confirmation."
+          },
+          {
+            "type": "list-item",
+            "text": "Delivery of a damaged, defective, or incorrect product, where a refund is approved."
+          },
+          {
+            "type": "list-item",
+            "text": "Other circumstances where a refund is required under applicable law."
+          }
+        ]
+      },
+      {
+        "heading": "5. Refund Processing",
+        "blocks": [
+          {
+            "type": "list-item",
+            "text": "Approved refunds will be initiated through the original payment method wherever possible."
+          },
+          {
+            "type": "list-item",
+            "text": "Refund processing may take approximately 5–10 business days, depending on the payment provider or bank."
+          },
+          {
+            "type": "list-item",
+            "text": "Any delay caused by banks or payment gateways is outside our direct control."
+          },
+          {
+            "type": "list-item",
+            "text": "Customers will be notified once the refund has been initiated."
+          }
+        ]
+      },
+      {
+        "heading": "6. Non-Refundable Situations",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Refunds or returns may not be accepted in the following situations, except where required by applicable law:"
+          },
+          {
+            "type": "list-item",
+            "text": "Products damaged due to improper handling after delivery."
+          },
+          {
+            "type": "list-item",
+            "text": "Products that have been opened, used, or are no longer in their original packaging are non-refundable"
+          },
+          {
+            "type": "list-item",
+            "text": "Products returned without prior approval."
+          },
+          {
+            "type": "list-item",
+            "text": "Products that do not meet the applicable return conditions."
+          },
+          {
+            "type": "list-item",
+            "text": "Incorrect delivery details provided by the customer, where the resulting issue is not attributable to us."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Shipping \u0026 Delivery Policy",
+    "slug": "shipping-delivery-policy",
+    "key": "shipping",
+    "intro": [
+      "We are committed to delivering your orders safely and efficiently. This Shipping Policy explains our order processing, shipping, delivery timelines, and related procedures."
+    ],
+    "sections": [
+      {
+        "heading": "1. Order Processing",
+        "blocks": [
+          {
+            "type": "list-item",
+            "text": "Orders are processed after successful payment confirmation."
+          },
+          {
+            "type": "list-item",
+            "text": "Order processing generally takes 1–3 business days."
+          },
+          {
+            "type": "list-item",
+            "text": "Orders placed on Sundays or public holidays may be processed on the next working day."
+          },
+          {
+            "type": "list-item",
+            "text": "Customers will receive an order confirmation once their purchase is successfully placed."
+          }
+        ]
+      },
+      {
+        "heading": "2. Shipping and Delivery Time",
+        "blocks": [
+          {
+            "type": "list-item",
+            "text": "Standard delivery generally takes 3–7 business days, depending on the delivery location."
+          },
+          {
+            "type": "list-item",
+            "text": "Delivery timelines are estimates and may vary due to courier operations, weather conditions, public holidays, or unforeseen circumstances."
+          },
+          {
+            "type": "list-item",
+            "text": "Remote locations may require additional delivery time."
+          },
+          {
+            "type": "list-item",
+            "text": "Customers will be informed of significant delivery delays wherever possible."
+          }
+        ]
+      },
+      {
+        "heading": "3. Shipping Charges",
+        "blocks": [
+          {
+            "type": "list-item",
+            "text": "Applicable shipping charges will be displayed during checkout before payment."
+          },
+          {
+            "type": "list-item",
+            "text": "Shipping fees may vary depending on the delivery location, order weight, and shipping method."
+          },
+          {
+            "type": "list-item",
+            "text": "Any applicable free-shipping offers will be displayed on the website."
+          }
+        ]
+      },
+      {
+        "heading": "4. Order Tracking",
+        "blocks": [
+          {
+            "type": "list-item",
+            "text": "Once the order is dispatched, tracking details may be shared through SMS, email, or other available communication channels."
+          },
+          {
+            "type": "list-item",
+            "text": "Customers can use the tracking information to monitor their shipment."
+          },
+          {
+            "type": "list-item",
+            "text": "Tracking updates depend on the courier service provider."
+          }
+        ]
+      },
+      {
+        "heading": "5. Delivery Address",
+        "blocks": [
+          {
+            "type": "list-item",
+            "text": "Customers are responsible for providing accurate and complete shipping addresses and contact details."
+          },
+          {
+            "type": "list-item",
+            "text": "Any changes to the delivery address must be requested before the order is dispatched."
+          },
+          {
+            "type": "list-item",
+            "text": "We cannot guarantee address modifications after shipment."
+          }
+        ]
+      },
+      {
+        "heading": "6. Delayed or Failed Deliveries",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Delivery may be delayed due to:"
+          },
+          {
+            "type": "list-item",
+            "text": "Incorrect or incomplete delivery addresses."
+          },
+          {
+            "type": "list-item",
+            "text": "Customer unavailability at the delivery location."
+          },
+          {
+            "type": "list-item",
+            "text": "Courier service disruptions."
+          },
+          {
+            "type": "list-item",
+            "text": "Weather conditions or other unforeseen circumstances."
+          },
+          {
+            "type": "paragraph",
+            "text": "If a delivery attempt fails, the courier partner may attempt redelivery according to its procedures."
+          }
+        ]
+      },
+      {
+        "heading": "7. Damaged or Missing Packages",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "If your package arrives damaged, tampered with, or with missing items:"
+          },
+          {
+            "type": "list-item",
+            "text": "Notify our customer support team within 24–48 hours of delivery."
+          },
+          {
+            "type": "list-item",
+            "text": "Provide your order number and relevant photographs or video evidence."
+          },
+          {
+            "type": "list-item",
+            "text": "Our team will investigate the issue and arrange an appropriate resolution."
+          }
+        ]
+      },
+      {
+        "heading": "8. Shipping Restrictions",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Certain products or delivery locations may be subject to shipping restrictions. We reserve the right to inform customers if an order cannot be delivered to a particular location."
+          }
+        ]
+      },
+      {
+        "heading": "9. Contact Us",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "For questions regarding order processing, shipping, tracking, or delivery, please contact our customer support team through the contact information provided on our website."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Cancellation Policy",
+    "slug": "cancellation-policy",
+    "key": "cancellation",
+    "intro": [
+      "We understand that customers may occasionally need to cancel an order after placing it. This Cancellation Policy explains the conditions and procedures for requesting order cancellations."
+    ],
+    "sections": [
+      {
+        "heading": "1. Order Cancellation",
+        "blocks": [
+          {
+            "type": "list-item",
+            "text": "Customers may request cancellation of an order before it is dispatched."
+          },
+          {
+            "type": "list-item",
+            "text": "Cancellation requests must be submitted through our customer support channels."
+          },
+          {
+            "type": "list-item",
+            "text": "Once an order has been dispatched, cancellation may not be possible."
+          },
+          {
+            "type": "list-item",
+            "text": "All cancellation requests are subject to order status verification."
+          }
+        ]
+      },
+      {
+        "heading": "2. Cancellation After Dispatch",
+        "blocks": [
+          {
+            "type": "list-item",
+            "text": "Orders that have already been shipped or handed over to the courier partner generally cannot be cancelled."
+          },
+          {
+            "type": "list-item",
+            "text": "Customers may contact our support team for assistance in such cases."
+          },
+          {
+            "type": "list-item",
+            "text": "Any return or refund request after dispatch will be handled according to our Refund \u0026 Return Policy."
+          }
+        ]
+      },
+      {
+        "heading": "3. Cancellation by the Website",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "We reserve the right to cancel an order under certain circumstances, including:"
+          },
+          {
+            "type": "list-item",
+            "text": "Product unavailability or stock shortages."
+          },
+          {
+            "type": "list-item",
+            "text": "Incorrect product pricing or listing information."
+          },
+          {
+            "type": "list-item",
+            "text": "Payment verification failures."
+          },
+          {
+            "type": "list-item",
+            "text": "Suspected fraudulent or unauthorized transactions."
+          },
+          {
+            "type": "list-item",
+            "text": "Incomplete or inaccurate customer information."
+          },
+          {
+            "type": "list-item",
+            "text": "Delivery restrictions affecting the customer\u0027s location."
+          },
+          {
+            "type": "paragraph",
+            "text": "If an order is cancelled by us after payment has been received, an applicable refund will be initiated through the original payment method."
+          }
+        ]
+      },
+      {
+        "heading": "4. Refund for Cancelled Orders",
+        "blocks": [
+          {
+            "type": "list-item",
+            "text": "Approved cancellations made before dispatch are eligible for a refund."
+          },
+          {
+            "type": "list-item",
+            "text": "Refunds will generally be initiated within 5–7 business days after cancellation approval."
+          },
+          {
+            "type": "list-item",
+            "text": "The actual crediting time may vary depending on the bank or payment gateway."
+          },
+          {
+            "type": "list-item",
+            "text": "Customers will be notified once the refund has been initiated."
+          }
+        ]
+      },
+      {
+        "heading": "5. Non-Cancellable Orders",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Orders that have already been dispatched or delivered may not qualify for cancellation. Such requests will be evaluated under the applicable Refund \u0026 Return Policy and consumer protection laws."
+          }
+        ]
+      },
+      {
+        "heading": "6. How to Request a Cancellation",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Customers can request an order cancellation by contacting our customer support team through the email address or phone number provided on our website."
+          },
+          {
+            "type": "paragraph",
+            "text": "Please provide the following details:"
+          },
+          {
+            "type": "list-item",
+            "text": "Order ID or Order Number."
+          },
+          {
+            "type": "list-item",
+            "text": "Registered Name."
+          },
+          {
+            "type": "list-item",
+            "text": "Registered Mobile Number."
+          },
+          {
+            "type": "list-item",
+            "text": "Reason for Cancellation."
+          },
+          {
+            "type": "paragraph",
+            "text": "Our support team will review the request and communicate the cancellation status."
+          }
+        ]
+      },
+      {
+        "heading": "7. Policy Updates",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "We reserve the right to modify or update this Cancellation Policy at any time. Any changes will be published on this page with the revised date."
+          }
+        ]
+      }
+    ]
+  }
+]

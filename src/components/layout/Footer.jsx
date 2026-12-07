@@ -1,31 +1,36 @@
-import {
-  BadgeCheck,
-  Globe,
-  Leaf,
-  Mail,
-  MapPin,
-  Phone,
-  ShieldCheck,
-} from 'lucide-react';
+import { Mail, MapPin, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { navigation } from '@/data/navigation.data';
 import { site, supportLinks } from '@/data/site.data';
 import Brand from '@/components/common/Brand';
+import fssaiBadge from '@/assets/footer/Fssai.webp';
+import paymentBadge from '@/assets/footer/Secure-payment.webp';
+import labBadge from '@/assets/footer/Lab-veriified.webp';
+import shippingBadge from '@/assets/footer/Allover-india-shipping.webp';
+import preservativesBadge from '@/assets/footer/No-added.webp';
 
-const FOOTER_SUPPORT_KEYS = [
-  'contact',
-  'retailer',
-  'shipping',
-  'refund',
-  'returns',
+const trustBadges = [
+  { image: fssaiBadge, label: 'FSSAI' },
+  { image: paymentBadge, label: 'Secure payment' },
+  { image: labBadge, label: 'Lab verified' },
+  { image: shippingBadge, label: 'All over India shipping' },
+  { image: preservativesBadge, label: 'No added preservatives' },
 ];
 
-const FOOTER_LEGAL_KEYS = ['privacy', 'terms', 'about'];
+const FOOTER_SUPPORT_KEYS = [
+  'privacy',
+  'terms',
+  'refund',
+  'shipping',
+  'cancellation',
+];
+
+const FOOTER_LEGAL_KEYS = ['contact', 'about'];
 
 export default function Footer() {
-  const supportColumnLinks = supportLinks.filter((item) =>
-    FOOTER_SUPPORT_KEYS.includes(item.key),
-  );
+  const supportColumnLinks = FOOTER_SUPPORT_KEYS.map((key) =>
+    supportLinks.find((item) => item.key === key),
+  ).filter(Boolean);
   const legalLinks = supportLinks.filter((item) =>
     FOOTER_LEGAL_KEYS.includes(item.key),
   );
@@ -44,57 +49,20 @@ export default function Footer() {
               className="mt-6 flex flex-wrap items-center gap-1.5 sm:flex-nowrap sm:gap-2"
               aria-label="Quality and trust certifications"
             >
-              <span className="inline-flex h-8 flex-none items-center rounded-md bg-paper px-2.5 font-serif text-xs font-bold tracking-tight text-[#1a3a7a] italic shadow-xs">
-                fssai
-              </span>
-
-              <span className="inline-flex h-8 flex-none items-center gap-1 rounded-md bg-paper px-2 text-ink shadow-xs">
-                <ShieldCheck
-                  size={13}
-                  className="flex-none text-emerald-700"
-                  aria-hidden="true"
-                />
-                <span className="font-footer text-[0.48rem] leading-[1.1] font-bold whitespace-nowrap uppercase">
-                  Secure
-                  <span className="block">Payment</span>
+              {trustBadges.map(({ image, label }) => (
+                <span
+                  key={label}
+                  className="inline-flex h-8 w-16 flex-none items-center justify-center rounded-md bg-white px-1.5 py-1"
+                >
+                  <img
+                    src={image}
+                    alt={label}
+                    loading="lazy"
+                    decoding="async"
+                    className="max-h-6 max-w-full object-contain"
+                  />
                 </span>
-              </span>
-
-              <span className="inline-flex h-8 flex-none items-center gap-1 rounded-md bg-paper px-2 text-ink shadow-xs">
-                <BadgeCheck
-                  size={13}
-                  className="flex-none text-ink"
-                  aria-hidden="true"
-                />
-                <span className="font-footer text-[0.48rem] leading-[1.1] font-bold whitespace-nowrap uppercase">
-                  Lab
-                  <span className="block">Verified</span>
-                </span>
-              </span>
-
-              <span className="inline-flex h-8 flex-none items-center gap-1 rounded-md bg-paper px-2 text-ink shadow-xs">
-                <Globe
-                  size={13}
-                  className="flex-none text-ink"
-                  aria-hidden="true"
-                />
-                <span className="font-footer text-[0.48rem] leading-[1.1] font-bold whitespace-nowrap uppercase">
-                  Worldwide
-                  <span className="block">Shipping</span>
-                </span>
-              </span>
-
-              <span className="inline-flex h-8 flex-none items-center gap-1 rounded-md bg-paper px-2 text-ink shadow-xs">
-                <Leaf
-                  size={13}
-                  className="flex-none text-emerald-700"
-                  aria-hidden="true"
-                />
-                <span className="font-footer text-[0.45rem] leading-[1.1] font-bold whitespace-nowrap uppercase">
-                  No Added
-                  <span className="block">Preservatives</span>
-                </span>
-              </span>
+              ))}
             </div>
           </div>
 
@@ -120,11 +88,14 @@ export default function Footer() {
             <h2 className="font-footer text-sm font-semibold text-white/70">
               Customer Support
             </h2>
-            <ul className="mt-4 space-y-2.5 font-footer text-xs text-white/70">
+            <ul
+              aria-label="Customer Support policies"
+              className="mt-4 space-y-2.5 font-footer text-xs text-white/70"
+            >
               {supportColumnLinks.map((item) => (
                 <li key={item.key}>
                   <Link
-                    to={`/?policy=${item.key}`}
+                    to={item.to || `/?policy=${item.key}`}
                     className="transition-colors hover:text-paper hover:underline hover:underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-paper"
                   >
                     {item.label}
@@ -190,17 +161,20 @@ export default function Footer() {
             &ldquo;It&apos;s your healthy food&rdquo;.
           </span>
 
-          <div className="flex flex-wrap items-center gap-6">
+          <nav
+            aria-label="Company links"
+            className="flex flex-wrap items-center gap-6"
+          >
             {legalLinks.map((item) => (
               <Link
                 key={item.key}
-                to={`/?policy=${item.key}`}
+                to={item.to || `/?policy=${item.key}`}
                 className="transition-colors hover:text-paper hover:underline hover:underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-paper"
               >
                 {item.label}
               </Link>
             ))}
-          </div>
+          </nav>
         </div>
       </div>
     </footer>

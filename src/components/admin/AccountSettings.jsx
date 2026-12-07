@@ -72,12 +72,12 @@ function ValuesForm({ resource, data, onSaved }) {
         ))}
       </div>
       {!fields.length && (
-        <p className="mt-6 text-sm text-[#66758a]">
+        <p className="mt-6 text-sm text-[#68635f]">
           The API has not supplied any profile fields or settings.
         </p>
       )}
       {error && (
-        <p role="alert" className="mt-4 text-sm text-red-700">
+        <p role="alert" className="mt-4 text-sm text-[#bf0013]">
           {error}
         </p>
       )}

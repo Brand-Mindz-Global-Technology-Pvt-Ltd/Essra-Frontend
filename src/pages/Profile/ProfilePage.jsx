@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   UserRound,
   MapPin,
@@ -146,10 +146,6 @@ function DetailsForm({ user, onSaved }) {
           readOnly
           className={inputClass}
         />
-      </label>
-      <label className="grid gap-2 text-sm font-medium">
-        Username
-        <input value={user.username} readOnly className={inputClass} />
       </label>
       {error && (
         <p role="alert" className="text-sm text-red-700 sm:col-span-2">
@@ -394,7 +390,18 @@ function Orders({ state, page, onPage, onRetry }) {
 export default function ProfilePage() {
   const auth = useAuth();
   const navigate = useNavigate();
-  const [tab, setTab] = useState('details');
+  const [params, setParams] = useSearchParams();
+  const requestedTab = params.get('tab');
+  const tab = ['details', 'addresses', 'orders'].includes(requestedTab)
+    ? requestedTab
+    : 'details';
+  function setTab(value) {
+    setParams((previous) => {
+      const next = new URLSearchParams(previous);
+      next.set('tab', value);
+      return next;
+    });
+  }
   const [revision, setRevision] = useState(0);
   const [page, setPage] = useState(1);
   const [editor, setEditor] = useState(null);

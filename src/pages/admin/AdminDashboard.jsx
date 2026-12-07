@@ -7,14 +7,35 @@ import Customers from './Customers';
 import Categories from './Categories';
 import Products from './Products';
 import Orders from './Orders';
-import Inventory from './Inventory';
-import Banners from './Banners';
-import CMSPages from './CMSPages';
-import Testimonials from './Testimonials';
-import Profile from './Profile';
 import Settings from './Settings';
+import AdminAuthProvider from '@/components/admin/AdminAuthProvider';
+import { useAdminAuth } from '@/hooks/AdminAuthContext';
+import AdminLogin from './AdminLogin';
 
 export default function AdminDashboard() {
+  return (
+    <AdminAuthProvider>
+      <AdminAccess />
+    </AdminAuthProvider>
+  );
+}
+
+function AdminAccess() {
+  const { admin, checking } = useAdminAuth();
+  if (checking)
+    return (
+      <main
+        className="grid min-h-screen place-items-center bg-[#fbfbf9]"
+        role="status"
+      >
+        Checking admin session…
+      </main>
+    );
+  if (!admin) return <AdminLogin />;
+  return <AdminWorkspace />;
+}
+
+function AdminWorkspace() {
   const [activePage, setActivePage] = useState('Dashboard');
 
   const pages = {
@@ -23,11 +44,6 @@ export default function AdminDashboard() {
     Category: <Categories />,
     Products: <Products />,
     Orders: <Orders />,
-    Inventory: <Inventory />,
-    Banners: <Banners />,
-    Pages: <CMSPages />,
-    Testimonials: <Testimonials />,
-    Profile: <Profile />,
     Settings: <Settings />,
   };
 

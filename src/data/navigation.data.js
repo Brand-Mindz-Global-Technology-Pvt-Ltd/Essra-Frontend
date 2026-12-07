@@ -1,5 +1,5 @@
 export const navigation = [
-  { label: 'Shop All', to: '/?shop=all#featured-products' },
+  { label: 'Shop All', to: '/shop' },
   { label: 'Top Pick', to: '/?tab=best-sellers#featured-products' },
   { label: 'Essentials', to: '/#everyday-essentials' },
   { label: 'Recipes', to: '/#food-journal' },

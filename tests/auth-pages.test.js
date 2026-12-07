@@ -22,6 +22,9 @@ test('account pages validate, reveal passwords and navigate without persisting c
     });
   }
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () =>
+    Response.json({ data: { googleClientId: null } });
   globalThis.requestAnimationFrame = dom.window.requestAnimationFrame.bind(
     dom.window,
   );
@@ -95,10 +98,9 @@ test('account pages validate, reveal passwords and navigate without persisting c
       ),
     );
     assert.equal(document.querySelectorAll('.auth-form input').length, 0);
-    await act(async () => document.querySelector('.auth-google').click());
     assert.match(
       document.querySelector('[role="status"]').textContent,
-      /Google sign-in is not available/,
+      /Google sign-in is unavailable/,
     );
     assert.equal(localStorage.length, 0);
     await act(async () =>
@@ -177,7 +179,10 @@ test('account pages validate, reveal passwords and navigate without persisting c
       document.querySelector('.auth-change-method').click(),
     );
     assert.equal(document.querySelectorAll('.auth-form input').length, 0);
-    assert.ok(document.querySelector('.auth-google'));
+    assert.match(
+      document.querySelector('.auth-methods').textContent,
+      /Google sign-in/,
+    );
     await act(async () =>
       document.querySelector('.auth-methods .auth-submit').click(),
     );
@@ -226,5 +231,6 @@ test('account pages validate, reveal passwords and navigate without persisting c
     await act(async () => root.unmount());
     await server.close();
     dom.window.close();
+    globalThis.fetch = originalFetch;
   }
 });

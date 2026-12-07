@@ -1,5 +1,5 @@
-import { API_BASE_URL, ADMIN_API_BASE_URL } from './config.js';
-import { createAuthClient } from './authClient.js';
+import { ADMIN_API_BASE_URL } from './config.js';
+import { adminAuthClient } from './adminAuthClient.js';
 
 const resources = new Set([
   'dashboard',
@@ -7,11 +7,6 @@ const resources = new Set([
   'categories',
   'products',
   'orders',
-  'inventory',
-  'banners',
-  'pages',
-  'testimonials',
-  'profile',
   'settings',
 ]);
 
@@ -95,6 +90,8 @@ export function createAdminClient({
     } catch (error) {
       if (signal?.aborted)
         throw new DOMException('Request cancelled', 'AbortError');
+      if (error.status === 401 && typeof window !== 'undefined')
+        window.dispatchEvent(new window.Event('essra:admin-session-expired'));
       if (error instanceof AdminClientError) throw error;
       if (Number.isInteger(error.status) && error.status > 0)
         throw new AdminClientError(error.message, error.status, error.details);
@@ -118,10 +115,7 @@ export function createAdminClient({
   };
 }
 
-const authClient = createAuthClient({
-  baseUrl: API_BASE_URL,
-});
 export const adminClient = createAdminClient({
   baseUrl: ADMIN_API_BASE_URL,
-  getCsrfToken: async () => (await authClient.me()).csrfToken,
+  getCsrfToken: async () => (await adminAuthClient.me()).csrfToken,
 });

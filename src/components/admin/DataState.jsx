@@ -7,7 +7,7 @@ export default function DataState({
 }) {
   if (loading)
     return (
-      <p role="status" className="p-6 text-sm text-[#66758a]">
+      <p role="status" className="p-6 text-sm text-[#68635f]">
         Loading live data…
       </p>
     );
@@ -15,7 +15,7 @@ export default function DataState({
     return (
       <div
         role="alert"
-        className="my-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+        className="my-4 rounded-lg border border-[#e8dec8] bg-[#fff4f2] p-4 text-sm text-[#bf0013]"
       >
         <p>{error.message}</p>
         {onRetry && (
@@ -31,7 +31,7 @@ export default function DataState({
     );
   if (empty)
     return (
-      <p role="status" className="p-6 text-center text-sm text-[#8793a5]">
+      <p role="status" className="p-6 text-center text-sm text-[#68635f]">
         No records found.
       </p>
     );

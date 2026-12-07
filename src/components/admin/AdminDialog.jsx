@@ -20,7 +20,7 @@ export default function AdminDialog({
         event.preventDefault();
         if (!busy) onClose();
       }}
-      className="m-auto max-h-[85dvh] w-[min(550px,calc(100%-2rem))] overflow-y-auto rounded-xl border border-[#e1e6ee] bg-white p-6 text-[#35465d] shadow-xl backdrop:bg-black/50"
+      className="m-auto max-h-[85dvh] w-[min(550px,calc(100%-2rem))] overflow-y-auto rounded-xl border border-[#e8dec8] bg-white p-6 text-[#202020] shadow-xl backdrop:bg-black/50"
     >
       <div className="mb-5 flex items-center justify-between gap-4">
         <h2 className="text-xl font-semibold">{title}</h2>

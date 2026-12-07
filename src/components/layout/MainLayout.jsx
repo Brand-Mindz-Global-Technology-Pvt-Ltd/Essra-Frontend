@@ -1,4 +1,5 @@
-import { Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useSearchParams } from 'react-router-dom';
+import { policyPaths } from '@/data/policyLinks';
 import AnnouncementBar from './AnnouncementBar';
 import Header from './Header';
 import Footer from './Footer';
@@ -6,6 +7,14 @@ import ShopPanels from '@/components/common/ShopPanels';
 import ScrollToTop from '@/components/common/ScrollToTop';
 
 export default function MainLayout() {
+  const [params] = useSearchParams();
+  const policyKey = params.get('policy');
+  const legacyPolicy = Object.hasOwn(policyPaths, policyKey)
+    ? policyPaths[policyKey]
+    : policyKey === 'retailer'
+      ? '/contact'
+      : null;
+  if (legacyPolicy) return <Navigate to={legacyPolicy} replace />;
   return (
     <>
       <ScrollToTop />

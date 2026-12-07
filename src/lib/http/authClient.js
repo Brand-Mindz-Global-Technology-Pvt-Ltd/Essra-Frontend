@@ -48,6 +48,21 @@ export function createAuthClient({
           payload?.error?.code || 'SERVICE_ERROR',
           payload?.error?.details || [],
         );
+      if (path === '/config') {
+        if (
+          !payload?.data ||
+          !(
+            payload.data.googleClientId === null ||
+            typeof payload.data.googleClientId === 'string'
+          )
+        )
+          throw new HttpClientError(
+            'Invalid sign-in configuration.',
+            502,
+            'INVALID_RESPONSE',
+          );
+        return payload.data;
+      }
       if (verification) {
         if (
           payload?.data?.verificationRequired !== true ||
@@ -81,6 +96,7 @@ export function createAuthClient({
     }
   }
   return {
+    config: () => request('/config'),
     me: () => request('/me'),
     login: (body) => request('/login', { method: 'POST', body }),
     signup: (body) =>

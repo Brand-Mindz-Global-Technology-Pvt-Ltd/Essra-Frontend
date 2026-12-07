@@ -99,7 +99,7 @@ export default function ListingPage({
               disabled={!statuses.length}
               value={status}
               onChange={(event) => onStatus(event.target.value)}
-              className="h-[38px] max-w-40 rounded-lg border border-[#e2e7ef] bg-white px-2 text-sm"
+              className="h-[38px] max-w-40 rounded-lg border border-[#e8dec8] bg-white px-2 text-sm"
             >
               <option value="">All statuses</option>
               {statuses.map((value) => (
@@ -126,7 +126,7 @@ export default function ListingPage({
                   rows.map((row) => (
                     <tr key={row.id}>
                       {columns.map(([key]) => (
-                        <td key={key}>{display(row[key])}</td>
+                        <td key={key}>{key === 'image' && row[key] ? <img src={row[key]} alt={row.name || 'Category'} loading="lazy" className="h-12 w-12 rounded border object-contain" /> : display(row[key])}</td>
                       ))}
                       <td>
                         <div className={adminClasses('bm-row-actions')}>

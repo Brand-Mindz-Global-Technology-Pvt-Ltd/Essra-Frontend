@@ -1,15 +1,31 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Heart, ShoppingCart, UserRound, Menu, X, Search } from 'lucide-react';
 import { navigation } from '@/data/navigation.data';
 import Brand from '@/components/common/Brand';
 import { useShop } from '@/hooks/ShopContext';
 import MobileMenu from './MobileMenu';
+import AccountMenu from './AccountMenu';
 import { useAuth } from '@/hooks/AuthContext';
 
 export default function Header() {
-  const { user } = useAuth();
+  const { user, checking } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const header = useRef(null);
+  const menuButton = useRef(null);
+  const accountButton = useRef(null);
+  useEffect(() => {
+    if (!menuOpen && !accountOpen) return;
+    const closeOutside = (event) => {
+      if (!header.current?.contains(event.target)) {
+        setMenuOpen(false);
+        setAccountOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    return () => document.removeEventListener('pointerdown', closeOutside);
+  }, [menuOpen, accountOpen]);
   const navigate = useNavigate();
   const location = useLocation();
   const { cartCount, wishlist } = useShop();
@@ -23,6 +39,7 @@ export default function Header() {
         : '/?shop=all#featured-products',
     );
     setMenuOpen(false);
+    setAccountOpen(false);
   }
 
   function panel(view) {
@@ -40,9 +57,15 @@ export default function Header() {
 
   return (
     <header
+      ref={header}
       className="relative z-20 bg-maroon text-paper"
       onKeyDown={(event) => {
-        if (event.key === 'Escape') setMenuOpen(false);
+        if (event.key === 'Escape') {
+          setMenuOpen(false);
+          setAccountOpen(false);
+          if (accountOpen) accountButton.current?.focus();
+          else menuButton.current?.focus();
+        }
       }}
     >
       <div className="mx-auto flex min-h-[76px] w-full max-w-[var(--page-max)] flex-wrap items-center gap-x-4 gap-y-3 px-6 py-3 sm:px-10 md:flex-nowrap md:gap-5 lg:min-h-[84px] lg:gap-7 lg:px-14 xl:px-16">
@@ -115,17 +138,49 @@ export default function Header() {
             <ShoppingCart size={20} strokeWidth={1.5} />
             {cartCount > 0 && <span className={badgeClass}>{cartCount}</span>}
           </Link>
-          <Link
-            className={`${iconButtonClass} hidden min-[380px]:inline-flex`}
-            to={user ? '/profile' : '/login'}
-            aria-label={user ? `Your account, ${user.name}` : 'Your account'}
-          >
-            <UserRound size={20} strokeWidth={1.5} />
-          </Link>
+          {user ? (
+            <Link
+              className={
+                iconButtonClass.replace('w-10', 'w-auto') + ' gap-2 px-2.5'
+              }
+              to="/profile"
+              aria-label={`My profile, ${user.name}`}
+              title={user.name}
+              onClick={() => {
+                setMenuOpen(false);
+                setAccountOpen(false);
+              }}
+            >
+              <UserRound size={20} strokeWidth={1.5} />
+              <span className="hidden max-w-[120px] truncate text-xs font-semibold sm:inline">
+                {user.name}
+              </span>
+            </Link>
+          ) : (
+            <button
+              ref={accountButton}
+              type="button"
+              className={iconButtonClass}
+              disabled={checking}
+              aria-label={checking ? 'Checking your account' : 'Your account'}
+              aria-expanded={accountOpen}
+              aria-controls="account-actions"
+              onClick={() => {
+                setAccountOpen(!accountOpen);
+                setMenuOpen(false);
+              }}
+            >
+              <UserRound size={20} strokeWidth={1.5} />
+            </button>
+          )}
           <button
+            ref={menuButton}
             className={iconButtonClass}
             type="button"
-            onClick={() => setMenuOpen(!menuOpen)}
+            onClick={() => {
+              setMenuOpen(!menuOpen);
+              setAccountOpen(false);
+            }}
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
@@ -140,6 +195,9 @@ export default function Header() {
       </div>
 
       {menuOpen && <MobileMenu onNavigate={() => setMenuOpen(false)} />}
+      {accountOpen && !user && (
+        <AccountMenu onNavigate={() => setAccountOpen(false)} />
+      )}
     </header>
   );
 }

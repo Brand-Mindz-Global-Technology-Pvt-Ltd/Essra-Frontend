@@ -1,4 +1,4 @@
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 
 const raw = process.argv[2] || process.env.VITE_SITE_URL;
 if (!raw)
@@ -19,6 +19,18 @@ if (
   );
 }
 const origin = url.origin;
+const policies = JSON.parse(
+  await readFile(
+    new URL('../src/data/policies.data.json', import.meta.url),
+    'utf8',
+  ),
+);
+const paths = [
+  '/',
+  '/about',
+  '/contact',
+  ...policies.map((page) => `/${page.slug}`),
+];
 const xmlOrigin = origin
   .replaceAll('&', '&amp;')
   .replaceAll('<', '&lt;')
@@ -29,7 +41,7 @@ await writeFile(
 );
 await writeFile(
   new URL('../public/sitemap.xml', import.meta.url),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${xmlOrigin}/</loc></url></urlset>\n`,
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((path) => `<url><loc>${xmlOrigin}${path}</loc></url>`).join('')}</urlset>\n`,
 );
 process.stdout.write(
   'Generated production robots.txt and sitemap.xml. Configure the same VITE_SITE_URL before building.\n',

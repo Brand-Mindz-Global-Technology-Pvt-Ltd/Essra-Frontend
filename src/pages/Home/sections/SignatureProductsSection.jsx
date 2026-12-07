@@ -75,7 +75,7 @@ export default function SignatureProductsSection() {
               aria-label="Previous signature product"
               aria-controls={panelId}
               disabled={activeIndex === 0}
-              className="grid h-9 w-9 place-items-center rounded-full border border-signature-nav-border bg-paper text-ink shadow-[0_2px_3px_rgba(37,35,31,0.15)] transition-colors enabled:hover:bg-ink enabled:hover:text-paper focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-red disabled:cursor-default disabled:text-ink/40 disabled:opacity-60"
+              className="grid h-9 w-9 place-items-center rounded-full border border-signature-nav-border bg-paper text-ink shadow-[0_2px_3px_rgba(37,35,31,0.15)] transition-colors enabled:hover:bg-ink enabled:hover:text-paper focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-red disabled:cursor-default disabled:opacity-100"
             >
               <ChevronLeft size={18} strokeWidth={2.2} aria-hidden="true" />
             </button>
@@ -85,7 +85,7 @@ export default function SignatureProductsSection() {
               aria-label="Next signature product"
               aria-controls={panelId}
               disabled={activeIndex === items.length - 1}
-              className="grid h-9 w-9 place-items-center rounded-full border border-signature-nav-border bg-paper text-ink shadow-[0_2px_3px_rgba(37,35,31,0.15)] transition-colors enabled:hover:bg-ink enabled:hover:text-paper focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-red disabled:cursor-default disabled:text-ink/40 disabled:opacity-60"
+              className="grid h-9 w-9 place-items-center rounded-full border border-signature-nav-border bg-paper text-ink shadow-[0_2px_3px_rgba(37,35,31,0.15)] transition-colors enabled:hover:bg-ink enabled:hover:text-paper focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-red disabled:cursor-default disabled:opacity-100"
             >
               <ChevronRight size={18} strokeWidth={2.2} aria-hidden="true" />
             </button>

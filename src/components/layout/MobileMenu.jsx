@@ -1,32 +1,48 @@
+import { Info, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { navigation } from '@/data/navigation.data';
-import { useAuth } from '@/hooks/AuthContext';
+
+const linkClass =
+  'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-ink transition-colors hover:bg-signature-bg hover:text-brand-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red';
 
 export default function MobileMenu({ onNavigate }) {
-  const { user } = useAuth();
   return (
-    <nav
+    <div
       id="mobile-navigation"
-      aria-label="Mobile navigation"
-      className="mx-auto flex w-full max-w-[var(--page-max)] flex-col gap-1 border-t border-white/20 px-6 py-3 sm:px-10 md:flex-row md:flex-wrap md:gap-4 lg:px-14 xl:px-16"
+      className="pointer-events-none absolute inset-x-0 top-full z-30"
     >
-      {navigation.map((item) => (
-        <Link
-          key={item.label}
-          to={item.to}
-          onClick={onNavigate}
-          className="rounded-md px-3 py-2 text-sm text-paper transition-colors hover:bg-white/10 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-paper"
-        >
-          {item.label}
-        </Link>
-      ))}
-      <Link
-        to={user ? '/profile' : '/login'}
-        onClick={onNavigate}
-        className="rounded-md px-3 py-2 text-sm text-paper transition-colors hover:bg-white/10 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-paper"
-      >
-        {user ? 'Your account' : 'Log in / Sign up'}
-      </Link>
-    </nav>
+      <div className="mx-auto w-full max-w-[var(--page-max)] px-6 sm:px-10 lg:px-14 xl:px-16">
+        <div className="pointer-events-auto mt-2 ml-auto max-h-[75dvh] w-[240px] max-w-full overflow-y-auto rounded-2xl border border-product-border bg-paper p-3 font-manrope text-ink shadow-[0_12px_30px_rgb(37_35_31/0.12)]">
+          <nav
+            aria-label="Mobile shopping navigation"
+            className="mb-4 border-b border-product-border pb-3 lg:hidden"
+          >
+            {navigation.map((item) => (
+              <Link
+                key={item.label}
+                to={item.to}
+                onClick={onNavigate}
+                className={linkClass}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          <nav aria-label="About and contact">
+            <p className="px-3 pb-2 text-xs font-semibold tracking-[0.12em] text-brand-red uppercase">
+              Discover ESSRA
+            </p>
+            <Link to="/about" onClick={onNavigate} className={linkClass}>
+              <Info size={18} aria-hidden="true" />
+              About Us
+            </Link>
+            <Link to="/contact" onClick={onNavigate} className={linkClass}>
+              <Phone size={18} aria-hidden="true" />
+              Contact Us
+            </Link>
+          </nav>
+        </div>
+      </div>
+    </div>
   );
 }

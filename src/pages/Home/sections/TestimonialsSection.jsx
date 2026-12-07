@@ -101,12 +101,14 @@ export default function TestimonialsSection() {
                           />
                         ))}
                       </div>
-                      <span
-                        className="font-serif text-3xl leading-none font-bold text-ink select-none"
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="h-5 w-5 flex-none fill-current text-[#424242]"
                         aria-hidden="true"
+                        focusable="false"
                       >
-                        “
-                      </span>
+                        <path d="M10 3H5L1 11v10h9V11H6l4-8Zm13 0h-5l-4 8v10h9V11h-4l4-8Z" />
+                      </svg>
                     </div>
 
                     <blockquote className="mt-5 font-usp text-base font-normal leading-[1.5] text-testimonial-copy sm:text-lg">

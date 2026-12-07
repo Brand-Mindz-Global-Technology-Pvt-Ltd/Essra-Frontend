@@ -69,7 +69,7 @@ function SalesChart({ series, currency }) {
     : [];
   if (!points.length)
     return (
-      <p className="grid h-[222px] place-items-center text-sm text-[#8793a5]">
+      <p className="grid h-[222px] place-items-center text-sm text-[#68635f]">
         No sales data available.
       </p>
     );
@@ -102,12 +102,12 @@ function SalesChart({ series, currency }) {
           <polyline
             points={coordinates}
             fill="none"
-            stroke="#3478f6"
+            stroke="var(--color-accent-red)"
             strokeWidth="3"
             vectorEffect="non-scaling-stroke"
           />
           {points.length === 1 && (
-            <circle cx="350" cy="20" r="4" fill="#3478f6" />
+            <circle cx="350" cy="20" r="4" fill="#bf0013" />
           )}
         </svg>
         <div className={adminClasses('bm-x-labels')}>
@@ -189,7 +189,7 @@ export default function Dashboard({ onNavigate }) {
           </div>
           <div className={adminClasses('bm-chart-legend')}>
             <span>
-              <i className="h-2 w-2 rounded-full bg-[#3478f6]" /> Revenue
+              <i className="h-2 w-2 rounded-full bg-[#bf0013]" /> Revenue
             </span>
           </div>
           <DataState loading={loading} error={error}>
@@ -257,7 +257,7 @@ export default function Dashboard({ onNavigate }) {
                     <td>{order.id}</td>
                     <td>{order.customer}</td>
                     <td>{order.date}</td>
-                    <td>{amount(order.amount, data?.currency)}</td>
+                    <td>{amount(order.amount, order.currency || data?.currency)}</td>
                     <td>{order.status}</td>
                   </tr>
                 ))}
