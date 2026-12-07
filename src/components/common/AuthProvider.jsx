@@ -43,8 +43,24 @@ export default function AuthProvider({ children, api = defaultApi }) {
     generation.current += 1;
     setBusy(true);
     try {
-      const result = await api[method](values);
+      let result = await api[method](values);
       if (method === 'signup' || method === 'resendSignup') return result;
+      if (method === 'google') {
+        try {
+          const session = await api.me();
+          if (session.user.id !== result.user.id)
+            throw new Error(
+              'The signed-in account could not be confirmed. Please try again.',
+            );
+          result = session;
+        } catch (error) {
+          if (error.status === 401)
+            throw new Error(
+              'Google verified your account, but the session cookie was not retained. Please allow cookies for ESSRA and try again.',
+            );
+          throw error;
+        }
+      }
       csrf.current = result.csrfToken;
       setUser(result.user);
       setChecking(false);

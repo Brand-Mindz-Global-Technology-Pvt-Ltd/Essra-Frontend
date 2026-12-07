@@ -64,9 +64,24 @@ export default function GoogleSignIn({ onCredential, busy }) {
         google.initialize({
           client_id: googleClientId,
           auto_select: false,
+          ux_mode: 'popup',
           callback: (response) => {
-            if (mounted && response.credential)
-              callback.current(response.credential);
+            if (!mounted) return;
+            if (!response.credential) {
+              setMessage(
+                'Google did not return a sign-in credential. Please try again.',
+              );
+              return;
+            }
+            setMessage('');
+            Promise.resolve()
+              .then(() => callback.current(response.credential))
+              .catch((error) => {
+                if (mounted)
+                  setMessage(
+                    error.message || 'Google sign-in failed. Please try again.',
+                  );
+              });
           },
         });
         google.renderButton(container.current, {
