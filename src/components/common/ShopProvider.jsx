@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { CheckCircle2, LogIn, X } from 'lucide-react';
 import { products } from '@/data/products.data';
 import { ShopContext } from '@/hooks/ShopContext';
@@ -10,6 +10,7 @@ const emptyStore = { cart: {}, wishlist: [] };
 
 export default function ShopProvider({ children }) {
   const auth = useAuth();
+  const navigate = useNavigate();
   const cartRequest = useRef(false);
   const [store, setStore] = useState(() => ({ ...emptyStore, ownerId: null }));
   const [notice, setNotice] = useState(null);
@@ -44,7 +45,7 @@ export default function ShopProvider({ children }) {
       ? store
       : emptyStore;
 
-  async function canChangeCart(destination = 'cart') {
+  async function canChangeCart() {
     if (auth.checking || auth.busy) {
       setNotice({
         message: 'Please wait while we check your account.',
@@ -53,28 +54,22 @@ export default function ShopProvider({ children }) {
       return false;
     }
     if (!auth.user) {
-      setNotice({
-        message: `Please log in to add products to your ${destination}.`,
-        kind: 'login',
-      });
+      setNotice(null);
+      navigate('/login');
       return false;
     }
     try {
       const user = await auth.refreshUser();
       return user?.id === auth.user.id;
     } catch (error) {
-      setNotice(
-        error.status === 401
-          ? {
-              message:
-                'Your session has expired. Please log in to add products.',
-              kind: 'login',
-            }
-          : {
-              message: 'We could not verify your session. Please try again.',
-              kind: 'waiting',
-            },
-      );
+      if (error.status === 401) {
+        setNotice(null);
+        navigate('/login');
+      } else
+        setNotice({
+          message: 'We could not verify your session. Please try again.',
+          kind: 'waiting',
+        });
       return false;
     }
   }
@@ -129,7 +124,7 @@ export default function ShopProvider({ children }) {
       return;
     cartRequest.current = true;
     try {
-      if (!(await canChangeCart('wishlist'))) return;
+      if (!(await canChangeCart())) return;
       commitStore((current) => ({
         ...current,
         wishlist: current.wishlist.includes(id)
@@ -180,11 +175,11 @@ export default function ShopProvider({ children }) {
             <p>{notice.message}</p>
             {notice.kind !== 'waiting' && (
               <Link
-                to={notice.kind === 'login' ? '/login' : '/?view=cart'}
+                to="/?view=cart"
                 className="mt-1 inline-block font-semibold text-brand-red underline underline-offset-4"
                 onClick={() => setNotice(null)}
               >
-                {notice.kind === 'login' ? 'Log in' : 'View cart'}
+                View cart
               </Link>
             )}
           </div>

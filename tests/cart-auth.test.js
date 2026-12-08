@@ -25,7 +25,7 @@ test('cart additions and quantity increases require a confirmed active customer 
   });
   const { createElement: h, act } = await import('react');
   const { createRoot } = await import('react-dom/client');
-  const { MemoryRouter } = await import('react-router-dom');
+  const { MemoryRouter, useLocation } = await import('react-router-dom');
   const { default: ShopProvider } = await server.ssrLoadModule(
     '/src/components/common/ShopProvider.jsx',
   );
@@ -34,6 +34,7 @@ test('cart additions and quantity increases require a confirmed active customer 
   );
   const { useShop } = await server.ssrLoadModule('/src/hooks/ShopContext.js');
   let shop,
+    currentPath,
     checks = 0,
     expired = false;
   const user = { id: 'signed-in-user', name: 'Customer' };
@@ -49,6 +50,7 @@ test('cart additions and quantity increases require a confirmed active customer 
   };
   function Capture() {
     shop = useShop();
+    currentPath = useLocation().pathname;
     return null;
   }
   const root = createRoot(document.getElementById('root'));
@@ -70,11 +72,12 @@ test('cart additions and quantity increases require a confirmed active customer 
     assert.equal(shop.cartCount, 0);
     assert.equal(checks, 0);
     assert.equal(localStorage.length, 0);
-    assert.match(document.body.textContent, /Please log in/);
-    assert.ok(document.querySelector('a[href="/login"]'));
+    assert.equal(currentPath, '/login');
+    assert.equal(document.querySelector('[role="status"]'), null);
     await act(async () => shop.toggleWishlist('samba-rava'));
     assert.deepEqual(shop.wishlist, []);
-    assert.match(document.body.textContent, /log in.*wishlist/);
+    assert.equal(currentPath, '/login');
+    assert.equal(document.querySelector('[role="status"]'), null);
     assert.equal(localStorage.length, 0);
     auth.user = user;
     auth.checking = true;
@@ -86,7 +89,8 @@ test('cart additions and quantity increases require a confirmed active customer 
     await act(async () => render());
     await act(async () => shop.addToCart('samba-rava'));
     assert.equal(shop.cartCount, 0);
-    assert.match(document.body.textContent, /session has expired/);
+    assert.equal(currentPath, '/login');
+    assert.equal(document.querySelector('[role="status"]'), null);
     expired = false;
     await act(async () => shop.addToCart('samba-rava'));
     assert.equal(shop.cartCount, 1);
