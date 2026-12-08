@@ -19,12 +19,12 @@ export function sanitizeStore(value, productIds) {
   return { cart, wishlist };
 }
 
-export function readStore(productIds) {
+export function readStore(productIds, ownerId) {
   try {
-    return sanitizeStore(
-      JSON.parse(localStorage.getItem(STORE_KEY)),
-      productIds,
-    );
+    const value = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (ownerId !== undefined && value?.ownerId !== ownerId)
+      return { cart: {}, wishlist: [] };
+    return sanitizeStore(value, productIds);
   } catch {
     return { cart: {}, wishlist: [] };
   }

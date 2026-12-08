@@ -1,34 +1,50 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, LogIn, X } from 'lucide-react';
 import { products } from '@/data/products.data';
 import { ShopContext } from '@/hooks/ShopContext';
 import { useAuth } from '@/hooks/AuthContext';
 import { readStore, STORE_KEY } from '@/utils/storage';
+const productIds = products.map((product) => product.id);
+const emptyStore = { cart: {}, wishlist: [] };
 
 export default function ShopProvider({ children }) {
   const auth = useAuth();
   const cartRequest = useRef(false);
-  const [store, setStore] = useState(() =>
-    readStore(products.map((p) => p.id)),
-  );
+  const [store, setStore] = useState(() => ({ ...emptyStore, ownerId: null }));
   const [notice, setNotice] = useState(null);
   const storeRef = useRef(store);
   const [storageError, setStorageError] = useState(false);
 
-  function commitStore(next) {
+  const commitStore = useCallback((next) => {
     if (typeof next === 'function') next = next(storeRef.current);
     storeRef.current = next;
     setStore(next);
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify(next));
+      if (next.ownerId) localStorage.setItem(STORE_KEY, JSON.stringify(next));
+      else localStorage.removeItem(STORE_KEY);
       setStorageError(false);
     } catch {
       setStorageError(true);
     }
-  }
+  }, []);
 
-  async function canChangeCart() {
+  useEffect(() => {
+    if (auth.checking) return;
+    const ownerId = auth.user?.id || null;
+    if (!ownerId) {
+      commitStore({ ...emptyStore, ownerId: null });
+      return;
+    }
+    commitStore({ ...readStore(productIds, ownerId), ownerId });
+  }, [auth.checking, auth.user?.id, commitStore]);
+
+  const visibleStore =
+    !auth.checking && auth.user?.id && store.ownerId === auth.user.id
+      ? store
+      : emptyStore;
+
+  async function canChangeCart(destination = 'cart') {
     if (auth.checking || auth.busy) {
       setNotice({
         message: 'Please wait while we check your account.',
@@ -38,7 +54,7 @@ export default function ShopProvider({ children }) {
     }
     if (!auth.user) {
       setNotice({
-        message: 'Please log in to add products to your cart.',
+        message: `Please log in to add products to your ${destination}.`,
         kind: 'login',
       });
       return false;
@@ -108,25 +124,32 @@ export default function ShopProvider({ children }) {
     else cart[id] = Math.min(quantity, 99);
     commitStore({ ...storeRef.current, cart });
   }
-  function toggleWishlist(id) {
-    if (!products.some((product) => product.id === id)) return;
-    commitStore((current) => ({
-      ...current,
-      wishlist: current.wishlist.includes(id)
-        ? current.wishlist.filter((item) => item !== id)
-        : [...current.wishlist, id],
-    }));
+  async function toggleWishlist(id) {
+    if (!products.some((product) => product.id === id) || cartRequest.current)
+      return;
+    cartRequest.current = true;
+    try {
+      if (!(await canChangeCart('wishlist'))) return;
+      commitStore((current) => ({
+        ...current,
+        wishlist: current.wishlist.includes(id)
+          ? current.wishlist.filter((item) => item !== id)
+          : [...current.wishlist, id],
+      }));
+    } finally {
+      cartRequest.current = false;
+    }
   }
   return (
     <ShopContext.Provider
       value={{
-        ...store,
+        ...visibleStore,
         addToCart,
         setQuantity,
         toggleWishlist,
         storageError,
         cartNotice: notice?.message || '',
-        cartCount: Object.values(store.cart).reduce(
+        cartCount: Object.values(visibleStore.cart).reduce(
           (sum, quantity) => sum + quantity,
           0,
         ),

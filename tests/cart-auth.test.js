@@ -72,6 +72,10 @@ test('cart additions and quantity increases require a confirmed active customer 
     assert.equal(localStorage.length, 0);
     assert.match(document.body.textContent, /Please log in/);
     assert.ok(document.querySelector('a[href="/login"]'));
+    await act(async () => shop.toggleWishlist('samba-rava'));
+    assert.deepEqual(shop.wishlist, []);
+    assert.match(document.body.textContent, /log in.*wishlist/);
+    assert.equal(localStorage.length, 0);
     auth.user = user;
     auth.checking = true;
     await act(async () => render());
@@ -88,13 +92,26 @@ test('cart additions and quantity increases require a confirmed active customer 
     assert.equal(shop.cartCount, 1);
     assert.match(document.body.textContent, /Samba Rava added/);
     assert.equal(checks, 2);
+    await act(async () => shop.toggleWishlist('samba-rava'));
+    assert.deepEqual(shop.wishlist, ['samba-rava']);
     expired = true;
     await act(async () => shop.setQuantity('samba-rava', 2));
     assert.equal(shop.cartCount, 1);
+    await act(async () => shop.toggleWishlist('rice-flour'));
+    assert.deepEqual(shop.wishlist, ['samba-rava']);
+    auth.user = { id: 'another-customer', name: 'Another Customer' };
+    await act(async () => render());
+    assert.equal(shop.cartCount, 0);
+    assert.deepEqual(shop.wishlist, []);
     auth.user = null;
     await act(async () => render());
+    assert.equal(shop.cartCount, 0);
+    assert.deepEqual(shop.wishlist, []);
+    assert.equal(localStorage.length, 0);
     await act(async () => shop.setQuantity('rice-flour', 1));
-    assert.equal(shop.cartCount, 1);
+    assert.equal(shop.cartCount, 0);
+    await act(async () => shop.toggleWishlist('samba-rava'));
+    assert.deepEqual(shop.wishlist, []);
     await act(async () => shop.setQuantity('samba-rava', 0));
     assert.equal(shop.cartCount, 0);
   } finally {
