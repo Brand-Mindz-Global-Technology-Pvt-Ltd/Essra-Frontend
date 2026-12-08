@@ -91,22 +91,28 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
       auth = useAuth();
       return null;
     }
+    let fixtureSession = false;
+    const fixtureUser = {
+      id: 'customer',
+      name: 'Customer',
+      email: 'customer@example.invalid',
+    };
     const tree = h(
       AuthProvider,
       {
         api: {
           me: async () => {
-            throw Object.assign(new Error('Signed out'), { status: 401 });
+            if (!fixtureSession)
+              throw Object.assign(new Error('Signed out'), { status: 401 });
+            return { user: fixtureUser, csrfToken: 'test-csrf' };
           },
-          login: async () => ({
-            user: {
-              id: 'customer',
-              name: 'Customer',
-              email: 'customer@example.invalid',
-            },
-            csrfToken: 'test-csrf',
-          }),
-          logout: async () => null,
+          login: async () => {
+            fixtureSession = true;
+            return { user: fixtureUser, csrfToken: 'test-csrf' };
+          },
+          logout: async () => {
+            fixtureSession = false;
+          },
         },
       },
       h(CaptureAuth),
@@ -230,6 +236,9 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
     });
     assert.equal(comboImages[0].getAttribute('aria-hidden'), 'false');
 
+    await act(async () => {
+      await auth.login({ username: 'test', password: 'test-only' });
+    });
     await act(async () => {
       document.querySelector('[aria-label="Add Samba Rava to cart"]').click();
     });

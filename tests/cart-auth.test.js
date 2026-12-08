@@ -1,0 +1,105 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'vite';
+import { JSDOM } from 'jsdom';
+
+test('cart additions and quantity increases require a confirmed active customer session', async () => {
+  const dom = new JSDOM('<div id="root"></div>', {
+    url: 'http://localhost/shop',
+  });
+  for (const key of [
+    'window',
+    'document',
+    'navigator',
+    'HTMLElement',
+    'localStorage',
+  ])
+    Object.defineProperty(globalThis, key, {
+      configurable: true,
+      value: dom.window[key],
+    });
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  const server = await createServer({
+    server: { middlewareMode: true, hmr: false },
+    appType: 'custom',
+  });
+  const { createElement: h, act } = await import('react');
+  const { createRoot } = await import('react-dom/client');
+  const { MemoryRouter } = await import('react-router-dom');
+  const { default: ShopProvider } = await server.ssrLoadModule(
+    '/src/components/common/ShopProvider.jsx',
+  );
+  const { AuthContext } = await server.ssrLoadModule(
+    '/src/hooks/AuthContext.js',
+  );
+  const { useShop } = await server.ssrLoadModule('/src/hooks/ShopContext.js');
+  let shop,
+    checks = 0,
+    expired = false;
+  const user = { id: 'signed-in-user', name: 'Customer' };
+  const auth = {
+    user: null,
+    checking: false,
+    busy: false,
+    async refreshUser() {
+      checks++;
+      if (expired) throw Object.assign(new Error('Expired'), { status: 401 });
+      return user;
+    },
+  };
+  function Capture() {
+    shop = useShop();
+    return null;
+  }
+  const root = createRoot(document.getElementById('root'));
+  const render = () =>
+    root.render(
+      h(
+        MemoryRouter,
+        null,
+        h(
+          AuthContext.Provider,
+          { value: { ...auth } },
+          h(ShopProvider, null, h(Capture)),
+        ),
+      ),
+    );
+  try {
+    await act(async () => render());
+    await act(async () => shop.addToCart('samba-rava'));
+    assert.equal(shop.cartCount, 0);
+    assert.equal(checks, 0);
+    assert.equal(localStorage.length, 0);
+    assert.match(document.body.textContent, /Please log in/);
+    assert.ok(document.querySelector('a[href="/login"]'));
+    auth.user = user;
+    auth.checking = true;
+    await act(async () => render());
+    await act(async () => shop.addToCart('samba-rava'));
+    assert.equal(shop.cartCount, 0);
+    auth.checking = false;
+    expired = true;
+    await act(async () => render());
+    await act(async () => shop.addToCart('samba-rava'));
+    assert.equal(shop.cartCount, 0);
+    assert.match(document.body.textContent, /session has expired/);
+    expired = false;
+    await act(async () => shop.addToCart('samba-rava'));
+    assert.equal(shop.cartCount, 1);
+    assert.match(document.body.textContent, /Samba Rava added/);
+    assert.equal(checks, 2);
+    expired = true;
+    await act(async () => shop.setQuantity('samba-rava', 2));
+    assert.equal(shop.cartCount, 1);
+    auth.user = null;
+    await act(async () => render());
+    await act(async () => shop.setQuantity('rice-flour', 1));
+    assert.equal(shop.cartCount, 1);
+    await act(async () => shop.setQuantity('samba-rava', 0));
+    assert.equal(shop.cartCount, 0);
+  } finally {
+    await act(async () => root.unmount());
+    await server.close();
+    dom.window.close();
+  }
+});

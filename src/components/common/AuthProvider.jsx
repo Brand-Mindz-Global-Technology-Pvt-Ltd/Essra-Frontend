@@ -72,10 +72,20 @@ export default function AuthProvider({ children, api = defaultApi }) {
   }
   async function refreshUser() {
     const version = generation.current;
-    const result = await api.me();
-    if (generation.current === version) {
+    try {
+      const result = await api.me();
+      if (generation.current !== version)
+        throw new Error('Your account changed. Please try again.');
       csrf.current = result.csrfToken;
       setUser(result.user);
+      return result.user;
+    } catch (error) {
+      if (error.status === 401 && generation.current === version) {
+        generation.current += 1;
+        csrf.current = null;
+        setUser(null);
+      }
+      throw error;
     }
   }
   async function logout() {
