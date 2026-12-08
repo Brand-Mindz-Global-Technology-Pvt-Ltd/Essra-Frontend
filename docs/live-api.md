@@ -29,21 +29,19 @@ URL. Set `PORT`, `HOST` and `TRUST_PROXY_HOPS` according to the hosting topology
 
 ## Local development
 
-With VITE_API_BASE_URL unset/empty, `npm run dev` uses `/api/v1`. Vite proxies
-these requests to the separate Node backend at `http://127.0.0.1:4000`. All API
-handlers remain in Essra-Backend. Run `npm start` in that directory using its
-private development .env, then `npm run dev` in Essra-Frontend.
+With VITE_API_BASE_URL unset/empty, `npm run dev` uses `/api/v1`. Vite forwards
+these requests to `https://api.essrafoods.com` over verified HTTPS. The local
+Node backend is not required. All API handlers stay in Essra-Backend.
 
-Local backend configuration: NODE_ENV=development, HOST=127.0.0.1, PORT=4000,
-CORS_ORIGINS=http://127.0.0.1:5173,http://localhost:5173. Keep existing database
-and mail credentials private in the backend. Restart Vite after removing any
-stale VITE_API_BASE_URL/VITE_ADMIN_API_BASE_URL override pointing to the live API.
+The development-only proxy forwards the approved storefront Origin and translates
+only the two ESSRA session cookie names for the loopback HTTP site. HttpOnly,
+SameSite and expiry attributes are preserved. The live API's Secure, host-only
+cookies and production CORS policy are unchanged. Browser JavaScript never reads
+session tokens. Requests made from local development use the live database and
+email service, so actions affect live accounts and data.
 
-Do not add HTTP localhost origins to the production backend or weaken production
-cookies: a local HTTP page is not same-site with the live HTTPS API. A local
-Node instance uses development cookies; production keeps Secure cookies and its
-HTTPS origin allowlist. `npm run build` still targets the live HTTPS API.
-
-Check the deployed API DNS, TLS, `/api/v1/auth/me` (401 when signed out), CORS
-preflight from the actual storefront origin, and signup/login session persistence
-after deployment. No database or SMTP credentials belong in frontend settings.
+Leave VITE_API_BASE_URL and VITE_ADMIN_API_BASE_URL empty for local development;
+restart Vite after changing these settings. The Network panel shows localhost
+URLs because the browser talks to the proxy; the upstream is api.essrafoods.com.
+Production builds continue to call the live HTTPS API directly, without proxy
+cookie translation. No database, SMTP or Google secrets belong in frontend settings.
