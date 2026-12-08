@@ -69,6 +69,7 @@ export default function AdminLogin() {
         google.initialize({
           client_id: config.googleClientId,
           auto_select: false,
+          ux_mode: 'popup',
           callback: (response) => {
             if (mounted && response.credential)
               loginRef.current(response.credential);
@@ -171,11 +172,45 @@ export default function AdminLogin() {
             <p className={authClasses('auth-intro')}>
               {challenge
                 ? 'If this email belongs to an active administrator, a six-digit sign-in code has been sent.'
-                : 'Sign in with your registered admin email to manage ESSRA.'}
+                : 'Sign in with Google or verify the ESSRA admin email to continue.'}
             </p>
+            <div className="mt-6">
+              <div
+                ref={button}
+                className={
+                  working
+                    ? 'pointer-events-none flex justify-center opacity-50'
+                    : 'flex justify-center'
+                }
+              />
+              {!configured && (
+                <button
+                  type="button"
+                  disabled
+                  className={
+                    authClasses('auth-google') +
+                    ' cursor-not-allowed opacity-60'
+                  }
+                >
+                  <span aria-hidden="true" className="font-bold">
+                    G
+                  </span>
+                  Continue with Google
+                </button>
+              )}
+              {!configured && (
+                <p className={authClasses('auth-hint') + ' mt-3 text-center'}>
+                  {googleError ||
+                    'Google sign-in will be available once setup is complete. Use email to sign in now.'}
+                </p>
+              )}
+            </div>
+            <div className={authClasses('auth-method-divider') + ' my-6'}>
+              or
+            </div>
             <form
               onSubmit={challenge ? verify : sendCode}
-              className={authClasses('auth-form') + ' mt-8'}
+              className={authClasses('auth-form') + ' mt-2'}
             >
               {challenge ? (
                 <>
@@ -267,40 +302,8 @@ export default function AdminLogin() {
                 </div>
               )}
             </form>
-            <div className={authClasses('auth-method-divider') + ' my-6'}>
-              or
-            </div>
-            <div
-              ref={button}
-              className={
-                working
-                  ? 'pointer-events-none flex justify-center opacity-50'
-                  : 'flex justify-center'
-              }
-            />
-            {!configured && (
-              <button
-                type="button"
-                disabled
-                className={
-                  authClasses('auth-google') + ' cursor-not-allowed opacity-60'
-                }
-              >
-                <span aria-hidden="true" className="font-bold">
-                  G
-                </span>
-                Continue with Google
-              </button>
-            )}
-            {!configured && (
-              <p className={authClasses('auth-hint') + ' mt-3 text-center'}>
-                {googleError ||
-                  'Google sign-in will be available once setup is complete. Use email to sign in now.'}
-              </p>
-            )}
             <p className={authClasses('auth-explore')}>
-              Access is limited to approved administrators. Customer signup does
-              not create an admin account.
+              Admin access is available only to essrafoods@gmail.com.
             </p>
           </div>
         </section>

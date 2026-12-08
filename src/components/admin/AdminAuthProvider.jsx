@@ -42,7 +42,12 @@ export default function AdminAuthProvider({ children, api = adminAuthClient }) {
     setBusy(true);
     setError('');
     try {
-      const result = await api.google(credential);
+      const signedIn = await api.google(credential);
+      const result = await api.me();
+      if (result.admin.id !== signedIn.admin.id)
+        throw new Error(
+          'The admin session could not be confirmed. Please sign in again.',
+        );
       setAdmin(result.admin);
       csrf.current = result.csrfToken;
     } catch (error) {
