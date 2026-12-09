@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import ProductPreparation from './ProductPreparation';
 import ProductNutrition from './ProductNutrition';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -173,40 +174,24 @@ export default function ProductKnowledgeSection({ knowledge = {} }) {
               note={knowledge.nutritionNote}
               source={knowledge.nutritionSource}
             />
+          ) : active === 2 ? (
+            <ProductPreparation steps={knowledge.preparation} />
           ) : (
             <div className="mx-auto max-w-3xl px-4 py-5">
-              {active === 1 && knowledge.nutritionBasis && (
-                <p className="mb-4 text-sm text-stone-600">
-                  {knowledge.nutritionBasis}
-                </p>
-              )}
               {rows.length ? (
-                active === 2 ? (
-                  <ol className="list-decimal space-y-5 pl-5">
-                    {rows.map((row, index) => (
-                      <li key={index}>
-                        <h3 className="text-sm font-semibold">{row.label}</h3>
-                        <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-stone-600">
-                          {row.value}
-                        </p>
-                      </li>
-                    ))}
-                  </ol>
-                ) : (
-                  <dl>
-                    {rows.map((row, index) => (
-                      <div
-                        key={index}
-                        className="grid grid-cols-2 gap-5 border-b border-stone-300 py-3 text-sm"
-                      >
-                        <dt className="font-semibold">{row.label}</dt>
-                        <dd className="whitespace-pre-line text-stone-600">
-                          {row.value}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                )
+                <dl>
+                  {rows.map((row, index) => (
+                    <div
+                      key={index}
+                      className="grid grid-cols-2 gap-5 border-b border-stone-300 py-3 text-sm"
+                    >
+                      <dt className="font-semibold">{row.label}</dt>
+                      <dd className="whitespace-pre-line text-stone-600">
+                        {row.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
               ) : (
                 <p className="py-6 text-sm text-stone-600">
                   This information has not been added yet.

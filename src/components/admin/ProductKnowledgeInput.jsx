@@ -166,7 +166,7 @@ export default function ProductKnowledgeInput({
       </label>
       {[
         ['nutrition', 'Nutritional Values tab', 30],
-        ['preparation', 'Preparation tab (steps in order)', 12],
+        ['preparation', 'Preparation tab: illustrated steps in order', 12],
         ['productInformation', 'Product Information tab', 30],
       ].map(([key, label, max]) => (
         <fieldset key={key} disabled={locked} className="grid gap-3">
@@ -185,6 +185,54 @@ export default function ProductKnowledgeInput({
                   className={inputClass}
                 />
               </label>
+              {key === 'preparation' && (
+                <>
+                  <label>
+                    Step illustration
+                    <select
+                      value={row.illustration || ''}
+                      onChange={(event) =>
+                        changeRow(
+                          key,
+                          index,
+                          'illustration',
+                          event.target.value,
+                        )
+                      }
+                      className={inputClass}
+                    >
+                      <option value="">No preset illustration</option>
+                      <option value="mix">Dosa: mix batter</option>
+                      <option value="cook">Dosa: spread &amp; cook</option>
+                      <option value="serve">Dosa: flip &amp; serve</option>
+                    </select>
+                  </label>
+                  <p className="text-xs text-stone-500">
+                    Use the dosa presets only for dosa preparation. Upload a
+                    product-specific image below to override the preset.
+                  </p>
+                  <CategoryImageInput
+                    key={`${index}-${row.image || ''}`}
+                    name={`${name}_step_${index}`}
+                    value={row.image || ''}
+                    disabled={locked}
+                    onChange={(image) => changeRow(key, index, 'image', image)}
+                    onBusyChange={(busy) => {
+                      setUploading(busy);
+                      onBusyChange?.(busy);
+                    }}
+                  />
+                  {row.image && (
+                    <button
+                      type="button"
+                      onClick={() => changeRow(key, index, 'image', '')}
+                      className="justify-self-start text-sm text-red-700 underline"
+                    >
+                      Remove step image
+                    </button>
+                  )}
+                </>
+              )}
               <label>
                 {key === 'preparation' ? 'Instructions' : 'Value'}
                 <textarea

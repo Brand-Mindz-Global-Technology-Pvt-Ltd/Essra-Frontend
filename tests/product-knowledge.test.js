@@ -31,7 +31,13 @@ test('product knowledge paginates actual ingredients, supports keyboard tabs and
     ingredientDeclaration: 'Verified declaration',
     allergenInformation: 'Pack allergen statement',
     nutrition: [{ label: 'Energy', value: '100 kcal' }],
-    preparation: [{ label: 'Cook', value: 'Follow pack instructions' }],
+    preparation: [
+      {
+        label: 'Cook',
+        value: 'Follow pack instructions',
+        image: 'https://example.com/cook.webp',
+      },
+    ],
     productInformation: [{ label: 'Storage', value: 'Keep dry' }],
   };
   const root = createRoot(document.getElementById('root'));
@@ -70,6 +76,14 @@ test('product knowledge paginates actual ingredients, supports keyboard tabs and
       document.querySelector('[role="tabpanel"]').textContent,
       /Follow pack instructions/,
     );
+    assert.equal(
+      document.querySelector('[role="tabpanel"] ol li img').getAttribute('src'),
+      'https://example.com/cook.webp',
+    );
+    assert.match(
+      document.querySelector('[role="tabpanel"]').textContent,
+      /STEP : 1/,
+    );
     await click(tabs[3]);
     assert.match(
       document.querySelector('[role="tabpanel"]').textContent,
@@ -82,6 +96,16 @@ test('product knowledge paginates actual ingredients, supports keyboard tabs and
       JSON.parse(document.querySelector('input[name="knowledge"]').value)
         .ingredients.length,
       11,
+    );
+    assert.ok(
+      [...document.querySelectorAll('select option')].some(
+        (option) => option.textContent === 'Dosa: mix batter',
+      ),
+    );
+    assert.equal(
+      JSON.parse(document.querySelector('input[name="knowledge"]').value)
+        .preparation[0].image,
+      'https://example.com/cook.webp',
     );
     await click(
       [...document.querySelectorAll('button')].find(
