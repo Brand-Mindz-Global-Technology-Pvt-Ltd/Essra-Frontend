@@ -96,7 +96,12 @@ export default function ProductCard({ product, variant = 'default' }) {
           <button
             type="button"
             onClick={() => addToCart(product.id)}
-            aria-label={`Add ${product.name} to cart`}
+            disabled={product.inStock === false}
+            aria-label={
+              product.inStock === false
+                ? `${product.name} is out of stock`
+                : `Add ${product.name} to cart`
+            }
             className={`grid flex-none place-items-center rounded-full border border-ink/25 bg-transparent text-ink transition-colors hover:border-brand-red hover:bg-brand-red hover:text-paper focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-red ${
               compact ? 'h-9 w-9' : 'h-10 w-10'
             }`}

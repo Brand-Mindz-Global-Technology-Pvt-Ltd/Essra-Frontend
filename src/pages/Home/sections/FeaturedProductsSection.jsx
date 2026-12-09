@@ -1,12 +1,15 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, X } from 'lucide-react';
 import ProductCard from '@/components/ui/ProductCard';
-import { products, productTabs } from '@/data/products.data';
+import { productTabs } from '@/data/products.data';
+import { useShop } from '@/hooks/ShopContext';
+import CatalogState from '@/components/common/CatalogState';
 import { categories } from '@/data/categories.data';
 import { filterProducts } from '@/utils/catalog';
 import { home } from '@/data/home.data';
 
 export default function FeaturedProductsSection() {
+  const { products, catalogLoading, catalogError, reloadCatalog } = useShop();
   const [params, setParams] = useSearchParams();
   const query = params.get('q') || '';
   const category = params.get('category') || '';
@@ -103,8 +106,13 @@ export default function FeaturedProductsSection() {
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
+        <CatalogState
+          loading={catalogLoading}
+          error={catalogError}
+          reload={reloadCatalog}
+        />
 
-        {visibleProducts.length === 0 && (
+        {!catalogLoading && !catalogError && visibleProducts.length === 0 && (
           <div className="py-10 text-center">
             <h3 className="font-serif text-2xl text-ink">No products found.</h3>
             <p className="my-3 text-sm text-body">

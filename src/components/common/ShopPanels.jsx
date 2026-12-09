@@ -2,7 +2,6 @@ import { storefrontClasses } from '@/styles/storefront.classes';
 import { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { X, Minus, Plus, Trash2, ShoppingBag } from 'lucide-react';
-import { products } from '@/data/products.data';
 import { home } from '@/data/home.data';
 import { supportLinks } from '@/data/site.data';
 import { useShop } from '@/hooks/ShopContext';
@@ -25,6 +24,7 @@ function ActiveShopPanel() {
   const ref = useRef(null);
   const {
     cart,
+    products,
     wishlist,
     addToCart,
     setQuantity,

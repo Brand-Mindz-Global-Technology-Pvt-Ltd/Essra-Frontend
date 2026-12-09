@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { ArrowLeft, ArrowRight, LockKeyhole } from 'lucide-react';
 import { useAuth } from '@/hooks/AuthContext';
 import { useShop } from '@/hooks/ShopContext';
-import { products } from '@/data/products.data';
 import { formatPrice } from '@/utils/catalog';
 import { accountClient } from '@/lib/http/accountClient';
 import { useNavigate } from 'react-router-dom';
@@ -38,7 +37,7 @@ const fields = [
 
 export default function CheckoutPanel({ onBack }) {
   const { user } = useAuth();
-  const { cart: liveCart, clearCart } = useShop();
+  const { cart: liveCart, clearCart, products, reloadCatalog } = useShop();
   const navigate = useNavigate();
   const [requestId] = useState(() => crypto.randomUUID());
   const [placing, setPlacing] = useState(false);
@@ -66,6 +65,7 @@ export default function CheckoutPanel({ onBack }) {
     try {
       const order = await accountClient.placeOrder({
         requestId,
+        expectedTotal: subtotal,
         delivery: details,
         items: items.map((item) => ({
           productId: item.id,
@@ -75,6 +75,8 @@ export default function CheckoutPanel({ onBack }) {
       setPlaced({ ...order, cart: { ...cart } });
       clearCart(user?.id);
     } catch (error) {
+      if (['PRICE_CHANGED', 'PRODUCT_UNAVAILABLE'].includes(error.code))
+        reloadCatalog();
       if (error.status === 401) navigate('/login');
       else setError(error.message);
     } finally {

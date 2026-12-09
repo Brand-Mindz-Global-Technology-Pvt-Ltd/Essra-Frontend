@@ -64,12 +64,19 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
       server.ssrLoadModule('/src/components/common/ShopProvider.jsx'),
       server.ssrLoadModule('/src/pages/NotFound/NotFound.jsx'),
     ]);
+    const { products: fixtureProducts } = await server.ssrLoadModule(
+      '/src/data/products.data.js',
+    );
+    const fixtureCatalog = {
+      products: async () =>
+        fixtureProducts.map((product) => ({ ...product, inStock: true })),
+    };
     const pageTree = h(
       BrowserRouter,
       null,
       h(
         ShopProvider,
-        null,
+        { catalogApi: fixtureCatalog },
         h(
           Routes,
           null,

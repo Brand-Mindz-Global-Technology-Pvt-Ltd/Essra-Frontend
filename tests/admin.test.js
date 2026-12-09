@@ -141,11 +141,19 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
             id: parsed.searchParams.get('page') === '2' ? 'api-2' : 'api-1',
             name: productName,
             price: 12,
+            bestSeller: true,
           },
         ],
         total: 21,
         fields: [
           { name: 'name', label: 'Product name', type: 'text', required: true },
+          { name: 'bestSeller', label: 'Best Sellers', type: 'checkbox' },
+          {
+            name: 'customerFavorite',
+            label: 'Customer Favorites',
+            type: 'checkbox',
+          },
+          { name: 'newArrival', label: 'New Arrivals', type: 'checkbox' },
         ],
         capabilities: { update: true },
       };
@@ -214,6 +222,17 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
     );
     const input = document.querySelector('dialog input[name="name"]');
     assert.ok(input);
+    assert.equal(
+      document.querySelector('input[name="bestSeller"]').checked,
+      true,
+    );
+    assert.equal(
+      document.querySelector('input[name="newArrival"]').checked,
+      false,
+    );
+    await act(async () =>
+      document.querySelector('input[name="customerFavorite"]').click(),
+    );
     await act(async () => {
       input.value = 'Saved by API';
       document
@@ -226,6 +245,13 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
       document.querySelector('.bm-table').textContent,
       /Saved by API/,
     );
+    const savedProduct = JSON.parse(
+      requests.find((request) => request.options.method === 'PATCH').options
+        .body,
+    );
+    assert.equal(savedProduct.bestSeller, true);
+    assert.equal(savedProduct.customerFavorite, true);
+    assert.equal(savedProduct.newArrival, false);
     assert.ok(
       requests.some(
         (request) =>

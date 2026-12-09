@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Heart, ShoppingCart } from 'lucide-react';
 import { useShop } from '@/hooks/ShopContext';
 import { home } from '@/data/home.data';
-import { products } from '@/data/products.data';
 import { formatPrice } from '@/utils/catalog';
 import productsBackground from "@/assets/home/Product's-bg.webp";
 
@@ -14,7 +13,7 @@ const ESSENTIAL_META = {
 };
 
 export default function EverydayEssentialsSection() {
-  const { wishlist, toggleWishlist, addToCart } = useShop();
+  const { wishlist, toggleWishlist, addToCart, products } = useShop();
   const content = home.essentials;
 
   return (

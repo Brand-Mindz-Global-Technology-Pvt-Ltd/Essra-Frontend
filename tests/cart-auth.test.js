@@ -33,6 +33,13 @@ test('cart additions and quantity increases require a confirmed active customer 
     '/src/hooks/AuthContext.js',
   );
   const { useShop } = await server.ssrLoadModule('/src/hooks/ShopContext.js');
+  const { products: fixtureProducts } = await server.ssrLoadModule(
+    '/src/data/products.data.js',
+  );
+  const fixtureCatalog = {
+    products: async () =>
+      fixtureProducts.map((product) => ({ ...product, inStock: true })),
+  };
   let shop,
     currentPath,
     checks = 0,
@@ -62,7 +69,7 @@ test('cart additions and quantity increases require a confirmed active customer 
         h(
           AuthContext.Provider,
           { value: { ...auth } },
-          h(ShopProvider, null, h(Capture)),
+          h(ShopProvider, { catalogApi: fixtureCatalog }, h(Capture)),
         ),
       ),
     );

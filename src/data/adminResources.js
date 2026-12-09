@@ -29,9 +29,11 @@ export const adminResources = {
     columns: [
       ['id', 'Product ID'],
       ['name', 'Product name'],
-      ['category', 'Category'],
+      ['image', 'Image'],
+      ['categoryName', 'Category'],
       ['price', 'Price'],
-      ['status', 'Stock status'],
+      ['availability', 'Availability'],
+      ['status', 'Visibility'],
     ],
   },
   orders: {

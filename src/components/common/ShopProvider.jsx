@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CheckCircle2, LogIn, X } from 'lucide-react';
-import { products } from '@/data/products.data';
+import useProductCatalog from '@/hooks/useProductCatalog';
 import { ShopContext } from '@/hooks/ShopContext';
 import { useAuth } from '@/hooks/AuthContext';
 import { readStore, STORE_KEY } from '@/utils/storage';
-const productIds = products.map((product) => product.id);
 const emptyStore = { cart: {}, wishlist: [] };
 
-export default function ShopProvider({ children }) {
+export default function ShopProvider({ children, catalogApi }) {
+  const {
+    products,
+    loading: catalogLoading,
+    error: catalogError,
+    reload: reloadCatalog,
+  } = useProductCatalog(catalogApi);
   const auth = useAuth();
   const navigate = useNavigate();
   const cartRequest = useRef(false);
@@ -37,8 +42,22 @@ export default function ShopProvider({ children }) {
       commitStore({ ...emptyStore, ownerId: null });
       return;
     }
-    commitStore({ ...readStore(productIds, ownerId), ownerId });
-  }, [auth.checking, auth.user?.id, commitStore]);
+    if (catalogLoading || catalogError) return;
+    commitStore({
+      ...readStore(
+        products.map((product) => product.id),
+        ownerId,
+      ),
+      ownerId,
+    });
+  }, [
+    auth.checking,
+    auth.user?.id,
+    commitStore,
+    products,
+    catalogLoading,
+    catalogError,
+  ]);
 
   const visibleStore =
     !auth.checking && auth.user?.id && store.ownerId === auth.user.id
@@ -79,6 +98,10 @@ export default function ShopProvider({ children }) {
     cartRequest.current = true;
     try {
       if (!(await canChangeCart())) return;
+      if (!product.inStock) {
+        setNotice({ message: 'This product is out of stock.' });
+        return;
+      }
       if ((storeRef.current.cart[id] || 0) >= 99) {
         setNotice({
           message: `You already have the maximum quantity of ${product.name}.`,
@@ -138,6 +161,10 @@ export default function ShopProvider({ children }) {
   return (
     <ShopContext.Provider
       value={{
+        products,
+        catalogLoading,
+        catalogError,
+        reloadCatalog,
         ...visibleStore,
         addToCart,
         setQuantity,

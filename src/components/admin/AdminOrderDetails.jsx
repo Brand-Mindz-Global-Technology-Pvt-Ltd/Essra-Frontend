@@ -3,7 +3,6 @@ import { Download, Printer, RefreshCw } from 'lucide-react';
 import AdminDialog from './AdminDialog';
 import { adminClient } from '@/lib/http/adminClient';
 import { printOrderInvoice } from '@/utils/orderInvoice';
-import { products } from '@/data/products.data';
 
 const label = (value) =>
   value
@@ -157,11 +156,9 @@ export default function AdminOrderDetails({ orderId, onClose }) {
                 </thead>
                 <tbody>
                   {order.items.map((item, index) => {
-                    const product = products.find(
-                      (product) =>
-                        product.id === item.productId ||
-                        product.name === item.name,
-                    );
+                    const product = item.image
+                      ? { image: item.image, weight: item.weight }
+                      : null;
                     return (
                       <tr
                         key={item.id || index}

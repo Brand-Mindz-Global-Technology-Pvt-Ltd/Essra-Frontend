@@ -19,6 +19,7 @@ test('shop filters, sorting and cart controls use the actual catalogue', async (
   });
   const { createElement: h, act } = await import('react');
   const { createRoot } = await import('react-dom/client');
+  const { MemoryRouter } = await import('react-router-dom');
   const { default: Catalog } = await server.ssrLoadModule(
     '/src/pages/Shop/ShopCatalog.jsx',
   );
@@ -26,6 +27,9 @@ test('shop filters, sorting and cart controls use the actual catalogue', async (
     '/src/hooks/ShopContext.js',
   );
   let added;
+  const { products: fixtureProducts } = await server.ssrLoadModule(
+    '/src/data/products.data.js',
+  );
   const root = createRoot(document.getElementById('root'));
   try {
     await act(async () =>
@@ -34,6 +38,7 @@ test('shop filters, sorting and cart controls use the actual catalogue', async (
           ShopContext.Provider,
           {
             value: {
+              products: fixtureProducts,
               wishlist: [],
               toggleWishlist() {},
               addToCart(id) {
@@ -41,11 +46,25 @@ test('shop filters, sorting and cart controls use the actual catalogue', async (
               },
             },
           },
-          h(Catalog),
+          h(MemoryRouter, null, h(Catalog)),
         ),
       ),
     );
     assert.equal(document.querySelectorAll('article').length, 4);
+    assert.ok(document.querySelector('#shop-offer-heading'));
+    assert.equal(
+      document.querySelector('button[aria-label="Previous product page"]')
+        .disabled,
+      true,
+    );
+    assert.equal(
+      document.querySelector('button[aria-label="Next product page"]').disabled,
+      true,
+    );
+    assert.equal(
+      document.querySelector('[aria-current="page"]').textContent,
+      '1',
+    );
     const checkbox = (text) =>
       [...document.querySelectorAll('label')]
         .find((label) => label.textContent === text)
@@ -67,7 +86,6 @@ test('shop filters, sorting and cart controls use the actual catalogue', async (
         .click(),
     );
     assert.equal(added, 'idiyappam-flour');
-    await act(async () => checkbox('500g').click());
     await act(async () => checkbox('100g').click());
     assert.equal(document.querySelectorAll('article').length, 0);
     assert.match(

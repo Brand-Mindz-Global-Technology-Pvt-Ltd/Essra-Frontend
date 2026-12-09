@@ -41,6 +41,8 @@ export default function ResourcePage({ resource }) {
     setMutationError('');
     try {
       await adminClient.remove(resource, deleteTarget.id);
+      if (['products', 'categories'].includes(resource))
+        window.dispatchEvent(new window.Event('essra:catalog-updated'));
       setDeleteTarget(null);
       if (rows.length === 1 && page > 1) setPage(page - 1);
       else reload();

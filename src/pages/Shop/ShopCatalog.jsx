@@ -1,16 +1,20 @@
 import { useState } from 'react';
 import {
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Check,
   Heart,
   ShoppingCart,
   SlidersHorizontal,
   X,
 } from 'lucide-react';
-import { products } from '@/data/products.data';
+import CatalogState from '@/components/common/CatalogState';
 import { useShop } from '@/hooks/ShopContext';
-import { formatPrice } from '@/utils/catalog';
+import { formatPrice, pricePerKg } from '@/utils/catalog';
+import ShopOfferBanner from './ShopOfferBanner';
 
-const categories = [
+const baseCategories = [
   'All Products',
   'Combo Offers',
   'Dosa',
@@ -21,9 +25,10 @@ const categories = [
   'Flour Varieties',
   'Puttu Mix',
 ];
-const weights = ['100g', '250g', '500g', '1 Kg'];
+const baseWeights = ['100g', '250g', '500g', '1 Kg'];
 function matchesCategory(product, category) {
   if (category === 'All Products') return true;
+  if (product.categoryName === category) return true;
   if (category === 'Flour Varieties') return product.category === 'flours';
   return product.name.toLowerCase().includes(category.toLowerCase());
 }
@@ -60,12 +65,37 @@ function FilterGroup({ title, options, selected, toggle }) {
 }
 export default function ShopCatalog() {
   const [selectedCategories, setCategories] = useState(['All Products']);
-  const [selectedWeights, setWeights] = useState(['500g']);
+  const [selectedWeights, setWeights] = useState([]);
   const [availability, setAvailability] = useState(['In Stock']);
-  const [maximum, setMaximum] = useState(500);
+  const [selectedMaximum, setMaximum] = useState(null);
   const [sort, setSort] = useState('default');
-  const { wishlist, toggleWishlist, addToCart } = useShop();
+  const [page, setPage] = useState(1);
+  const {
+    wishlist,
+    cart = {},
+    toggleWishlist,
+    addToCart,
+    products,
+    catalogLoading,
+    catalogError,
+    reloadCatalog,
+  } = useShop();
+  const categories = [
+    ...new Set([
+      ...baseCategories,
+      ...products.map((product) => product.categoryName).filter(Boolean),
+    ]),
+  ];
+  const weights = [
+    ...new Set([...baseWeights, ...products.map((product) => product.weight)]),
+  ];
+  const priceLimit = Math.max(
+    1000,
+    ...products.map((product) => product.price),
+  );
+  const maximum = selectedMaximum ?? priceLimit;
   function toggle(setter, value) {
+    setPage(1);
     setter((current) =>
       current.includes(value)
         ? current.filter((item) => item !== value)
@@ -73,6 +103,7 @@ export default function ShopCatalog() {
     );
   }
   function toggleCategory(value) {
+    setPage(1);
     if (value === 'All Products') setCategories(['All Products']);
     else
       setCategories((current) =>
@@ -82,10 +113,11 @@ export default function ShopCatalog() {
       );
   }
   function clear() {
+    setPage(1);
     setCategories(['All Products']);
     setWeights([]);
     setAvailability([]);
-    setMaximum(1000);
+    setMaximum(null);
   }
   const visible = products
     .filter(
@@ -110,6 +142,12 @@ export default function ShopCatalog() {
             ? a.name.localeCompare(b.name)
             : 0,
     );
+  const pageSize = 12;
+  const pageCount = Math.max(1, Math.ceil(visible.length / pageSize));
+  const currentPage = Math.min(page, pageCount);
+  const start = (currentPage - 1) * pageSize;
+  const pageProducts = visible.slice(start, start + pageSize);
+  const rangeText = `Showing ${visible.length ? `${start + 1}–${start + pageProducts.length}` : '0'} of ${visible.length} products`;
   const chips = [
     ...selectedCategories.map((label) => ({
       label,
@@ -124,11 +162,11 @@ export default function ShopCatalog() {
       label,
       remove: () => toggle(setAvailability, label),
     })),
-    ...(maximum < 1000
+    ...(maximum < priceLimit
       ? [
           {
             label: `Up to ${formatPrice(maximum)}`,
-            remove: () => setMaximum(1000),
+            remove: () => setMaximum(null),
           },
         ]
       : []),
@@ -181,10 +219,13 @@ export default function ShopCatalog() {
               aria-label="Maximum price"
               type="range"
               min="0"
-              max="1000"
+              max={priceLimit}
               step="10"
               value={maximum}
-              onChange={(event) => setMaximum(Number(event.target.value))}
+              onChange={(event) => {
+                setMaximum(Number(event.target.value));
+                setPage(1);
+              }}
               className="mt-4 h-1 w-full accent-[#bf0013]"
             />
             <div className="mt-2 flex justify-between text-[10px] text-[#8c827a]">
@@ -196,13 +237,15 @@ export default function ShopCatalog() {
         <div className="min-w-0">
           <div className="mb-6 flex flex-wrap items-center gap-2 border-b border-[#e1e1de] pb-3">
             <p aria-live="polite" className="mr-1 text-xs">
-              Showing {visible.length ? `1–${visible.length}` : '0'} of{' '}
-              {products.length} products
+              {rangeText}
             </p>
             {chips.map(({ label, remove }) => (
               <button
                 key={label}
-                onClick={remove}
+                onClick={() => {
+                  remove();
+                  setPage(1);
+                }}
                 aria-label={`Remove ${label} filter`}
                 className="inline-flex items-center gap-2 rounded-full border border-[#e6b6b8] bg-[#fff0ee] px-3 py-1 text-[10px] font-medium text-[#741b1e] hover:bg-[#f9ddda]"
               >
@@ -214,7 +257,10 @@ export default function ShopCatalog() {
               <select
                 aria-label="Sort products"
                 value={sort}
-                onChange={(event) => setSort(event.target.value)}
+                onChange={(event) => {
+                  setSort(event.target.value);
+                  setPage(1);
+                }}
                 className="appearance-none rounded-md border border-[#e8dec8] bg-white py-1.5 pr-8 pl-3 text-xs"
               >
                 <option value="default">Sort By</option>
@@ -231,12 +277,17 @@ export default function ShopCatalog() {
             </div>
           </div>
           <div className="grid grid-cols-1 gap-x-4 gap-y-5 min-[420px]:grid-cols-2 lg:grid-cols-4">
-            {visible.map((product) => (
+            {pageProducts.map((product) => (
               <article
                 key={product.id}
-                className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#e8dec8] bg-white transition-colors hover:border-[#741b1e]"
+                className={`group flex h-full flex-col overflow-hidden rounded-[10px] border border-[#e8dec8] bg-white transition-colors hover:border-[#555555] ${product.inStock === false ? 'opacity-45' : ''}`}
               >
                 <div className="relative flex h-[210px] items-center justify-center p-4 sm:h-[230px] xl:h-[250px]">
+                  {product.inStock === false && (
+                    <span className="absolute top-2 left-2 z-10 rounded bg-[#f5f4f1] px-2 py-1 text-[10px] font-semibold text-[#68635f]">
+                      OUT OF STOCK
+                    </span>
+                  )}
                   <img
                     src={product.image}
                     alt={product.imageAlt}
@@ -249,7 +300,7 @@ export default function ShopCatalog() {
                     onClick={() => toggleWishlist(product.id)}
                     aria-label={`${wishlist.includes(product.id) ? 'Remove' : 'Save'} ${product.name} ${wishlist.includes(product.id) ? 'from' : 'to'} wishlist`}
                     aria-pressed={wishlist.includes(product.id)}
-                    className="absolute top-2 right-2 flex size-9 items-center justify-center text-[#68635f] hover:text-[#bf0013]"
+                    className={`absolute top-2 right-2 flex size-9 items-center justify-center hover:text-[#bf0013] ${wishlist.includes(product.id) ? 'text-[#741b1e]' : 'text-[#68635f]'}`}
                   >
                     <Heart
                       size={17}
@@ -259,7 +310,7 @@ export default function ShopCatalog() {
                     />
                   </button>
                 </div>
-                <div className="flex min-h-[116px] flex-1 flex-col bg-white bg-[radial-gradient(ellipse_at_50%_0%,rgba(253,247,236,0.13)_0%,rgba(198,161,91,0)_70%),linear-gradient(to_bottom,rgba(255,252,249,0.2)_0%,#fbfbf9_100%)] px-4 pt-2 pb-4">
+                <div className="flex min-h-[112px] flex-1 flex-col bg-white bg-[radial-gradient(ellipse_at_50%_0%,rgba(253,247,236,0.13)_0%,rgba(198,161,91,0)_70%),linear-gradient(rgba(255,252,249,0.2),rgba(255,252,249,0.2))] px-4 pt-2 pb-4">
                   <div className="flex items-baseline justify-between gap-2">
                     <h3 className="font-dm-display text-xl font-normal leading-tight text-[#242021] xl:text-[22px]">
                       {product.name}
@@ -273,30 +324,39 @@ export default function ShopCatalog() {
                       <p className="font-manrope text-lg font-semibold tabular-nums xl:text-xl">
                         {formatPrice(product.price)}
                       </p>
-                      <p className="mt-1 font-manrope text-xs tabular-nums text-[#8c827a]">
-                        {formatPrice(
-                          product.price /
-                            (product.weight === '1 Kg'
-                              ? 1
-                              : Number.parseFloat(product.weight) / 1000),
-                        )}{' '}
-                        / 1kg
-                      </p>
+                      {pricePerKg(product) != null && (
+                        <p className="mt-1 font-manrope text-xs tabular-nums text-[#8c827a]">
+                          {formatPrice(pricePerKg(product))} / 1kg
+                        </p>
+                      )}
                     </div>
                     <button
                       onClick={() => addToCart(product.id)}
                       disabled={product.inStock === false}
                       aria-label={`Add ${product.name} to cart`}
-                      className="flex size-[46px] shrink-0 items-center justify-center rounded-[10px] bg-[#fff0ee] text-[#bf0013] transition-colors hover:bg-[#741b1e] hover:text-white disabled:opacity-40"
+                      className={`flex size-[46px] shrink-0 items-center justify-center rounded-[10px] transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${cart[product.id] ? 'bg-[#2f704c] text-white hover:bg-[#24583b]' : 'bg-[#fff0ee] text-[#bf0013] hover:bg-[#741b1e] hover:text-white'}`}
                     >
-                      <ShoppingCart size={28} strokeWidth={1.6} />
+                      {cart[product.id] ? (
+                        <Check size={24} aria-hidden="true" />
+                      ) : (
+                        <ShoppingCart
+                          size={28}
+                          strokeWidth={1.6}
+                          aria-hidden="true"
+                        />
+                      )}
                     </button>
                   </div>
                 </div>
               </article>
             ))}
           </div>
-          {!visible.length && (
+          <CatalogState
+            loading={catalogLoading}
+            error={catalogError}
+            reload={reloadCatalog}
+          />
+          {!catalogLoading && !catalogError && !visible.length && (
             <p
               role="status"
               className="py-12 text-center text-sm text-[#68635f]"
@@ -310,6 +370,47 @@ export default function ShopCatalog() {
               </button>
             </p>
           )}
+          <ShopOfferBanner />
+          <div className="mt-7 flex flex-col items-center justify-between gap-4 border-t border-[#e1e1de] pt-5 sm:flex-row">
+            <p className="text-xs text-[#68635f]">{rangeText}</p>
+            <nav
+              aria-label="Product pagination"
+              className="flex items-center gap-2 sm:mr-auto sm:ml-auto"
+            >
+              <button
+                type="button"
+                aria-label="Previous product page"
+                disabled={currentPage === 1}
+                onClick={() => setPage(currentPage - 1)}
+                className="flex size-9 items-center justify-center text-[#68635f] hover:text-[#bf0013] disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <ChevronLeft size={22} aria-hidden="true" />
+              </button>
+              {Array.from({ length: pageCount }, (_, index) => index + 1).map(
+                (number) => (
+                  <button
+                    type="button"
+                    key={number}
+                    aria-label={`Product page ${number}`}
+                    aria-current={number === currentPage ? 'page' : undefined}
+                    onClick={() => setPage(number)}
+                    className={`flex size-9 items-center justify-center rounded-full border text-xs transition-colors ${number === currentPage ? 'border-[#bf0013] bg-[#bf0013] text-white' : 'border-[#e1e1de] bg-white text-[#202020] hover:border-[#bf0013]'}`}
+                  >
+                    {number}
+                  </button>
+                ),
+              )}
+              <button
+                type="button"
+                aria-label="Next product page"
+                disabled={currentPage === pageCount}
+                onClick={() => setPage(currentPage + 1)}
+                className="flex size-9 items-center justify-center text-[#68635f] hover:text-[#bf0013] disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <ChevronRight size={22} aria-hidden="true" />
+              </button>
+            </nav>
+          </div>
         </div>
       </div>
     </section>
