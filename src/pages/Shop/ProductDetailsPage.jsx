@@ -18,6 +18,7 @@ import {
 import { useShop } from '@/hooks/ShopContext';
 import { catalogClient } from '@/lib/http/catalogClient';
 import { formatPrice } from '@/utils/catalog';
+import ProductKnowledgeSection from './ProductKnowledgeSection';
 import SEO from '@/components/common/SEO';
 
 export default function ProductDetailsPage() {
@@ -105,7 +106,16 @@ export default function ProductDetailsPage() {
           </div>
         )}
         {current.product && (
-          <ProductOverview key={current.product.id} product={current.product} />
+          <>
+            <ProductOverview
+              key={current.product.id}
+              product={current.product}
+            />
+            <ProductKnowledgeSection
+              key={`${current.product.id}-knowledge`}
+              knowledge={current.product.knowledge}
+            />
+          </>
         )}
       </section>
     </div>

@@ -4,6 +4,7 @@ import AdminDialog from './AdminDialog';
 import { adminClient } from '@/lib/http/adminClient';
 import CategoryImageInput from './CategoryImageInput';
 import ProductGalleryInput from './ProductGalleryInput';
+import ProductKnowledgeInput from './ProductKnowledgeInput';
 import ProductBadgePreview from './ProductBadgePreview';
 
 export default function RecordEditor({
@@ -91,7 +92,7 @@ export default function RecordEditor({
     const values = Object.fromEntries(
       safeFields.map((field) => [
         field.name,
-        field.type === 'gallery'
+        ['gallery', 'productKnowledge'].includes(field.type)
           ? JSON.parse(form.get(field.name) || '[]')
           : field.type === 'checkbox'
             ? form.has(field.name)
@@ -223,7 +224,15 @@ export default function RecordEditor({
               )}
               <div className="grid gap-4">
                 {group.fields.map((field) =>
-                  field.type === 'gallery' ? (
+                  field.type === 'productKnowledge' ? (
+                    <ProductKnowledgeInput
+                      key={field.name}
+                      name={field.name}
+                      value={loaded?.[field.name]}
+                      disabled={busy || galleryBusy}
+                      onBusyChange={setGalleryBusy}
+                    />
+                  ) : field.type === 'gallery' ? (
                     <fieldset key={field.name} className="grid gap-2">
                       <legend className="mb-2 text-sm font-medium">
                         {field.label}

@@ -5,6 +5,8 @@ export default function CategoryImageInput({
   value = '',
   required,
   disabled,
+  onChange,
+  onBusyChange,
 }) {
   const [image, setImage] = useState(value);
   const [error, setError] = useState('');
@@ -22,6 +24,7 @@ export default function CategoryImageInput({
       return;
     }
     setLoading(true);
+    onBusyChange?.(true);
     const url = URL.createObjectURL(file);
     try {
       const source = new Image();
@@ -43,11 +46,13 @@ export default function CategoryImageInput({
       if (result.length > 80000)
         throw new Error('Choose a smaller or simpler image.');
       setImage(result);
+      onChange?.(result);
     } catch (error) {
       setError(error.message || 'Unable to read this image.');
     } finally {
       URL.revokeObjectURL(url);
       setLoading(false);
+      onBusyChange?.(false);
       event.target.value = '';
     }
   }
