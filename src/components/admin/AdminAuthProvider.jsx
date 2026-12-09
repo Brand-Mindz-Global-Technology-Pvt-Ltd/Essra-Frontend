@@ -20,8 +20,8 @@ export default function AdminAuthProvider({ children, api = adminAuthClient }) {
   }, []);
   useEffect(() => {
     let mounted = true;
-    api
-      .me()
+    Promise.resolve()
+      .then(() => (mounted ? api.me() : null))
       .then((result) => {
         if (mounted) {
           setAdmin(result.admin);

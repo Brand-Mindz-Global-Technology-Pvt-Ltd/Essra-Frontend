@@ -28,8 +28,15 @@ export default function AdminOrderDetails({ orderId, onClose }) {
   const requestKey = `${orderId}:${retry}`;
   useEffect(() => {
     const controller = new AbortController();
-    adminClient
-      .get('orders', { id: orderId, signal: controller.signal })
+    Promise.resolve()
+      .then(() => {
+        if (controller.signal.aborted)
+          throw new DOMException('Request cancelled', 'AbortError');
+        return adminClient.get('orders', {
+          id: orderId,
+          signal: controller.signal,
+        });
+      })
       .then((data) => {
         if (!controller.signal.aborted) setState({ data, requestKey });
       })

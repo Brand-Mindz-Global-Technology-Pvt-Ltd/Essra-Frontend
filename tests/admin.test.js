@@ -170,7 +170,7 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
     server: { middlewareMode: true, hmr: false },
     appType: 'custom',
   });
-  const { createElement: h, act } = await import('react');
+  const { createElement: h, act, StrictMode } = await import('react');
   const { createRoot } = await import('react-dom/client');
   const { MemoryRouter } = await import('react-router-dom');
   const { default: AuthProvider } = await server.ssrLoadModule(
@@ -191,12 +191,18 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
     await act(async () =>
       root.render(
         h(
-          MemoryRouter,
+          StrictMode,
           null,
           h(
-            AuthProvider,
-            { api: { me: async () => ({ user: account, csrfToken: 'test' }) } },
-            h(AdminDashboard),
+            MemoryRouter,
+            null,
+            h(
+              AuthProvider,
+              {
+                api: { me: async () => ({ user: account, csrfToken: 'test' }) },
+              },
+              h(AdminDashboard),
+            ),
           ),
         ),
       ),
@@ -206,12 +212,30 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
       /Store overview/,
     );
     assert.match(document.querySelector('.bm-stats-grid').textContent, /1,234/);
+    assert.equal(
+      requests.filter((request) =>
+        request.url.pathname.endsWith('/admin/auth/me'),
+      ).length,
+      1,
+    );
+    assert.equal(
+      requests.filter((request) =>
+        request.url.pathname.endsWith('/admin/dashboard'),
+      ).length,
+      1,
+    );
     assert.equal(document.querySelector('.site-header'), null);
     assert.match(
       document.querySelector('.bm-admin-profile').textContent,
       /API Administrator/,
     );
     await click('.bm-nav-link', 'Products');
+    assert.equal(
+      requests.filter((request) =>
+        request.url.pathname.endsWith('/admin/products'),
+      ).length,
+      1,
+    );
     assert.match(
       document.querySelector('.bm-table').textContent,
       /Live API Product/,

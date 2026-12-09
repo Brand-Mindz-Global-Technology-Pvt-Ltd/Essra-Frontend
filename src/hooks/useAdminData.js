@@ -8,10 +8,16 @@ export default function useAdminData(resource, query = {}) {
   const key = `${resource}?${queryString}#${revision}`;
   useEffect(() => {
     const controller = new AbortController();
-    adminClient
-      .get(resource, {
-        query: Object.fromEntries(new URLSearchParams(queryString)),
-        signal: controller.signal,
+    // Strict Mode cleans up its first effect before this microtask. Do not start
+    // a network request for an effect that has already been disposed.
+    Promise.resolve()
+      .then(() => {
+        if (controller.signal.aborted)
+          throw new DOMException('Request cancelled', 'AbortError');
+        return adminClient.get(resource, {
+          query: Object.fromEntries(new URLSearchParams(queryString)),
+          signal: controller.signal,
+        });
       })
       .then((data) => {
         if (

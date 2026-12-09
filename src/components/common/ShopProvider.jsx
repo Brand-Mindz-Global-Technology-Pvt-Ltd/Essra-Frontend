@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { CheckCircle2, LogIn, X } from 'lucide-react';
 import useProductCatalog from '@/hooks/useProductCatalog';
 import { ShopContext } from '@/hooks/ShopContext';
@@ -8,12 +8,14 @@ import { readStore, STORE_KEY } from '@/utils/storage';
 const emptyStore = { cart: {}, wishlist: [] };
 
 export default function ShopProvider({ children, catalogApi }) {
+  const { pathname } = useLocation();
+  const catalogEnabled = !/^\/admin(?:\/|$)/.test(pathname);
   const {
     products,
     loading: catalogLoading,
     error: catalogError,
     reload: reloadCatalog,
-  } = useProductCatalog(catalogApi);
+  } = useProductCatalog(catalogApi, { enabled: catalogEnabled });
   const auth = useAuth();
   const navigate = useNavigate();
   const cartRequest = useRef(false);
@@ -42,7 +44,7 @@ export default function ShopProvider({ children, catalogApi }) {
       commitStore({ ...emptyStore, ownerId: null });
       return;
     }
-    if (catalogLoading || catalogError) return;
+    if (!catalogEnabled || catalogLoading || catalogError) return;
     commitStore({
       ...readStore(
         products.map((product) => product.id),
@@ -57,6 +59,7 @@ export default function ShopProvider({ children, catalogApi }) {
     products,
     catalogLoading,
     catalogError,
+    catalogEnabled,
   ]);
 
   const visibleStore =

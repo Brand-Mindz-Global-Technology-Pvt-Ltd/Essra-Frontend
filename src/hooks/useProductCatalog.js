@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { catalogClient } from '@/lib/http/catalogClient';
-export default function useProductCatalog(api = catalogClient) {
+const emptyProducts = [];
+export default function useProductCatalog(
+  api = catalogClient,
+  { enabled = true } = {},
+) {
   const [state, setState] = useState({
     products: [],
     loading: true,
@@ -9,9 +13,14 @@ export default function useProductCatalog(api = catalogClient) {
   const [revision, setRevision] = useState(0);
   const reload = useCallback(() => setRevision((value) => value + 1), []);
   useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
-    api
-      .products(controller.signal)
+    Promise.resolve()
+      .then(() => {
+        if (controller.signal.aborted)
+          throw new DOMException('Request cancelled', 'AbortError');
+        return api.products(controller.signal);
+      })
       .then((products) => {
         if (!controller.signal.aborted)
           setState({ products, loading: false, error: '' });
@@ -21,8 +30,9 @@ export default function useProductCatalog(api = catalogClient) {
           setState({ products: [], loading: false, error: error.message });
       });
     return () => controller.abort();
-  }, [api, revision]);
+  }, [api, revision, enabled]);
   useEffect(() => {
+    if (!enabled) return;
     const refresh = () => reload();
     window.addEventListener('focus', refresh);
     window.addEventListener('essra:catalog-updated', refresh);
@@ -30,6 +40,11 @@ export default function useProductCatalog(api = catalogClient) {
       window.removeEventListener('focus', refresh);
       window.removeEventListener('essra:catalog-updated', refresh);
     };
-  }, [reload]);
-  return { ...state, reload };
+  }, [reload, enabled]);
+  return {
+    ...(enabled
+      ? state
+      : { products: emptyProducts, loading: false, error: '' }),
+    reload,
+  };
 }

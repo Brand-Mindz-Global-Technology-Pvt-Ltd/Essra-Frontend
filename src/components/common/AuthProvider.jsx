@@ -17,8 +17,8 @@ export default function AuthProvider({ children, api = defaultApi }) {
   useEffect(() => {
     let cancelled = false;
     const version = generation.current;
-    api
-      .me()
+    Promise.resolve()
+      .then(() => (cancelled ? null : api.me()))
       .then((result) => {
         if (!cancelled && generation.current === version) {
           csrf.current = result.csrfToken;
