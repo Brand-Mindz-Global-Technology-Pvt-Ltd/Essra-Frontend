@@ -38,11 +38,12 @@ const fields = [
 
 export default function CheckoutPanel({ onBack }) {
   const { user } = useAuth();
-  const { cart } = useShop();
+  const { cart: liveCart, clearCart } = useShop();
   const navigate = useNavigate();
   const [requestId] = useState(() => crypto.randomUUID());
   const [placing, setPlacing] = useState(false);
   const [placed, setPlaced] = useState(null);
+  const cart = placed?.cart || liveCart;
   const [error, setError] = useState('');
   const [details, setDetails] = useState(() => ({
     name: user?.name || '',
@@ -58,12 +59,12 @@ export default function CheckoutPanel({ onBack }) {
     (sum, item) => sum + (item.price || 0) * cart[item.id],
     0,
   );
-  async function placeTestOrder() {
+  async function placeOrder() {
     if (placing || placed) return;
     setPlacing(true);
     setError('');
     try {
-      const order = await accountClient.placeTestOrder({
+      const order = await accountClient.placeOrder({
         requestId,
         delivery: details,
         items: items.map((item) => ({
@@ -71,7 +72,8 @@ export default function CheckoutPanel({ onBack }) {
           quantity: cart[item.id],
         })),
       });
-      setPlaced(order);
+      setPlaced({ ...order, cart: { ...cart } });
+      clearCart(user?.id);
     } catch (error) {
       if (error.status === 401) navigate('/login');
       else setError(error.message);
@@ -126,6 +128,7 @@ export default function CheckoutPanel({ onBack }) {
               </dl>
               <button
                 type="button"
+                disabled={Boolean(placed) || placing}
                 onClick={() => setReviewing(false)}
                 className="mt-5 font-semibold text-brand-red underline underline-offset-4"
               >
@@ -212,7 +215,7 @@ export default function CheckoutPanel({ onBack }) {
               </span>
             </p>
             <p className="mt-3 leading-relaxed text-body">
-              Shipping and taxes have not been calculated.
+              The displayed total is the amount payable on delivery.
             </p>
           </div>
           <div
@@ -220,8 +223,8 @@ export default function CheckoutPanel({ onBack }) {
             role="status"
           >
             {placed
-              ? `Test order ${placed.number} saved. You can view it in your orders and Admin Orders. No payment was taken.`
-              : 'Testing only: saves an unpaid test order. No payment, shipment or stock change will occur. Your cart will remain saved.'}
+              ? `Order ${placed.number} placed. Payment is due on delivery. View it in your orders.`
+              : 'Payment method: Cash on delivery. Pay the displayed order total when your order arrives.'}
           </div>
           {error && (
             <p role="alert" className="mt-3 text-sm text-brand-red">
@@ -232,15 +235,15 @@ export default function CheckoutPanel({ onBack }) {
             <button
               type="button"
               disabled={placing || Boolean(placed) || !priced}
-              onClick={placeTestOrder}
+              onClick={placeOrder}
               className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action-red px-6 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
               <LockKeyhole size={16} />{' '}
               {placing
-                ? 'Saving test order…'
+                ? 'Placing order…'
                 : placed
-                  ? 'Test order saved'
-                  : 'Place test order'}
+                  ? 'Order placed'
+                  : 'Place cash on delivery order'}
             </button>
           )}
         </aside>

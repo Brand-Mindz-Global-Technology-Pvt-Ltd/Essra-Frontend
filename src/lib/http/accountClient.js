@@ -66,7 +66,7 @@ export function createAccountClient({
   return {
     profile: (signal) => request('', { signal }),
     orders: (page = 1, signal) => request(`/orders?page=${page}`, { signal }),
-    placeTestOrder: (body) => request('/test-orders', { method: 'POST', body }),
+    placeOrder: (body) => request('/orders', { method: 'POST', body }),
     order: (id, signal) =>
       request(`/orders/${encodeURIComponent(id)}`, { signal }),
     update: (body) => request('', { method: 'PATCH', body }),

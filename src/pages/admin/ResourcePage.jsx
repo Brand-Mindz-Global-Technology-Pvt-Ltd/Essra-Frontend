@@ -5,6 +5,7 @@ import { adminClient } from '@/lib/http/adminClient';
 import { adminResources } from '@/data/adminResources';
 import AdminDialog from '@/components/admin/AdminDialog';
 import RecordEditor from '@/components/admin/RecordEditor';
+import AdminOrderDetails from '@/components/admin/AdminOrderDetails';
 
 export default function ResourcePage({ resource }) {
   const schema = adminResources[resource];
@@ -13,6 +14,7 @@ export default function ResourcePage({ resource }) {
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const [editor, setEditor] = useState(null);
+  const [viewedOrder, setViewedOrder] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [busy, setBusy] = useState(false);
   const [mutationError, setMutationError] = useState('');
@@ -75,11 +77,18 @@ export default function ResourcePage({ resource }) {
         capabilities={capabilities}
         onAdd={() => setEditor({})}
         onEdit={setEditor}
+        onView={resource === 'orders' ? setViewedOrder : undefined}
         onDelete={(row) => {
           setMutationError('');
           setDeleteTarget(row);
         }}
       />
+      {viewedOrder && (
+        <AdminOrderDetails
+          orderId={viewedOrder.id}
+          onClose={() => setViewedOrder(null)}
+        />
+      )}
       {editor && (
         <RecordEditor
           resource={resource}

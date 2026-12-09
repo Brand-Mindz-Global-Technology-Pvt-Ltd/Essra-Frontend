@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Package, MapPin, CreditCard, Truck } from 'lucide-react';
 import { accountClient } from '@/lib/http/accountClient';
+import { printOrderInvoice } from '@/utils/orderInvoice';
 
 function money(value, currency) {
   if (value == null || !Number.isFinite(Number(value))) return 'Not available';
@@ -99,6 +100,13 @@ export default function OrderDetails({ orderId, onBack }) {
             <span className="rounded-full border border-product-border bg-cream px-4 py-2 text-sm font-semibold text-deep-red">
               {data.status}
             </span>
+            <button
+              type="button"
+              onClick={() => printOrderInvoice(data)}
+              className="rounded-lg bg-deep-red px-4 py-2 text-sm font-semibold text-white"
+            >
+              Print / Save invoice
+            </button>
           </div>
           <section className="mt-6" aria-label="Ordered items">
             <h4 className="flex items-center gap-2 font-semibold text-ink">
@@ -230,7 +238,11 @@ export default function OrderDetails({ orderId, onBack }) {
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-body">Payment method</dt>
-                  <dd>{data.paymentMethod || 'Not available'}</dd>
+                  <dd>
+                    {data.paymentMethod === 'cash_on_delivery'
+                      ? 'Cash on delivery'
+                      : data.paymentMethod || 'Not available'}
+                  </dd>
                 </div>
               </dl>
             </section>

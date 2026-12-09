@@ -11,6 +11,16 @@ import Button from '@/components/ui/Button';
 import CheckoutPanel from './CheckoutPanel';
 
 export default function ShopPanels() {
+  const [params] = useSearchParams();
+  const open = Boolean(
+    params.get('article') ||
+    params.get('policy') ||
+    ['cart', 'wishlist', 'account', 'checkout'].includes(params.get('view')),
+  );
+  return open ? <ActiveShopPanel /> : null;
+}
+
+function ActiveShopPanel() {
   const [params, setParams] = useSearchParams();
   const ref = useRef(null);
   const {

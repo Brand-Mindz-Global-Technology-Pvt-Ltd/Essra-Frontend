@@ -323,27 +323,29 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
     );
     assert.equal(
       [...document.querySelectorAll('dialog button')].find((button) =>
-        button.textContent.includes('Place test order'),
+        button.textContent.includes('Place cash on delivery order'),
       ).disabled,
       false,
     );
     assert.match(
       document.querySelector('dialog').textContent,
-      /No payment, shipment or stock change will occur/,
+      /Payment method: Cash on delivery/,
     );
     const { accountClient } = await server.ssrLoadModule(
       '/src/lib/http/accountClient.js',
     );
-    const originalPlaceTestOrder = accountClient.placeTestOrder;
+    const originalPlaceTestOrder = accountClient.placeOrder;
     let submitted;
-    accountClient.placeTestOrder = async (body) => {
+    accountClient.placeOrder = async (body) => {
       submitted = body;
       return { id: 'test-order', number: 'TEST-123', status: 'test' };
     };
     try {
       await act(async () =>
         [...document.querySelectorAll('dialog button')]
-          .find((button) => button.textContent.includes('Place test order'))
+          .find((button) =>
+            button.textContent.includes('Place cash on delivery order'),
+          )
           .click(),
       );
       assert.equal(submitted.delivery.city, 'Berlin');
@@ -351,16 +353,16 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
       assert.equal('price' in submitted.items[0], false);
       assert.match(
         document.querySelector('dialog').textContent,
-        /Test order TEST-123 saved/,
+        /Order TEST-123 placed/,
       );
       assert.equal(
         [...document.querySelectorAll('dialog button')].find((button) =>
-          button.textContent.includes('Test order saved'),
+          button.textContent.includes('Order placed'),
         ).disabled,
         true,
       );
     } finally {
-      accountClient.placeTestOrder = originalPlaceTestOrder;
+      accountClient.placeOrder = originalPlaceTestOrder;
     }
     assert.equal(
       localStorage.getItem('essra-store-v1').includes('10 Test Street'),
@@ -375,11 +377,10 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
       document.querySelector('#panel-title').textContent,
       'Your cart',
     );
-    await act(async () => {
-      document
-        .querySelector('[aria-label="Remove Samba Rava from cart"]')
-        .click();
-    });
+    assert.deepEqual(
+      JSON.parse(localStorage.getItem('essra-store-v1')).cart,
+      {},
+    );
     assert.match(
       document.querySelector('dialog').textContent,
       /Your cart is waiting/,
@@ -388,6 +389,7 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
       document.querySelector('[aria-label="Close panel"]').click();
     });
     assert.equal(document.querySelector('dialog[open]'), null);
+    assert.equal(document.querySelector('dialog'), null);
 
     document.querySelector('#product-search').value = 'rice';
     await act(async () => {

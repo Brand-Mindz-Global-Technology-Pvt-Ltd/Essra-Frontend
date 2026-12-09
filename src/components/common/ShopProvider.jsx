@@ -141,6 +141,10 @@ export default function ShopProvider({ children }) {
         ...visibleStore,
         addToCart,
         setQuantity,
+        clearCart: (ownerId) =>
+          commitStore((current) =>
+            current.ownerId === ownerId ? { ...current, cart: {} } : current,
+          ),
         toggleWishlist,
         storageError,
         cartNotice: notice?.message || '',

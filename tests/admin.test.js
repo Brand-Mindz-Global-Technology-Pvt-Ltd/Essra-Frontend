@@ -30,6 +30,7 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
   const requests = [];
   let productName = 'Live API Product';
   let ordersUnavailable = true;
+  let hasOrders = false;
   const account = {
     id: 'test-admin',
     name: 'API Administrator',
@@ -89,7 +90,37 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
         json: async () => ({ error: { message: 'Not found' } }),
       };
     let data;
-    if (resource === 'dashboard')
+    if (resource === 'orders' && hasOrders) {
+      const order = {
+        id: 'order-123',
+        number: 'ESSRA-123',
+        invoiceNumber: 'INV-ESSRA-123',
+        customer: 'Order Customer',
+        email: 'customer@example.invalid',
+        total: 398,
+        currency: 'INR',
+        createdAt: '2026-12-09T00:00:00Z',
+        status: 'pending',
+        paymentMethod: 'cash_on_delivery',
+        paymentStatus: 'unpaid',
+        shippingAddress: {
+          recipient: 'Order Customer',
+          line1: 'Example street',
+        },
+        items: [
+          {
+            id: 'line-1',
+            name: 'Samba Rava',
+            quantity: 2,
+            unitPrice: 199,
+            lineTotal: 398,
+          },
+        ],
+      };
+      data = parsed.pathname.endsWith('/order-123')
+        ? order
+        : { items: [order], total: 1, statuses: ['pending'] };
+    } else if (resource === 'dashboard')
       data = {
         currency: 'EUR',
         stats: {
@@ -233,6 +264,28 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
     assert.match(
       document.querySelector('.bm-table').textContent,
       /No records found/,
+    );
+    hasOrders = true;
+    await click('.bm-nav-link', 'Dashboard');
+    await click('.bm-nav-link', 'Orders');
+    assert.equal(document.querySelector('[aria-label^="Edit order"]'), null);
+    await click('[aria-label="View order ESSRA-123"]', 'View');
+    assert.match(
+      document.querySelector('dialog').textContent,
+      /Cash on delivery/,
+    );
+    assert.match(
+      document.querySelector('dialog').textContent,
+      /Example street/,
+    );
+    assert.match(document.querySelector('dialog').textContent, /INV-ESSRA-123/);
+    assert.ok(
+      requests.some((request) =>
+        request.url.pathname.endsWith('/orders/order-123'),
+      ),
+    );
+    await act(async () =>
+      document.querySelector('[aria-label="Close dialog"]').click(),
     );
     for (const page of ['Customers', 'Category', 'Settings']) {
       await click('.bm-nav-link', page);

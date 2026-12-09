@@ -1,5 +1,5 @@
 import { adminClasses } from '@/styles/admin.classes';
-import { Plus, Download, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Download, Pencil, Trash2, Eye } from 'lucide-react';
 import DataState from '@/components/admin/DataState';
 
 function display(value) {
@@ -31,6 +31,7 @@ export default function ListingPage({
   onAdd,
   onEdit,
   onDelete,
+  onView,
   loading,
   error,
   onRetry,
@@ -61,19 +62,21 @@ export default function ListingPage({
           >
             <Download size={16} /> Export page
           </button>
-          <button
-            type="button"
-            className={adminClasses('bm-primary-button')}
-            disabled={!capabilities.create || !onAdd || loading || !!error}
-            title={
-              !capabilities.create
-                ? 'Creation is unavailable until the API grants permission and supplies editable fields.'
-                : undefined
-            }
-            onClick={onAdd}
-          >
-            <Plus size={17} /> Add {addLabel}
-          </button>
+          {!onView && (
+            <button
+              type="button"
+              className={adminClasses('bm-primary-button')}
+              disabled={!capabilities.create || !onAdd || loading || !!error}
+              title={
+                !capabilities.create
+                  ? 'Creation is unavailable until the API grants permission and supplies editable fields.'
+                  : undefined
+              }
+              onClick={onAdd}
+            >
+              <Plus size={17} /> Add {addLabel}
+            </button>
+          )}
         </div>
       </div>
       <section
@@ -126,26 +129,50 @@ export default function ListingPage({
                   rows.map((row) => (
                     <tr key={row.id}>
                       {columns.map(([key]) => (
-                        <td key={key}>{key === 'image' && row[key] ? <img src={row[key]} alt={row.name || 'Category'} loading="lazy" className="h-12 w-12 rounded border object-contain" /> : display(row[key])}</td>
+                        <td key={key}>
+                          {key === 'image' && row[key] ? (
+                            <img
+                              src={row[key]}
+                              alt={row.name || 'Category'}
+                              loading="lazy"
+                              className="h-12 w-12 rounded border object-contain"
+                            />
+                          ) : (
+                            display(row[key])
+                          )}
+                        </td>
                       ))}
                       <td>
                         <div className={adminClasses('bm-row-actions')}>
-                          <button
-                            type="button"
-                            aria-label={`Edit ${display(row.name || row.title || row.id)}`}
-                            disabled={!capabilities.update}
-                            onClick={() => onEdit(row)}
-                          >
-                            <Pencil size={16} />
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={`Delete ${display(row.name || row.title || row.id)}`}
-                            disabled={!capabilities.delete}
-                            onClick={() => onDelete(row)}
-                          >
-                            <Trash2 size={16} />
-                          </button>
+                          {onView && (
+                            <button
+                              type="button"
+                              aria-label={`View order ${row.number}`}
+                              onClick={() => onView(row)}
+                            >
+                              <Eye size={16} /> View
+                            </button>
+                          )}
+                          {!onView && (
+                            <>
+                              <button
+                                type="button"
+                                aria-label={`Edit ${display(row.name || row.title || row.id)}`}
+                                disabled={!capabilities.update}
+                                onClick={() => onEdit(row)}
+                              >
+                                <Pencil size={16} />
+                              </button>
+                              <button
+                                type="button"
+                                aria-label={`Delete ${display(row.name || row.title || row.id)}`}
+                                disabled={!capabilities.delete}
+                                onClick={() => onDelete(row)}
+                              >
+                                <Trash2 size={16} />
+                              </button>
+                            </>
+                          )}
                         </div>
                       </td>
                     </tr>
