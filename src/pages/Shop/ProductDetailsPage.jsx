@@ -253,12 +253,12 @@ function ProductOverview({ product }) {
               : 'No customer reviews yet'}
           </span>
         </div>
-        <p className="mt-7 line-clamp-4 text-[13px] leading-[19px] text-[#5b4c47]">
+        <p className="mt-7 line-clamp-4 font-poppins text-[13px] leading-[19px] font-normal text-[#5b4c47]">
           {product.description ||
             'Product information is being updated. Please check the pack for full details.'}
         </p>
-        <div className="mt-7 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-          <p className="font-manrope text-[28px] leading-tight font-semibold">
+        <div className="mt-7 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 font-jakarta">
+          <p className="text-[28px] leading-tight font-semibold">
             MRP: {formatPrice(product.price)}
           </p>
           {product.originalPrice > product.price && (
@@ -272,7 +272,7 @@ function ProductOverview({ product }) {
         </div>
         <div className="mt-4 max-w-[335px]">
           <div className="grid grid-cols-[1fr_104px] gap-2">
-            <fieldset>
+            <fieldset className="font-dm-sans">
               <legend className="mb-1.5 text-xs font-medium">
                 Package Size
               </legend>
@@ -324,7 +324,7 @@ function ProductOverview({ product }) {
               type="button"
               disabled={!product.inStock || busy}
               onClick={() => purchase(false)}
-              className="inline-flex min-h-11 items-center justify-center gap-2 bg-[#74252a] px-3 text-xs font-semibold tracking-wide text-white hover:bg-[#5d1b20] disabled:opacity-50 lg:min-h-[34px]"
+              className="inline-flex min-h-11 items-center justify-center gap-2 bg-[#74252a] px-3 font-poppins text-xs font-semibold tracking-wide text-white hover:bg-[#5d1b20] disabled:opacity-50 lg:min-h-[34px]"
             >
               <ShoppingCart size={15} />
               {!product.inStock
@@ -375,7 +375,7 @@ function ProductOverview({ product }) {
         <div className="mt-7 grid max-w-[394px] grid-cols-2 gap-[26px]">
           <div className="flex min-h-[78px] items-center justify-center gap-3 border border-[#aa8b79] bg-[#74252a] px-3 text-white">
             <Clock3 size={25} className="shrink-0" />
-            <div>
+            <div className="font-jakarta">
               <p className="text-[15px]">Preparation Time</p>
               <p className="mt-0.5 text-[13px] font-semibold">
                 {product.preparationMinutes
