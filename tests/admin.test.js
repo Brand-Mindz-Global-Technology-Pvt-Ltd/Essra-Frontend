@@ -256,7 +256,7 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
     await click('.bm-nav-link', 'Orders');
     assert.match(
       document.querySelector('[role="alert"]').textContent,
-      /not found/,
+      /not found/i,
     );
     assert.equal(document.querySelector('.bm-table'), null);
     ordersUnavailable = false;
@@ -279,6 +279,18 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
       /Example street/,
     );
     assert.match(document.querySelector('dialog').textContent, /INV-ESSRA-123/);
+    assert.match(
+      document.querySelector('dialog').textContent,
+      /Price breakdown/,
+    );
+    assert.match(
+      document.querySelector('dialog').textContent,
+      /Order status: Pending/,
+    );
+    assert.match(
+      document.querySelector('dialog').textContent,
+      /Download invoice \(PDF\)/,
+    );
     assert.ok(
       requests.some((request) =>
         request.url.pathname.endsWith('/orders/order-123'),

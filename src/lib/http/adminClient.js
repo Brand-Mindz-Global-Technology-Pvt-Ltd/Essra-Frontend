@@ -68,7 +68,12 @@ export function createAdminClient({
       if (!response.ok) {
         const message =
           response.status === 404
-            ? 'The requested admin endpoint or record was not found.'
+            ? payload?.error?.message === 'Endpoint not found.' &&
+              resource === 'orders' &&
+              id
+              ? 'The order details endpoint is not available on the API yet. Deploy the latest Essra backend, then try again.'
+              : payload?.error?.message ||
+                'The requested admin endpoint or record was not found.'
             : response.status === 401
               ? 'Sign in to access admin data.'
               : response.status === 403
