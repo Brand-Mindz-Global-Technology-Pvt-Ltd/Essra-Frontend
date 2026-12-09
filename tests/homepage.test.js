@@ -321,15 +321,47 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
         new dom.window.Event('submit', { bubbles: true, cancelable: true }),
       ),
     );
-    assert.ok(
+    assert.equal(
       [...document.querySelectorAll('dialog button')].find((button) =>
-        button.textContent.includes('Place order'),
+        button.textContent.includes('Place test order'),
       ).disabled,
+      false,
     );
     assert.match(
       document.querySelector('dialog').textContent,
-      /no order or payment has been submitted/,
+      /No payment, shipment or stock change will occur/,
     );
+    const { accountClient } = await server.ssrLoadModule(
+      '/src/lib/http/accountClient.js',
+    );
+    const originalPlaceTestOrder = accountClient.placeTestOrder;
+    let submitted;
+    accountClient.placeTestOrder = async (body) => {
+      submitted = body;
+      return { id: 'test-order', number: 'TEST-123', status: 'test' };
+    };
+    try {
+      await act(async () =>
+        [...document.querySelectorAll('dialog button')]
+          .find((button) => button.textContent.includes('Place test order'))
+          .click(),
+      );
+      assert.equal(submitted.delivery.city, 'Berlin');
+      assert.equal(submitted.items[0].productId, 'samba-rava');
+      assert.equal('price' in submitted.items[0], false);
+      assert.match(
+        document.querySelector('dialog').textContent,
+        /Test order TEST-123 saved/,
+      );
+      assert.equal(
+        [...document.querySelectorAll('dialog button')].find((button) =>
+          button.textContent.includes('Test order saved'),
+        ).disabled,
+        true,
+      );
+    } finally {
+      accountClient.placeTestOrder = originalPlaceTestOrder;
+    }
     assert.equal(
       localStorage.getItem('essra-store-v1').includes('10 Test Street'),
       false,

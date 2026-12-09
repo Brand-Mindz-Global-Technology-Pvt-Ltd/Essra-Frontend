@@ -4,6 +4,8 @@ import { useAuth } from '@/hooks/AuthContext';
 import { useShop } from '@/hooks/ShopContext';
 import { products } from '@/data/products.data';
 import { formatPrice } from '@/utils/catalog';
+import { accountClient } from '@/lib/http/accountClient';
+import { useNavigate } from 'react-router-dom';
 
 const fields = [
   { name: 'name', label: 'Full name', autoComplete: 'shipping name' },
@@ -37,6 +39,11 @@ const fields = [
 export default function CheckoutPanel({ onBack }) {
   const { user } = useAuth();
   const { cart } = useShop();
+  const navigate = useNavigate();
+  const [requestId] = useState(() => crypto.randomUUID());
+  const [placing, setPlacing] = useState(false);
+  const [placed, setPlaced] = useState(null);
+  const [error, setError] = useState('');
   const [details, setDetails] = useState(() => ({
     name: user?.name || '',
     email: user?.email || '',
@@ -51,6 +58,27 @@ export default function CheckoutPanel({ onBack }) {
     (sum, item) => sum + (item.price || 0) * cart[item.id],
     0,
   );
+  async function placeTestOrder() {
+    if (placing || placed) return;
+    setPlacing(true);
+    setError('');
+    try {
+      const order = await accountClient.placeTestOrder({
+        requestId,
+        delivery: details,
+        items: items.map((item) => ({
+          productId: item.id,
+          quantity: cart[item.id],
+        })),
+      });
+      setPlaced(order);
+    } catch (error) {
+      if (error.status === 401) navigate('/login');
+      else setError(error.message);
+    } finally {
+      setPlacing(false);
+    }
+  }
   if (!items.length)
     return (
       <div className="py-8 text-center">
@@ -191,16 +219,28 @@ export default function CheckoutPanel({ onBack }) {
             className="mt-5 rounded-lg border border-product-border bg-paper p-4 text-sm leading-relaxed text-body"
             role="status"
           >
-            Online ordering is not available yet. Your cart is saved; no order
-            or payment has been submitted.
+            {placed
+              ? `Test order ${placed.number} saved. You can view it in your orders and Admin Orders. No payment was taken.`
+              : 'Testing only: saves an unpaid test order. No payment, shipment or stock change will occur. Your cart will remain saved.'}
           </div>
+          {error && (
+            <p role="alert" className="mt-3 text-sm text-brand-red">
+              {error}
+            </p>
+          )}
           {reviewing && (
             <button
               type="button"
-              disabled
+              disabled={placing || Boolean(placed) || !priced}
+              onClick={placeTestOrder}
               className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action-red px-6 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <LockKeyhole size={16} /> Place order
+              <LockKeyhole size={16} />{' '}
+              {placing
+                ? 'Saving test order…'
+                : placed
+                  ? 'Test order saved'
+                  : 'Place test order'}
             </button>
           )}
         </aside>
