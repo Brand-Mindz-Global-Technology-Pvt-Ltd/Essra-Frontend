@@ -4,17 +4,20 @@ import AdminDialog from './AdminDialog';
 import { adminClient } from '@/lib/http/adminClient';
 import CategoryImageInput from './CategoryImageInput';
 import ProductGalleryInput from './ProductGalleryInput';
+import ProductBadgePreview from './ProductBadgePreview';
 
 export default function RecordEditor({
   resource,
   title,
   fields,
+  sections = [],
   record,
   onClose,
   onSaved,
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [draft, setDraft] = useState(null);
   const [galleryBusy, setGalleryBusy] = useState(false);
   const [loaded, setLoaded] = useState(
     resource === 'products' && record?.id ? null : record,
@@ -51,6 +54,36 @@ export default function RecordEditor({
       /^[a-zA-Z][a-zA-Z0-9_]*$/.test(field.name) &&
       typeof field.label === 'string',
   );
+  const regularFields = safeFields.filter((field) => field.type !== 'checkbox');
+  const fieldGroups = sections
+    .filter(
+      (section) =>
+        typeof section.id === 'string' && typeof section.label === 'string',
+    )
+    .map((section) => ({
+      ...section,
+      fields: regularFields.filter((field) => field.section === section.id),
+    }))
+    .filter((section) => section.fields.length);
+  const groupedNames = new Set(
+    fieldGroups.flatMap((group) => group.fields.map((field) => field.name)),
+  );
+  const remaining = regularFields.filter(
+    (field) => !groupedNames.has(field.name),
+  );
+  if (remaining.length)
+    fieldGroups.push({
+      id: 'other',
+      label: fieldGroups.length ? 'Other product settings' : '',
+      fields: remaining,
+    });
+  const previewValues = {
+    ...Object.fromEntries(
+      safeFields.map((field) => [field.name, field.defaultValue ?? '']),
+    ),
+    ...loaded,
+    ...draft,
+  };
   async function save(event) {
     event.preventDefault();
     if (busy || galleryBusy) return;
@@ -100,9 +133,38 @@ export default function RecordEditor({
       {loaded && (
         <form
           onSubmit={save}
+          onChange={(event) => {
+            if (resource === 'products') {
+              const form = new FormData(event.currentTarget);
+              setDraft(
+                Object.fromEntries(
+                  [
+                    'preparationLabel',
+                    'preparationMinutes',
+                    'recipeLabel',
+                    'deliveryText',
+                    'shippingText',
+                  ].map((name) => [name, form.get(name) || '']),
+                ),
+              );
+            }
+          }}
           className="grid gap-4"
           aria-busy={busy || galleryBusy}
         >
+          {resource === 'products' && (
+            <div className="rounded-lg border border-[#e8dec8] bg-[#fbfbf9] p-4 text-sm">
+              <h3 className="font-semibold">
+                Content for the product details page
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-stone-600">
+                Manage the title, photos, description, pricing, pack sizes,
+                delivery messages and maroon badges below. Optional messages and
+                badges are hidden when blank. Purchase buttons are added
+                automatically; ratings come from customer reviews.
+              </p>
+            </div>
+          )}
           {safeFields.some((field) => field.type === 'checkbox') && (
             <fieldset className="rounded-lg border border-[#e8dec8] p-4">
               <legend className="px-2 text-sm font-semibold">
@@ -122,6 +184,7 @@ export default function RecordEditor({
                       <input
                         type="checkbox"
                         name={field.name}
+                        placeholder={field.placeholder}
                         defaultChecked={Boolean(
                           loaded?.[field.name] ?? field.defaultValue,
                         )}
@@ -139,117 +202,147 @@ export default function RecordEditor({
               </div>
             </fieldset>
           )}
-          {safeFields
-            .filter((field) => field.type !== 'checkbox')
-            .map((field) =>
-              field.type === 'gallery' ? (
-                <fieldset key={field.name} className="grid gap-2">
-                  <legend className="mb-2 text-sm font-medium">
-                    {field.label}
-                  </legend>
-                  <ProductGalleryInput
-                    name={field.name}
-                    value={loaded?.[field.name] || []}
-                    disabled={busy}
-                    onBusyChange={setGalleryBusy}
-                  />
-                </fieldset>
-              ) : (
-                <label
-                  key={field.name}
-                  className="grid gap-2 text-sm font-medium"
-                >
-                  {field.label}
-                  {field.type === 'image' ? (
-                    <CategoryImageInput
-                      name={field.name}
-                      value={loaded?.[field.name]}
-                      required={Boolean(field.required)}
-                      disabled={busy || galleryBusy}
-                    />
-                  ) : field.type === 'select' ? (
-                    <select
-                      name={field.name}
-                      required={Boolean(field.required)}
-                      disabled={busy || galleryBusy}
-                      defaultValue={
-                        loaded?.[field.name] ?? field.defaultValue ?? ''
-                      }
-                      className="rounded-lg border border-[#e8dec8] bg-white p-3"
-                    >
-                      <option value="">Select {field.label}</option>
-                      {(field.options || [])
-                        .filter(
-                          (option) =>
-                            field.name !== 'parentId' ||
-                            option.value !== record?.id,
-                        )
-                        .map((option) => (
-                          <option key={option.value} value={option.value}>
-                            {option.label}
-                          </option>
-                        ))}
-                    </select>
-                  ) : field.type === 'textarea' ? (
-                    <textarea
-                      name={field.name}
-                      required={Boolean(field.required)}
-                      disabled={busy || galleryBusy}
-                      defaultValue={
-                        loaded?.[field.name] ?? field.defaultValue ?? ''
-                      }
-                      rows={4}
-                      className="rounded-lg border border-[#e8dec8] p-3"
-                    />
+          {fieldGroups.map((group) => (
+            <fieldset
+              key={group.id}
+              className={
+                group.label
+                  ? 'rounded-lg border border-[#e8dec8] p-4'
+                  : 'border-0 p-0'
+              }
+            >
+              {group.label && (
+                <legend className="px-2 text-sm font-semibold">
+                  {group.label}
+                </legend>
+              )}
+              {group.description && (
+                <p className="mb-4 text-xs leading-relaxed text-stone-500">
+                  {group.description}
+                </p>
+              )}
+              <div className="grid gap-4">
+                {group.fields.map((field) =>
+                  field.type === 'gallery' ? (
+                    <fieldset key={field.name} className="grid gap-2">
+                      <legend className="mb-2 text-sm font-medium">
+                        {field.label}
+                      </legend>
+                      <ProductGalleryInput
+                        name={field.name}
+                        value={loaded?.[field.name] || []}
+                        disabled={busy}
+                        onBusyChange={setGalleryBusy}
+                      />
+                    </fieldset>
                   ) : (
-                    <input
-                      name={field.name}
-                      type={
-                        [
-                          'text',
-                          'email',
-                          'tel',
-                          'number',
-                          'url',
-                          'date',
-                          'datetime-local',
-                        ].includes(field.type)
-                          ? field.type
-                          : 'text'
-                      }
-                      step={field.type === 'number' ? 'any' : undefined}
-                      required={Boolean(field.required)}
-                      disabled={busy || galleryBusy}
-                      defaultValue={
-                        loaded?.[field.name] ?? field.defaultValue ?? ''
-                      }
-                      onBlur={(event) => {
-                        if (
-                          ['categories', 'products'].includes(resource) &&
-                          field.name === 'name'
-                        ) {
-                          const slug =
-                            event.currentTarget.form.elements.namedItem('slug');
-                          if (slug && !slug.value)
-                            slug.value = event.currentTarget.value
-                              .toLowerCase()
-                              .normalize('NFKD')
-                              .replace(/[\u0300-\u036f]/g, '')
-                              .replace(/[^a-z0-9]+/g, '-')
-                              .replace(/^-|-$/g, '');
-                        }
-                      }}
-                      className="rounded-lg border border-[#e8dec8] p-3"
-                    />
-                  )}
-                  {field.hint && (
-                    <span className="text-xs font-normal text-stone-500">
-                      {field.hint}
-                    </span>
-                  )}
-                </label>
-              ),
-            )}
+                    <label
+                      key={field.name}
+                      className="grid gap-2 text-sm font-medium"
+                    >
+                      {field.label}
+                      {field.type === 'image' ? (
+                        <CategoryImageInput
+                          name={field.name}
+                          placeholder={field.placeholder}
+                          value={loaded?.[field.name]}
+                          required={Boolean(field.required)}
+                          disabled={busy || galleryBusy}
+                        />
+                      ) : field.type === 'select' ? (
+                        <select
+                          name={field.name}
+                          placeholder={field.placeholder}
+                          required={Boolean(field.required)}
+                          disabled={busy || galleryBusy}
+                          defaultValue={
+                            loaded?.[field.name] ?? field.defaultValue ?? ''
+                          }
+                          className="rounded-lg border border-[#e8dec8] bg-white p-3"
+                        >
+                          <option value="">Select {field.label}</option>
+                          {(field.options || [])
+                            .filter(
+                              (option) =>
+                                field.name !== 'parentId' ||
+                                option.value !== record?.id,
+                            )
+                            .map((option) => (
+                              <option key={option.value} value={option.value}>
+                                {option.label}
+                              </option>
+                            ))}
+                        </select>
+                      ) : field.type === 'textarea' ? (
+                        <textarea
+                          name={field.name}
+                          placeholder={field.placeholder}
+                          required={Boolean(field.required)}
+                          disabled={busy || galleryBusy}
+                          defaultValue={
+                            loaded?.[field.name] ?? field.defaultValue ?? ''
+                          }
+                          rows={4}
+                          className="rounded-lg border border-[#e8dec8] p-3"
+                        />
+                      ) : (
+                        <input
+                          name={field.name}
+                          placeholder={field.placeholder}
+                          type={
+                            [
+                              'text',
+                              'email',
+                              'tel',
+                              'number',
+                              'url',
+                              'date',
+                              'datetime-local',
+                            ].includes(field.type)
+                              ? field.type
+                              : 'text'
+                          }
+                          step={field.type === 'number' ? 'any' : undefined}
+                          required={Boolean(field.required)}
+                          disabled={busy || galleryBusy}
+                          defaultValue={
+                            loaded?.[field.name] ?? field.defaultValue ?? ''
+                          }
+                          onBlur={(event) => {
+                            if (
+                              ['categories', 'products'].includes(resource) &&
+                              field.name === 'name'
+                            ) {
+                              const slug =
+                                event.currentTarget.form.elements.namedItem(
+                                  'slug',
+                                );
+                              if (slug && !slug.value)
+                                slug.value = event.currentTarget.value
+                                  .toLowerCase()
+                                  .normalize('NFKD')
+                                  .replace(/[\u0300-\u036f]/g, '')
+                                  .replace(/[^a-z0-9]+/g, '-')
+                                  .replace(/^-|-$/g, '');
+                            }
+                          }}
+                          className="rounded-lg border border-[#e8dec8] p-3"
+                        />
+                      )}
+                      {field.hint && (
+                        <span className="text-xs font-normal text-stone-500">
+                          {field.hint}
+                        </span>
+                      )}
+                    </label>
+                  ),
+                )}
+              </div>
+            </fieldset>
+          ))}
+          {resource === 'products' && (
+            <ProductBadgePreview values={previewValues} />
+          )}
           {error && (
             <p role="alert" className="text-sm text-[#bf0013]">
               {error}

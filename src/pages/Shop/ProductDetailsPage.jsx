@@ -79,7 +79,7 @@ export default function ProductDetailsPage() {
       >
         {!current.product && !current.error && (
           <p role="status" className="py-24 text-center">
-            Loading product details�
+            Loading product details...
           </p>
         )}
         {current.error && (
@@ -163,7 +163,7 @@ function ProductOverview({ product }) {
         <div className="relative aspect-[1.23/1] overflow-hidden rounded-[10px] bg-white">
           <img
             src={images[index]}
-            alt={`${product.name} � photo ${index + 1}`}
+            alt={`${product.name} - photo ${index + 1}`}
             width="720"
             height="585"
             className={`h-full w-full ${product.gallery?.length ? 'object-cover' : 'object-contain p-5'}`}
@@ -330,7 +330,7 @@ function ProductOverview({ product }) {
               {!product.inStock
                 ? 'Out of stock'
                 : busy
-                  ? 'Please wait�'
+                  ? 'Please wait...'
                   : 'Add to Cart'}
             </button>
             <button
@@ -362,35 +362,42 @@ function ProductOverview({ product }) {
             {purchaseError}
           </p>
         )}
-        <div className="mt-7 space-y-1.5 text-[11px] text-[#66534c]">
-          <p className="flex items-start gap-2">
-            <Truck size={14} className="mt-px shrink-0 text-[#741b1e]" />
-            {product.deliveryText || 'Delivery details confirmed at checkout'}
-          </p>
-          <p className="flex items-start gap-2">
-            <Package size={14} className="mt-px shrink-0 text-[#741b1e]" />
-            Free shipping on orders over �49
-          </p>
-        </div>
-        <div className="mt-7 grid max-w-[394px] grid-cols-2 gap-[26px]">
-          <div className="flex min-h-[78px] items-center justify-center gap-3 border border-[#aa8b79] bg-[#74252a] px-3 text-white">
-            <Clock3 size={25} className="shrink-0" />
-            <div className="font-jakarta">
-              <p className="text-[15px]">Preparation Time</p>
-              <p className="mt-0.5 text-[13px] font-semibold">
-                {product.preparationMinutes
-                  ? `Approx. ${product.preparationMinutes} mins`
-                  : 'See pack directions'}
+        {(product.deliveryText || product.shippingText) && (
+          <div className="mt-7 space-y-1.5 text-[11px] text-[#66534c]">
+            {product.deliveryText && (
+              <p className="flex items-start gap-2">
+                <Truck size={14} className="mt-px shrink-0 text-[#741b1e]" />
+                {product.deliveryText}
               </p>
-            </div>
+            )}
+            {product.shippingText && (
+              <p className="flex items-start gap-2">
+                <Package size={14} className="mt-px shrink-0 text-[#741b1e]" />
+                {product.shippingText}
+              </p>
+            )}
           </div>
-          <div className="flex min-h-[78px] items-center justify-center gap-3 border border-[#aa8b79] bg-[#74252a] px-3 text-white">
-            <CookingPot size={26} className="shrink-0" />
-            <p className="text-[15px]">
-              {product.recipeLabel || 'Made for Your Kitchen'}
-            </p>
+        )}
+        {((product.preparationMinutes && product.preparationLabel) ||
+          product.recipeLabel) && (
+          <div className="mt-7 grid max-w-[394px] grid-cols-2 gap-[26px]">
+            {product.preparationMinutes && product.preparationLabel && (
+              <div className="flex min-h-[78px] items-center justify-center gap-3 border border-[#aa8b79] bg-[#74252a] px-3 text-white">
+                <Clock3 size={25} className="shrink-0" />
+                <div className="font-jakarta">
+                  <p className="text-[15px]">{product.preparationLabel}</p>
+                  <p className="mt-0.5 text-[13px] font-semibold">{`Approx. ${product.preparationMinutes} mins`}</p>
+                </div>
+              </div>
+            )}
+            {product.recipeLabel && (
+              <div className="flex min-h-[78px] items-center justify-center gap-3 border border-[#aa8b79] bg-[#74252a] px-3 text-white">
+                <CookingPot size={26} className="shrink-0" />
+                <p className="text-[15px]">{product.recipeLabel}</p>
+              </div>
+            )}
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

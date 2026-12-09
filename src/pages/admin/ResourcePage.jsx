@@ -97,6 +97,7 @@ export default function ResourcePage({ resource }) {
           resource={resource}
           title={`${editor.id == null ? 'Add' : 'Edit'} ${schema.singular}`}
           fields={fields}
+          sections={data?.editorSections || []}
           record={editor}
           onClose={() => setEditor(null)}
           onSaved={() => {

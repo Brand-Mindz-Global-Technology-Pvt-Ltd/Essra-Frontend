@@ -31,6 +31,7 @@ test('product details gallery, real package prices, quantity and purchase contro
     '/src/lib/http/catalogClient.js',
   );
   const original = catalogClient.product;
+  let showBadges = true;
   const variants = [
     { id: 'ragi-200', slug: 'ragi-mix-200g', weight: '200g', price: 70 },
     { id: 'ragi-400', slug: 'ragi-mix-400g', weight: '400g', price: 119 },
@@ -46,8 +47,10 @@ test('product details gallery, real package prices, quantity and purchase contro
     ],
     inStock: true,
     originalPrice: 199,
-    preparationMinutes: 10,
-    recipeLabel: 'One Pot Recipe',
+    preparationMinutes: showBadges ? 10 : null,
+    preparationLabel: 'Preparation Time',
+    shippingText: showBadges ? 'Free shipping on orders over EUR 49' : '',
+    recipeLabel: showBadges ? 'One Pot Recipe' : '',
     variants,
   });
   let calls = [],
@@ -143,6 +146,16 @@ test('product details gallery, real package prices, quantity and purchase contro
     assert.match(
       document.querySelector('section').textContent,
       /Approx. 10 mins/,
+    );
+    showBadges = false;
+    await act(async () =>
+      [...document.querySelectorAll('a')]
+        .find((link) => link.textContent === '400g')
+        .click(),
+    );
+    assert.doesNotMatch(
+      document.querySelector('section').textContent,
+      /Preparation Time|One Pot Recipe|Free shipping/,
     );
   } finally {
     catalogClient.product = original;

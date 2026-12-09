@@ -155,6 +155,31 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
           },
           { name: 'newArrival', label: 'New Arrivals', type: 'checkbox' },
           { name: 'gallery', label: 'Product gallery', type: 'gallery' },
+          {
+            name: 'preparationLabel',
+            label: 'Preparation card heading',
+            type: 'text',
+            section: 'badges',
+          },
+          {
+            name: 'preparationMinutes',
+            label: 'Approximate preparation time (minutes)',
+            type: 'number',
+            section: 'badges',
+          },
+          {
+            name: 'recipeLabel',
+            label: 'Recipe card text',
+            type: 'text',
+            section: 'badges',
+          },
+        ],
+        editorSections: [
+          {
+            id: 'badges',
+            label: 'Product details: preparation & recipe badges',
+            description: 'Shown below the purchase buttons.',
+          },
         ],
         capabilities: { update: true },
       };
@@ -163,6 +188,9 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
           id: parsed.pathname.split('/')[5],
           name: productName,
           bestSeller: true,
+          preparationLabel: 'Preparation Time',
+          preparationMinutes: 10,
+          recipeLabel: 'One Pot Recipe',
           gallery: [
             'https://example.com/front.webp',
             'https://example.com/back.webp',
@@ -257,6 +285,35 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
     );
     const input = document.querySelector('dialog input[name="name"]');
     assert.ok(input);
+    assert.match(
+      document.querySelector('dialog').textContent,
+      /Product details: preparation & recipe badges/,
+    );
+    assert.match(
+      document.querySelector('[aria-label="Product details badge preview"]')
+        .textContent,
+      /Approx. 10 mins/,
+    );
+    assert.match(
+      document.querySelector('[aria-label="Product details badge preview"]')
+        .textContent,
+      /One Pot Recipe/,
+    );
+    await act(async () => {
+      const minutes = document.querySelector(
+        'input[name="preparationMinutes"]',
+      );
+      Object.getOwnPropertyDescriptor(
+        dom.window.HTMLInputElement.prototype,
+        'value',
+      ).set.call(minutes, '12');
+      minutes.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    });
+    assert.match(
+      document.querySelector('[aria-label="Product details badge preview"]')
+        .textContent,
+      /Approx. 12 mins/,
+    );
     assert.equal(
       document.querySelector('input[name="bestSeller"]').checked,
       true,
@@ -287,6 +344,8 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
     assert.equal(savedProduct.bestSeller, true);
     assert.equal(savedProduct.customerFavorite, true);
     assert.equal(savedProduct.newArrival, false);
+    assert.equal(savedProduct.preparationMinutes, 12);
+    assert.equal(savedProduct.recipeLabel, 'One Pot Recipe');
     assert.deepEqual(savedProduct.gallery, [
       'https://example.com/front.webp',
       'https://example.com/back.webp',
