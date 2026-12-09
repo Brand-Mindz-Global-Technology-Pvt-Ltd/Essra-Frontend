@@ -225,7 +225,7 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
     await click('.bm-nav-link', 'Orders');
     assert.match(
       document.querySelector('[role="alert"]').textContent,
-      /not available/,
+      /not found/,
     );
     assert.equal(document.querySelector('.bm-table'), null);
     ordersUnavailable = false;

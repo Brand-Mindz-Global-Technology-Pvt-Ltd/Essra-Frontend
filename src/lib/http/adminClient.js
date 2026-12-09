@@ -68,7 +68,7 @@ export function createAdminClient({
       if (!response.ok) {
         const message =
           response.status === 404
-            ? 'This admin API is not available on the local backend yet.'
+            ? 'The requested admin endpoint or record was not found.'
             : response.status === 401
               ? 'Sign in to access admin data.'
               : response.status === 403

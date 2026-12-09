@@ -38,9 +38,10 @@ export const adminResources = {
     title: 'Orders',
     singular: 'Order',
     columns: [
-      ['id', 'Order ID'],
+      ['number', 'Order ID'],
       ['customer', 'Customer'],
       ['total', 'Total'],
+      ['currency', 'Currency'],
       ['createdAt', 'Order date'],
       ['status', 'Status'],
     ],
