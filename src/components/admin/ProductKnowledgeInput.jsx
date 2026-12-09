@@ -7,6 +7,8 @@ const empty = {
   compositionSource: '',
   allergenInformation: '',
   nutritionBasis: '',
+  nutritionNote: '',
+  nutritionSource: '',
   nutrition: [],
   preparation: [],
   productInformation: [],
@@ -121,6 +123,36 @@ export default function ProductKnowledgeInput({
           </label>
         ))}
       </fieldset>
+      <p className="text-xs text-stone-600">
+        Nutrition is saved only for this product. Use Energy (with kcal),
+        Dietary Fibre and Protein row labels to populate the three headline
+        figures automatically.
+      </p>
+      <label>
+        Nutrition status / reference note
+        <textarea
+          disabled={locked}
+          maxLength={1000}
+          value={data.nutritionNote}
+          onChange={(event) => update('nutritionNote', event.target.value)}
+          className={inputClass}
+        />
+        <span className="text-xs text-stone-500">
+          Shown beneath the table. Keep the provisional notice until the client
+          confirms the product label.
+        </span>
+      </label>
+      <label>
+        Nutrition source (HTTPS URL)
+        <input
+          type="url"
+          disabled={locked}
+          value={data.nutritionSource}
+          maxLength={2000}
+          onChange={(event) => update('nutritionSource', event.target.value)}
+          className={inputClass}
+        />
+      </label>
       <label>
         Nutritional values: serving / measurement basis
         <input

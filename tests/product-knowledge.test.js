@@ -57,6 +57,14 @@ test('product knowledge paginates actual ingredients, supports keyboard tabs and
       document.querySelector('[role="tabpanel"]').textContent,
       /100 kcal/,
     );
+    assert.equal(
+      document.querySelector('table caption').textContent,
+      'Product nutritional information',
+    );
+    assert.equal(
+      document.querySelector('tbody th').getAttribute('scope'),
+      'row',
+    );
     await click(tabs[2]);
     assert.match(
       document.querySelector('[role="tabpanel"]').textContent,

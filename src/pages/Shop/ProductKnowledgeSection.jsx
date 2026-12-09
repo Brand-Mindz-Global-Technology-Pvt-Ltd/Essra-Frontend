@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import ProductNutrition from './ProductNutrition';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 const tabs = [
@@ -165,6 +166,13 @@ export default function ProductKnowledgeSection({ knowledge = {} }) {
                 </aside>
               )}
             </div>
+          ) : active === 1 ? (
+            <ProductNutrition
+              rows={knowledge.nutrition}
+              basis={knowledge.nutritionBasis}
+              note={knowledge.nutritionNote}
+              source={knowledge.nutritionSource}
+            />
           ) : (
             <div className="mx-auto max-w-3xl px-4 py-5">
               {active === 1 && knowledge.nutritionBasis && (
