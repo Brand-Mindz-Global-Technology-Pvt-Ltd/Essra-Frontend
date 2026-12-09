@@ -154,9 +154,20 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
             type: 'checkbox',
           },
           { name: 'newArrival', label: 'New Arrivals', type: 'checkbox' },
+          { name: 'gallery', label: 'Product gallery', type: 'gallery' },
         ],
         capabilities: { update: true },
       };
+      if (options.method === 'GET' && parsed.pathname.split('/')[5])
+        data = {
+          id: parsed.pathname.split('/')[5],
+          name: productName,
+          bestSeller: true,
+          gallery: [
+            'https://example.com/front.webp',
+            'https://example.com/back.webp',
+          ],
+        };
     } else if (resource === 'profile' || resource === 'settings')
       data = {
         values: { name: 'From the API' },
@@ -276,6 +287,10 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
     assert.equal(savedProduct.bestSeller, true);
     assert.equal(savedProduct.customerFavorite, true);
     assert.equal(savedProduct.newArrival, false);
+    assert.deepEqual(savedProduct.gallery, [
+      'https://example.com/front.webp',
+      'https://example.com/back.webp',
+    ]);
     assert.ok(
       requests.some(
         (request) =>

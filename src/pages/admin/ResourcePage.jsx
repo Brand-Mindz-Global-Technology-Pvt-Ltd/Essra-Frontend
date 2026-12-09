@@ -93,6 +93,7 @@ export default function ResourcePage({ resource }) {
       )}
       {editor && (
         <RecordEditor
+          key={`${resource}:${editor.id || 'new'}`}
           resource={resource}
           title={`${editor.id == null ? 'Add' : 'Edit'} ${schema.singular}`}
           fields={fields}

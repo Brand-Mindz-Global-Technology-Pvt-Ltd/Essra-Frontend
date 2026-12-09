@@ -2,6 +2,7 @@ import { Heart, ShoppingCart } from 'lucide-react';
 import { useShop } from '@/hooks/ShopContext';
 import { formatPrice } from '@/utils/catalog';
 import RatingStars from './RatingStars';
+import { Link } from 'react-router-dom';
 
 const TONE_CLASSES = {
   sage: 'bg-sage',
@@ -19,7 +20,8 @@ export default function ProductCard({ product, variant = 'default' }) {
   return (
     <article className="product-card flex h-full flex-col overflow-hidden rounded-xl border border-product-border bg-paper shadow-[0_4px_18px_rgba(37,35,31,0.04)] transition-shadow hover:shadow-[0_10px_28px_rgba(37,35,31,0.08)]">
       <div className="relative bg-paper">
-        <div
+        <Link
+          to={`/products/${product.slug}`}
           className={`block ${compact ? 'px-4 py-3' : 'px-6 pt-5 pb-4 sm:px-7'}`}
         >
           <img
@@ -30,7 +32,7 @@ export default function ProductCard({ product, variant = 'default' }) {
             loading="lazy"
             className="mx-auto aspect-[1/1.05] w-full object-contain transition-transform duration-200 hover:scale-[1.03]"
           />
-        </div>
+        </Link>
         <button
           type="button"
           onClick={() => toggleWishlist(product.id)}
@@ -73,7 +75,12 @@ export default function ProductCard({ product, variant = 'default' }) {
                 : 'mb-3 text-[1.15rem] sm:text-[1.22rem]'
             }`}
           >
-            {product.name}
+            <Link
+              to={`/products/${product.slug}`}
+              className="hover:text-brand-red"
+            >
+              {product.name}
+            </Link>
           </h3>
         </div>
 

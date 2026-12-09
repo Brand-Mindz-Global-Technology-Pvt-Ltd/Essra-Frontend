@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ChevronDown,
   ChevronLeft,
@@ -288,14 +289,19 @@ export default function ShopCatalog() {
                       OUT OF STOCK
                     </span>
                   )}
-                  <img
-                    src={product.image}
-                    alt={product.imageAlt}
-                    width="400"
-                    height="420"
-                    loading="lazy"
-                    className="h-full w-full max-w-[190px] object-contain"
-                  />
+                  <Link
+                    to={`/products/${product.slug}`}
+                    className="flex h-full w-full items-center justify-center"
+                  >
+                    <img
+                      src={product.image}
+                      alt={product.imageAlt}
+                      width="400"
+                      height="420"
+                      loading="lazy"
+                      className="h-full w-full max-w-[190px] object-contain"
+                    />
+                  </Link>
                   <button
                     onClick={() => toggleWishlist(product.id)}
                     aria-label={`${wishlist.includes(product.id) ? 'Remove' : 'Save'} ${product.name} ${wishlist.includes(product.id) ? 'from' : 'to'} wishlist`}
@@ -313,7 +319,12 @@ export default function ShopCatalog() {
                 <div className="flex min-h-[112px] flex-1 flex-col bg-white bg-[radial-gradient(ellipse_at_50%_0%,rgba(253,247,236,0.13)_0%,rgba(198,161,91,0)_70%),linear-gradient(rgba(255,252,249,0.2),rgba(255,252,249,0.2))] px-4 pt-2 pb-4">
                   <div className="flex items-baseline justify-between gap-2">
                     <h3 className="font-dm-display text-xl font-normal leading-tight text-[#242021] xl:text-[22px]">
-                      {product.name}
+                      <Link
+                        to={`/products/${product.slug}`}
+                        className="hover:text-brand-red"
+                      >
+                        {product.name}
+                      </Link>
                     </h3>
                     <span className="shrink-0 text-[11px] text-[#68635f]">
                       {product.weight}

@@ -95,27 +95,35 @@ export default function ShopProvider({ children, catalogApi }) {
       return false;
     }
   }
-  async function addToCart(id) {
+  async function addToCart(id, quantity = 1) {
     const product = products.find((p) => p.id === id);
-    if (!product || cartRequest.current) return;
+    if (
+      !product ||
+      cartRequest.current ||
+      !Number.isInteger(quantity) ||
+      quantity < 1 ||
+      quantity > 99
+    )
+      return false;
     cartRequest.current = true;
     try {
-      if (!(await canChangeCart())) return;
+      if (!(await canChangeCart())) return false;
       if (!product.inStock) {
         setNotice({ message: 'This product is out of stock.' });
-        return;
+        return false;
       }
-      if ((storeRef.current.cart[id] || 0) >= 99) {
+      if ((storeRef.current.cart[id] || 0) + quantity > 99) {
         setNotice({
           message: `You already have the maximum quantity of ${product.name}.`,
         });
-        return;
+        return false;
       }
       commitStore((current) => ({
         ...current,
-        cart: { ...current.cart, [id]: (current.cart[id] || 0) + 1 },
+        cart: { ...current.cart, [id]: (current.cart[id] || 0) + quantity },
       }));
       setNotice({ message: `${product.name} added to your cart.` });
+      return true;
     } finally {
       cartRequest.current = false;
     }

@@ -1,5 +1,37 @@
 import { API_BASE_URL } from '@/lib/http/config';
 export const catalogClient = {
+  async product(slug, signal) {
+    const controller = new AbortController();
+    const abort = () => controller.abort();
+    if (signal?.aborted) abort();
+    signal?.addEventListener('abort', abort, { once: true });
+    const timer = setTimeout(abort, 15000);
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/catalog/products/${encodeURIComponent(slug)}`,
+        { signal: controller.signal },
+      );
+      const payload = await response.json();
+      if (!response.ok)
+        throw Object.assign(
+          new Error(
+            payload?.error?.message || 'Product details could not be loaded.',
+          ),
+          { status: response.status },
+        );
+      if (!payload.data?.id || !Array.isArray(payload.data.gallery))
+        throw new Error('The product response was invalid.');
+      return payload.data;
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      if (error.name === 'AbortError')
+        throw new Error('Product details timed out. Please try again.');
+      throw error;
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', abort);
+    }
+  },
   async products(signal) {
     const controller = new AbortController();
     const abort = () => controller.abort();
