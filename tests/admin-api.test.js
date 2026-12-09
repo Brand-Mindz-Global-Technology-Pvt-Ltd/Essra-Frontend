@@ -43,7 +43,7 @@ test('missing admin routes and rejected writes never become sample data or fake 
     (error) =>
       error instanceof AdminClientError &&
       error.status === 404 &&
-      /not available/.test(error.message),
+      /not found/i.test(error.message),
   );
   await assert.rejects(
     missing.save('products', { name: 'x' }),

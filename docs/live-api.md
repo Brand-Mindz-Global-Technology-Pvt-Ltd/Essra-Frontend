@@ -1,5 +1,19 @@
 # Live API configuration
 
+## Frontend/backend boundary
+
+All API endpoints are implemented in `Essra-Backend/src/routes` and mounted by
+`Essra-Backend/src/app.js`. Database queries, password/session checks, admin
+permissions, product validation, order pricing and email delivery run there.
+
+`src/lib/http/*Client.js` contains browser request adapters only: they call the
+backend with `fetch`, send CSRF headers where required, and handle responses.
+These files must remain in the frontend build. They do not host API routes or
+contain private credentials. `config/developmentProxy.js` is local Vite routing
+configuration, not an API implementation. Do not add Express handlers, database
+drivers or server secrets to this repository. The boundary is checked by
+`tests/backend-boundary.test.js`.
+
 Production browser HTTP clients default to `https://api.essrafoods.com/api/v1`.
 Production deployments do not need the Vite proxy. Optional production build settings:
 
