@@ -11,7 +11,7 @@ const Home = lazy(() => import('@/pages/Home/Home'));
 const NotFound = lazy(() => import('@/pages/NotFound/NotFound'));
 const AuthPage = lazy(() => import('@/pages/Auth/AuthPage'));
 const ProfilePage = lazy(() => import('@/pages/Profile/ProfilePage'));
-const CompanyPage = lazy(() => import('@/pages/Company/CompanyPage'));
+const AboutPage = lazy(() => import('@/pages/Company/AboutPage'));
 const ContactPage = lazy(() => import('@/pages/Company/ContactPage'));
 const ShopPage = lazy(() => import('@/pages/Shop/ShopPage'));
 const ProductDetailsPage = lazy(
@@ -38,7 +38,7 @@ export default function AppRoutes() {
           />
           <Route path="login" element={<AuthPage key="login" mode="login" />} />
           <Route path="profile" element={<ProfilePage />} />
-          <Route path="about" element={<CompanyPage mode="about" />} />
+          <Route path="about" element={<AboutPage />} />
           <Route path="contact" element={<ContactPage />} />
           <Route path="shop" element={<ShopPage />} />
           <Route path="products/:slug" element={<ProductDetailsPage />} />
