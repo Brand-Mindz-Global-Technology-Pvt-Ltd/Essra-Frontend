@@ -27,7 +27,7 @@ export function printOrderInvoice(order) {
     'p',
     `Date: ${new Date(order.createdAt).toLocaleDateString()} | Status: ${order.status}`,
   );
-  add('p', `Customer: ${order.customer} | ${order.email}`);
+  add('p', `Customer: ${order.customer} | ${order.email || 'Not provided'}`);
   const address = order.shippingAddress;
   if (address)
     add(

@@ -20,22 +20,24 @@ function Detail({ label: title, children }) {
     </div>
   );
 }
-export default function AdminOrderDetails({ orderId, onClose }) {
+export default function AdminOrderDetails({ orderId, customerId, onClose }) {
   const [state, setState] = useState({});
   const [retry, setRetry] = useState(0);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState('');
-  const requestKey = `${orderId}:${retry}`;
+  const requestKey = `${customerId || ''}:${orderId}:${retry}`;
   useEffect(() => {
     const controller = new AbortController();
     Promise.resolve()
       .then(() => {
         if (controller.signal.aborted)
           throw new DOMException('Request cancelled', 'AbortError');
-        return adminClient.get('orders', {
-          id: orderId,
-          signal: controller.signal,
-        });
+        return customerId
+          ? adminClient.customerOrder(customerId, orderId, controller.signal)
+          : adminClient.get('orders', {
+              id: orderId,
+              signal: controller.signal,
+            });
       })
       .then((data) => {
         if (!controller.signal.aborted) setState({ data, requestKey });
@@ -45,7 +47,7 @@ export default function AdminOrderDetails({ orderId, onClose }) {
           setState({ error: error.message, requestKey });
       });
     return () => controller.abort();
-  }, [orderId, requestKey]);
+  }, [customerId, orderId, requestKey]);
   const current = state.requestKey === requestKey ? state : {};
   const order = current.data;
   const money = (value) =>

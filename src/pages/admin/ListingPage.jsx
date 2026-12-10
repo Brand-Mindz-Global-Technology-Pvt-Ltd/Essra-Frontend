@@ -45,6 +45,15 @@ export default function ListingPage({
   total,
   onPage,
   capabilities = {},
+  extraFilters,
+  renderCell,
+  renderActions,
+  numericColumns = [],
+  notice,
+  onExport,
+  exportBusy = false,
+  addPending = false,
+  searchPlaceholder,
 }) {
   return (
     <div className={adminClasses('bm-listing-page')}>
@@ -57,10 +66,20 @@ export default function ListingPage({
           <button
             type="button"
             className={adminClasses('bm-outline-button')}
-            disabled={loading || !!error || !rows.length}
-            onClick={() => exportRows(title, columns, rows)}
+            disabled={
+              loading ||
+              !!error ||
+              exportBusy ||
+              (onExport ? !total : !rows.length)
+            }
+            onClick={onExport || (() => exportRows(title, columns, rows))}
           >
-            <Download size={16} /> Export page
+            <Download size={16} />{' '}
+            {exportBusy
+              ? 'Exporting...'
+              : onExport
+                ? 'Export filtered customers'
+                : 'Export page'}
           </button>
           {!onView && (
             <button
@@ -68,13 +87,16 @@ export default function ListingPage({
               className={adminClasses('bm-primary-button')}
               disabled={!capabilities.create || !onAdd || loading || !!error}
               title={
-                !capabilities.create
-                  ? 'Creation is unavailable until the API grants permission and supplies editable fields.'
-                  : undefined
+                addPending
+                  ? 'Pending Section 1.2: customer creation is not implemented yet.'
+                  : !capabilities.create
+                    ? 'Creation is unavailable until the API grants permission and supplies editable fields.'
+                    : undefined
               }
               onClick={onAdd}
             >
               <Plus size={17} /> Add {addLabel}
+              {addPending ? ' (pending)' : ''}
             </button>
           )}
         </div>
@@ -83,6 +105,7 @@ export default function ListingPage({
         className={adminClasses('bm-panel bm-listing-panel')}
         aria-busy={loading}
       >
+        {notice}
         <div className={adminClasses('bm-list-toolbar')}>
           <div>
             <b>All {title}</b>
@@ -90,12 +113,14 @@ export default function ListingPage({
               {loading || error ? '—' : `${total} records`}
             </span>
           </div>
-          <div className={adminClasses('bm-list-tools')}>
+          <div className={`${adminClasses('bm-list-tools')} flex-wrap`}>
             <input
               aria-label={`Search ${title.toLowerCase()}`}
               value={search}
               onChange={(event) => onSearch(event.target.value)}
-              placeholder={`Search ${title.toLowerCase()}…`}
+              placeholder={
+                searchPlaceholder || `Search ${title.toLowerCase()}…`
+              }
             />
             <select
               aria-label="Filter by status"
@@ -111,6 +136,7 @@ export default function ListingPage({
                 </option>
               ))}
             </select>
+            {extraFilters}
           </div>
         </div>
         <DataState loading={loading} error={error} onRetry={onRetry}>
@@ -119,7 +145,14 @@ export default function ListingPage({
               <thead>
                 <tr>
                   {columns.map(([key, label]) => (
-                    <th key={key}>{label}</th>
+                    <th
+                      key={key}
+                      className={
+                        numericColumns.includes(key) ? 'text-right!' : undefined
+                      }
+                    >
+                      {label}
+                    </th>
                   ))}
                   <th>Action</th>
                 </tr>
@@ -129,8 +162,17 @@ export default function ListingPage({
                   rows.map((row) => (
                     <tr key={row.id}>
                       {columns.map(([key]) => (
-                        <td key={key}>
-                          {key === 'image' && row[key] ? (
+                        <td
+                          key={key}
+                          className={
+                            numericColumns.includes(key)
+                              ? 'text-right! tabular-nums'
+                              : undefined
+                          }
+                        >
+                          {renderCell ? (
+                            renderCell(key, row)
+                          ) : key === 'image' && row[key] ? (
                             <img
                               src={row[key]}
                               alt={row.name || 'Category'}
@@ -143,37 +185,43 @@ export default function ListingPage({
                         </td>
                       ))}
                       <td>
-                        <div className={adminClasses('bm-row-actions')}>
-                          {onView && (
-                            <button
-                              type="button"
-                              aria-label={`View order ${row.number}`}
-                              onClick={() => onView(row)}
-                            >
-                              <Eye size={16} /> View
-                            </button>
-                          )}
-                          {!onView && (
-                            <>
-                              <button
-                                type="button"
-                                aria-label={`Edit ${display(row.name || row.title || row.id)}`}
-                                disabled={!capabilities.update}
-                                onClick={() => onEdit(row)}
-                              >
-                                <Pencil size={16} />
-                              </button>
-                              <button
-                                type="button"
-                                aria-label={`Delete ${display(row.name || row.title || row.id)}`}
-                                disabled={!capabilities.delete}
-                                onClick={() => onDelete(row)}
-                              >
-                                <Trash2 size={16} />
-                              </button>
-                            </>
-                          )}
-                        </div>
+                        {renderActions ? (
+                          renderActions(row)
+                        ) : (
+                          <>
+                            <div className={adminClasses('bm-row-actions')}>
+                              {onView && (
+                                <button
+                                  type="button"
+                                  aria-label={`View order ${row.number}`}
+                                  onClick={() => onView(row)}
+                                >
+                                  <Eye size={16} /> View
+                                </button>
+                              )}
+                              {!onView && (
+                                <>
+                                  <button
+                                    type="button"
+                                    aria-label={`Edit ${display(row.name || row.title || row.id)}`}
+                                    disabled={!capabilities.update}
+                                    onClick={() => onEdit(row)}
+                                  >
+                                    <Pencil size={16} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    aria-label={`Delete ${display(row.name || row.title || row.id)}`}
+                                    disabled={!capabilities.delete}
+                                    onClick={() => onDelete(row)}
+                                  >
+                                    <Trash2 size={16} />
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </>
+                        )}
                       </td>
                     </tr>
                   ))

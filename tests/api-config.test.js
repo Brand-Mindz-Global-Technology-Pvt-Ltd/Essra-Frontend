@@ -23,3 +23,19 @@ test('relative paths and localhost API overrides cannot silently restore the pro
     API_BASE_URL,
   );
 });
+
+test('explicit isolated testing accepts only loopback API URLs', () => {
+  assert.equal(
+    resolveApiBase('http://127.0.0.1:33318/api/v1', '', {
+      allowLoopback: true,
+    }),
+    'http://127.0.0.1:33318/api/v1',
+  );
+  for (const value of [
+    'https://api.essrafoods.com/api/v1',
+    'http://192.168.1.2/api',
+    'http://user:pass@127.0.0.1/api',
+    'http://127.0.0.1/api?token=x',
+  ])
+    assert.throws(() => resolveApiBase(value, '', { allowLoopback: true }));
+});

@@ -25,7 +25,16 @@ export function createAdminClient({
 } = {}) {
   async function request(
     resource,
-    { query = {}, signal, method = 'GET', body, id } = {},
+    {
+      query = {},
+      signal,
+      method = 'GET',
+      body,
+      id,
+      responseType = 'json',
+      subresource,
+      childId,
+    } = {},
   ) {
     if (!resources.has(resource))
       throw new AdminClientError('Unknown admin resource.');
@@ -38,13 +47,13 @@ export function createAdminClient({
     const abort = () => controller.abort();
     if (signal?.aborted) controller.abort();
     signal?.addEventListener('abort', abort, { once: true });
-    const timeout = setTimeout(abort, 15000);
+    const timeout = setTimeout(abort, responseType === 'blob' ? 120000 : 15000);
     try {
       const csrfToken = method !== 'GET' ? await getCsrfToken?.() : null;
       if (method !== 'GET' && !csrfToken)
         throw new AdminClientError('Sign in again before saving changes.', 401);
       const response = await fetchImpl(
-        `${baseUrl.replace(/\/$/, '')}/${resource}${id != null ? `/${encodeURIComponent(id)}` : ''}${params.size ? `?${params}` : ''}`,
+        `${baseUrl.replace(/\/$/, '')}/${resource}${id != null ? `/${encodeURIComponent(id)}` : ''}${subresource ? `/${encodeURIComponent(subresource)}` : ''}${childId ? `/${encodeURIComponent(childId)}` : ''}${params.size ? `?${params}` : ''}`,
         {
           method,
           signal: controller.signal,
@@ -59,6 +68,19 @@ export function createAdminClient({
         },
       );
       if (response.status === 204) return null;
+      if (response.ok && responseType === 'blob') {
+        if (
+          !response.headers
+            .get('Content-Type')
+            ?.toLowerCase()
+            .startsWith('text/csv')
+        )
+          throw new AdminClientError(
+            'The customer export returned an invalid file.',
+            502,
+          );
+        return await response.blob();
+      }
       let payload;
       try {
         payload = await response.json();
@@ -111,6 +133,31 @@ export function createAdminClient({
     }
   }
   return {
+    customerSummary: (id, signal) =>
+      request('customers', { id, subresource: 'summary', signal }),
+    customerOrders: (id, query, signal) =>
+      request('customers', { id, subresource: 'orders', query, signal }),
+    customerOrder: (id, orderId, signal) =>
+      request('customers', {
+        id,
+        subresource: 'orders',
+        childId: orderId,
+        signal,
+      }),
+    saveCustomerNotes: (id, notes, expectedRevision) =>
+      request('customers', {
+        id,
+        subresource: 'notes',
+        method: 'PATCH',
+        body: { notes, expectedRevision },
+      }),
+    exportCustomers: (query, signal) =>
+      request('customers', {
+        query,
+        signal,
+        id: 'export',
+        responseType: 'blob',
+      }),
     get: (resource, options) => request(resource, options),
     save: (resource, body, id) =>
       request(resource, { method: id == null ? 'POST' : 'PATCH', body, id }),

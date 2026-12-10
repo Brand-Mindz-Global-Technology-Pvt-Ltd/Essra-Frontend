@@ -1,6 +1,86 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createAdminClient, AdminClientError } from '../src/lib/http/adminClient.js';
+import {
+  createAdminClient,
+  AdminClientError,
+} from '../src/lib/http/adminClient.js';
+
+test('customer profile adapter scopes history and invoices and protects note writes', async () => {
+  const calls = [];
+  const api = createAdminClient({
+    getCsrfToken: async () => 'notes-csrf',
+    fetchImpl: async (url, options) => {
+      calls.push({ url: new URL(url), ...options });
+      return { ok: true, status: 200, json: async () => ({ data: {} }) };
+    },
+  });
+  await api.customerSummary('customer/id');
+  await api.customerOrders('customer/id', { page: 2, pageSize: 20 });
+  await api.customerOrder('customer/id', 'order/id');
+  await api.saveCustomerNotes('customer/id', 'Private note', 7);
+  assert.deepEqual(
+    calls.map((call) => call.url.pathname),
+    [
+      '/api/v1/admin/customers/customer%2Fid/summary',
+      '/api/v1/admin/customers/customer%2Fid/orders',
+      '/api/v1/admin/customers/customer%2Fid/orders/order%2Fid',
+      '/api/v1/admin/customers/customer%2Fid/notes',
+    ],
+  );
+  assert.equal(calls[1].url.searchParams.get('page'), '2');
+  assert.ok(calls.every((call) => call.credentials === 'include'));
+  assert.equal(calls[3].method, 'PATCH');
+  assert.equal(calls[3].headers['X-CSRF-Token'], 'notes-csrf');
+  assert.deepEqual(JSON.parse(calls[3].body), {
+    notes: 'Private note',
+    expectedRevision: 7,
+  });
+});
+
+test('customer CSV export sends all filters without pagination and requires a valid CSV response', async () => {
+  const calls = [];
+  const api = createAdminClient({
+    fetchImpl: async (url, options) => {
+      calls.push({ url, options });
+      return {
+        ok: true,
+        status: 200,
+        headers: new Headers({ 'Content-Type': 'text/csv; charset=utf-8' }),
+        blob: async () => new Blob(['customer records']),
+      };
+    },
+  });
+  await api.exportCustomers({
+    search: 'name & id',
+    customerType: 'Offline',
+    registrationSource: 'Admin',
+    status: 'Active',
+  });
+  const url = new URL(calls[0].url);
+  assert.equal(url.pathname, '/api/v1/admin/customers/export');
+  assert.equal(url.searchParams.get('search'), 'name & id');
+  assert.equal(url.searchParams.has('page'), false);
+  assert.equal(calls[0].options.credentials, 'include');
+  const bad = createAdminClient({
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      headers: new Headers({ 'Content-Type': 'text/html' }),
+    }),
+  });
+  await assert.rejects(bad.exportCustomers({}), /invalid file/);
+  const denied = createAdminClient({
+    fetchImpl: async () => ({
+      ok: false,
+      status: 401,
+      json: async () => ({ error: { message: 'Sign in' } }),
+    }),
+  });
+  await assert.rejects(
+    denied.exportCustomers({}),
+    (error) => error.status === 401,
+  );
+});
 
 test('admin adapter encodes queries and IDs, includes cookies and CSRF for writes', async () => {
   const calls = [];
@@ -21,7 +101,10 @@ test('admin adapter encodes queries and IDs, includes cookies and CSRF for write
   assert.match(calls[0].url, /search=rice\+%26\+flour&page=2/);
   assert.equal(calls[0].credentials, 'include');
   await api.save('products', { name: 'Updated name' }, 'a/b');
-  assert.equal(calls[1].url, 'https://api.essrafoods.com/api/v1/admin/products/a%2Fb');
+  assert.equal(
+    calls[1].url,
+    'https://api.essrafoods.com/api/v1/admin/products/a%2Fb',
+  );
   assert.equal(calls[1].method, 'PATCH');
   assert.equal(calls[1].headers['X-CSRF-Token'], 'session-csrf');
   assert.deepEqual(JSON.parse(calls[1].body), { name: 'Updated name' });

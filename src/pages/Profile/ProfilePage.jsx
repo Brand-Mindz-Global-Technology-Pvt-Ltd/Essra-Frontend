@@ -249,7 +249,8 @@ function AddressForm({ address, onSaved, onCancel }) {
           disabled={busy || Boolean(address?.isDefault)}
           className="h-4 w-4 accent-brand-red"
         />
-        Use as my default delivery address
+        Use as my default{' '}
+        {address?.addressType === 'Billing' ? 'billing' : 'delivery'} address
       </label>
       {error && (
         <p role="alert" className="mt-4 text-sm text-red-700">
@@ -667,6 +668,9 @@ export default function ProfilePage() {
                             {address.isDefault && (
                               <span className="rounded-full bg-cream px-3 py-1 text-xs font-semibold text-deep-red">
                                 Default
+                                {address.addressType
+                                  ? ` ${address.addressType.toLowerCase()}`
+                                  : ''}
                               </span>
                             )}
                           </div>

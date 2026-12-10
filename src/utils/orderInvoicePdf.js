@@ -55,7 +55,7 @@ export function createInvoicePdf(order, fontBytes) {
     `Order status: ${order.status} | Payment: ${order.paymentStatus || 'Not recorded'}`,
   );
   section('Customer & delivery');
-  text(`${order.customer} | ${order.email}`);
+  text(`${order.customer} | ${order.email || 'Not provided'}`);
   const address = order.shippingAddress;
   if (address)
     for (const line of [
