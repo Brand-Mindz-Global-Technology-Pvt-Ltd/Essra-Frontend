@@ -14,7 +14,7 @@ test('product details gallery, real package prices, quantity and purchase contro
     });
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   const server = await createServer({
-    server: { middlewareMode: true, hmr: false },
+    server: { middlewareMode: true, hmr: false, ws: false },
     appType: 'custom',
   });
   const { createElement: h, act, StrictMode } = await import('react');

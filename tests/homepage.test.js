@@ -45,7 +45,7 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
     this.removeAttribute('open');
   };
   const server = await createServer({
-    server: { middlewareMode: true, hmr: false },
+    server: { middlewareMode: true, hmr: false, ws: false },
     appType: 'custom',
   });
   let root;

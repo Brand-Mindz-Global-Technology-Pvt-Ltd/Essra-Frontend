@@ -4,7 +4,7 @@ import { createServer } from 'vite';
 
 test('public catalogue client loads every page and surfaces failures without demo fallback', async () => {
   const server = await createServer({
-    server: { middlewareMode: true, hmr: false },
+    server: { middlewareMode: true, hmr: false, ws: false },
     appType: 'custom',
   });
   const originalFetch = globalThis.fetch;

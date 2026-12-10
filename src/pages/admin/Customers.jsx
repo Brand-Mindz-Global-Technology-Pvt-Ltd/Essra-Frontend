@@ -13,7 +13,7 @@ import {
 const CustomerProfile = lazy(() => import('./CustomerProfile'));
 const CustomerEditor = lazy(() => import('@/components/admin/CustomerEditor'));
 
-export default function Customers() {
+export default function Customers({ registerLeaveGuard }) {
   const [profile, setProfile] = useState(null);
   const [profileRevision, setProfileRevision] = useState(0);
   const [editor, setEditor] = useState(null);
@@ -109,6 +109,7 @@ export default function Customers() {
       {profile ? (
         <Suspense fallback={<p role="status">Loading customer profile...</p>}>
           <CustomerProfile
+            registerLeaveGuard={registerLeaveGuard}
             key={profile.id}
             customerId={profile.id}
             initialSection={profile.section}

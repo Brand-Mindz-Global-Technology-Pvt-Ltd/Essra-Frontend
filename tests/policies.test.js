@@ -16,7 +16,7 @@ test('all supplied policy content is rendered with headings, section anchors and
     });
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   const server = await createServer({
-    server: { middlewareMode: true, hmr: false },
+    server: { middlewareMode: true, hmr: false, ws: false },
     appType: 'custom',
   });
   const { createElement: h, act } = await import('react');

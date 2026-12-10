@@ -20,7 +20,7 @@ test('customer list shows database fields, profile navigation, filters, paginati
     });
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   const server = await createServer({
-    server: { middlewareMode: true, hmr: false },
+    server: { middlewareMode: true, hmr: false, ws: false },
     appType: 'custom',
   });
   const { createElement: h, act } = await import('react');

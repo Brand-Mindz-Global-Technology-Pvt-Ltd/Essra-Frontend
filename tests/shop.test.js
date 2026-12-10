@@ -14,7 +14,7 @@ test('shop filters, sorting and cart controls use the actual catalogue', async (
     });
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   const server = await createServer({
-    server: { middlewareMode: true, hmr: false },
+    server: { middlewareMode: true, hmr: false, ws: false },
     appType: 'custom',
   });
   const { createElement: h, act } = await import('react');

@@ -3,10 +3,19 @@ import { adminClasses } from '@/styles/admin.classes';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 
-export default function AdminLayout({ activePage, onNavigate, children }) {
+export default function AdminLayout({
+  activePage,
+  onNavigate,
+  onBeforeLeave,
+  children,
+}) {
   return (
     <div className={adminClasses('bm-app')}>
-      <Sidebar activePage={activePage} onNavigate={onNavigate} />
+      <Sidebar
+        activePage={activePage}
+        onNavigate={onNavigate}
+        onBeforeLeave={onBeforeLeave}
+      />
       <main className={adminClasses('bm-main')}>
         <Topbar title={activePage} onNavigate={onNavigate} />
         <div className={adminClasses('bm-content')}>

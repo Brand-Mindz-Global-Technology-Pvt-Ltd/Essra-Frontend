@@ -106,7 +106,7 @@ test('profile loads real API data, saves details and addresses, shows orders and
     return { ok: true, status: 200, json: async () => ({ data }) };
   };
   const server = await createServer({
-    server: { middlewareMode: true, hmr: false },
+    server: { middlewareMode: true, hmr: false, ws: false },
     appType: 'custom',
   });
   const { createElement: h, act } = await import('react');

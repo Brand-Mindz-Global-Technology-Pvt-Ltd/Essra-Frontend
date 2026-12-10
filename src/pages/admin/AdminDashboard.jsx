@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import AdminLayout from '../../components/admin/AdminLayout';
 
@@ -35,12 +35,24 @@ function AdminAccess() {
   return <AdminWorkspace />;
 }
 
-function AdminWorkspace() {
+export function AdminWorkspace() {
   const [activePage, setActivePage] = useState('Dashboard');
+  const leaveGuard = useRef(null);
+  const registerLeaveGuard = useCallback((guard) => {
+    leaveGuard.current = guard;
+    return () => {
+      if (leaveGuard.current === guard) leaveGuard.current = null;
+    };
+  }, []);
+  const canLeave = () => !leaveGuard.current || leaveGuard.current();
+  const navigate = (page) => {
+    if (page === activePage || !canLeave()) return;
+    setActivePage(page);
+  };
 
   const pages = {
-    Dashboard: <Dashboard onNavigate={setActivePage} />,
-    Customers: <Customers />,
+    Dashboard: <Dashboard onNavigate={navigate} />,
+    Customers: <Customers registerLeaveGuard={registerLeaveGuard} />,
     Category: <Categories />,
     Products: <Products />,
     Orders: <Orders />,
@@ -48,8 +60,12 @@ function AdminWorkspace() {
   };
 
   return (
-    <AdminLayout activePage={activePage} onNavigate={setActivePage}>
-      {pages[activePage] || <Dashboard onNavigate={setActivePage} />}
+    <AdminLayout
+      activePage={activePage}
+      onNavigate={navigate}
+      onBeforeLeave={canLeave}
+    >
+      {pages[activePage] || <Dashboard onNavigate={navigate} />}
     </AdminLayout>
   );
 }

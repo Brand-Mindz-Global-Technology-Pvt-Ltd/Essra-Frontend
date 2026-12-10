@@ -206,7 +206,7 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
     return { ok: true, status: 200, json: async () => ({ data }) };
   };
   const server = await createServer({
-    server: { middlewareMode: true, hmr: false },
+    server: { middlewareMode: true, hmr: false, ws: false },
     appType: 'custom',
   });
   const { createElement: h, act, StrictMode } = await import('react');

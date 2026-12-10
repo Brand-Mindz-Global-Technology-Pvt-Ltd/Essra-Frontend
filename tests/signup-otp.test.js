@@ -21,7 +21,7 @@ test('signup waits for email OTP and starts a session only after successful veri
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   globalThis.requestAnimationFrame = (callback) => setTimeout(callback, 0);
   const server = await createServer({
-    server: { middlewareMode: true, hmr: false },
+    server: { middlewareMode: true, hmr: false, ws: false },
     appType: 'custom',
   });
   const { createElement: h, act } = await import('react');

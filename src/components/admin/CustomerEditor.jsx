@@ -118,12 +118,14 @@ export default function CustomerEditor({
     if (!record.id) return;
     const controller = new AbortController();
     Promise.resolve()
-      .then(() =>
-        adminClient.get('customers', {
+      .then(() => {
+        if (controller.signal.aborted)
+          throw new DOMException('Request cancelled', 'AbortError');
+        return adminClient.get('customers', {
           id: record.id,
           signal: controller.signal,
-        }),
-      )
+        });
+      })
       .then((data) => {
         if (!controller.signal.aborted) {
           const next = formValues(data);

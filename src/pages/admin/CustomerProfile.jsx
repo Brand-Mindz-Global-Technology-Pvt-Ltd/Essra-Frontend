@@ -138,6 +138,7 @@ export default function CustomerProfile({
   message,
   onBack,
   onEdit,
+  registerLeaveGuard,
 }) {
   const [page, setPage] = useState(1),
     [viewedOrder, setViewedOrder] = useState(null),
@@ -211,10 +212,18 @@ export default function CustomerProfile({
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [notesDirty]);
+  const canLeave = useCallback(
+    () =>
+      !notesBusy &&
+      (!notesDirty || window.confirm('Discard unsaved customer notes?')),
+    [notesBusy, notesDirty],
+  );
+  useEffect(
+    () => registerLeaveGuard?.(canLeave),
+    [registerLeaveGuard, canLeave],
+  );
   function leave(action) {
-    if (notesBusy) return;
-    if (notesDirty && !window.confirm('Discard unsaved customer notes?'))
-      return;
+    if (!canLeave()) return;
     setNotesReset((value) => value + 1);
     action();
   }

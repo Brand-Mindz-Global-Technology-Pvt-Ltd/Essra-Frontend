@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 test('nutrition summary and table use each product values and disclose provisional sources', async () => {
   const server = await createServer({
-    server: { middlewareMode: true, hmr: false },
+    server: { middlewareMode: true, hmr: false, ws: false },
     appType: 'custom',
   });
   try {

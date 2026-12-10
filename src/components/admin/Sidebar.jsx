@@ -22,11 +22,12 @@ const primaryItems = [
   { label: 'Products', icon: Package },
 ];
 
-export default function Sidebar({ activePage, onNavigate }) {
+export default function Sidebar({ activePage, onNavigate, onBeforeLeave }) {
   const navigate = useNavigate();
   const { admin, logout, busy } = useAdminAuth();
   const [logoutError, setLogoutError] = useState('');
   async function signOut() {
+    if (onBeforeLeave && !onBeforeLeave()) return;
     setLogoutError('');
     try {
       if (admin) await logout();

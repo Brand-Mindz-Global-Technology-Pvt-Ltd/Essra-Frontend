@@ -207,3 +207,28 @@ Verification on 10 December 2026:
   loopback MariaDB instance was shut down. Production DB/server were not accessed.
 - No files staged, no commits/pushes/deployment; tmp, node_modules, dist and env files
   remain ignored. Stop at 1.3; payment/refund/offline-order modules remain out of scope.
+
+
+## Local audit fixes (pending manual review; not deployed)
+
+The workspace now accepts the customer profile's existing leave check before
+sidebar/topbar navigation and sign-out. Cancelling keeps the same profile and
+notes, selecting the current module does nothing, and an in-progress save blocks
+navigation. Back/Edit and workspace navigation share the same confirmation check;
+registration is cleaned up when the profile unmounts, avoiding duplicate or stale
+confirmation prompts. Browser unload retains its existing warning.
+
+CustomerEditor checks cancellation before starting its detail request as well as
+before applying results/errors. StrictMode's discarded first effect makes no HTTP
+request, and an older response cannot overwrite the current record. Loading,
+errors and explicit retry remain available. React StrictMode stays enabled.
+
+Vite-backed tests now use `server: { middlewareMode: true, hmr: false, ws: false }`.
+In the installed Vite, hmr:false alone does not disable the middleware WebSocket
+listener, so parallel workers previously collided on 24678. This change is test
+only; production vite.config.js is unchanged.
+
+Regression coverage: `tests/customer-hotfix.test.js` exercises editor cancellation,
+StrictMode request count, stale responses/retry and actual workspace/sidebar dirty
+notes navigation including save completion and guard cleanup. The existing customer
+list/editor/profile and invoice tests remain in place.
