@@ -5,3 +5,11 @@ dist/
 .npm-cache/
 artifacts/
 *.log
+
+# Local previews, scratch files and test output
+/tmp/
+/coverage/
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
