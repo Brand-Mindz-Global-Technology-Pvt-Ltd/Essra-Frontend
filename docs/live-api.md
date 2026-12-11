@@ -70,3 +70,17 @@ order pricing and email delivery run in `Essra-Backend/src/routes`, mounted by
 `Essra-Backend/src/app.js`. Frontend `src/lib/http/*Client.js` files only send
 browser requests and handle responses. Private settings belong in the backend.
 `tests/backend-boundary.test.js` checks this separation.
+
+
+## Local Google linking enhancement (pending approval)
+
+The existing Google button supports the backend's 202 `google-link` challenge.
+The shared email verification panel asks only for the recorded international mobile
+and code, with resend, expiry, busy and error states. AuthProvider stays signed out
+until verification succeeds and /auth/me confirms the same customer cookie session.
+POST /auth/google/link/verify and /auth/google/link/resend reuse the existing HTTP
+client. No Google token is persisted and no signup/password form is required.
+First-time linking preserves the existing Admin/Offline identity and addresses/orders.
+Missing-email records require verified admin/support correction before linking; no
+phone-only merge is performed. This requires backend migration 016 after a separately
+approved deployment. Current live credentials/configuration are unchanged.

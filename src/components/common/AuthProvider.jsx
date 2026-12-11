@@ -44,8 +44,14 @@ export default function AuthProvider({ children, api = defaultApi }) {
     setBusy(true);
     try {
       let result = await api[method](values);
-      if (method === 'signup' || method === 'resendSignup') return result;
-      if (method === 'google') {
+      if (
+        method === 'signup' ||
+        method === 'resendSignup' ||
+        method === 'resendGoogleLink' ||
+        (method === 'google' && result.verificationRequired === true)
+      )
+        return result;
+      if (method === 'google' || method === 'verifyGoogleLink') {
         try {
           const session = await api.me();
           if (session.user.id !== result.user.id)
@@ -118,6 +124,8 @@ export default function AuthProvider({ children, api = defaultApi }) {
         verifySignup: (values) => authenticate('verifySignup', values),
         resendSignup: (values) => authenticate('resendSignup', values),
         google: (credential) => authenticate('google', credential),
+        verifyGoogleLink: (values) => authenticate('verifyGoogleLink', values),
+        resendGoogleLink: (values) => authenticate('resendGoogleLink', values),
         logout,
       }}
     >

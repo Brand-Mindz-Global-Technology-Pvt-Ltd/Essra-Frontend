@@ -17,7 +17,7 @@ export function createAuthClient({
     const controller = new AbortController();
     const timeout = setTimeout(
       () => controller.abort(),
-      path.startsWith('/signup') ? 30000 : 15000,
+      path.startsWith('/signup') || path.startsWith('/google') ? 30000 : 15000,
     );
     try {
       const response = await fetchImpl(
@@ -63,12 +63,13 @@ export function createAuthClient({
           );
         return payload.data;
       }
-      if (verification) {
+      if (verification || (path === '/google' && response.status === 202)) {
         if (
           payload?.data?.verificationRequired !== true ||
           typeof payload.data.challengeId !== 'string' ||
           typeof payload.data.email !== 'string' ||
-          !Number.isFinite(Date.parse(payload.data.expiresAt))
+          !Number.isFinite(Date.parse(payload.data.expiresAt)) ||
+          (path.startsWith('/google') && payload.data.purpose !== 'google-link')
         )
           throw new HttpClientError(
             'The verification service returned invalid data.',
@@ -106,6 +107,14 @@ export function createAuthClient({
       request('/signup/resend', { method: 'POST', body, verification: true }),
     google: (credential) =>
       request('/google', { method: 'POST', body: { credential } }),
+    verifyGoogleLink: (body) =>
+      request('/google/link/verify', { method: 'POST', body }),
+    resendGoogleLink: (body) =>
+      request('/google/link/resend', {
+        method: 'POST',
+        body,
+        verification: true,
+      }),
     logout: (csrfToken) =>
       request('/logout', { method: 'POST', body: {}, csrfToken }),
   };

@@ -17,6 +17,53 @@ const verification = {
   resendAfterSeconds: 60,
 };
 
+test('Google linking accepts only its typed challenge and uses scoped verification endpoints', async () => {
+  const calls = [],
+    challenge = { ...verification, purpose: 'google-link' };
+  const api = createAuthClient({
+    fetchImpl: async (url, options) => {
+      calls.push({ url, ...options });
+      return Response.json(
+        { data: url.endsWith('/verify') ? session : challenge },
+        { status: url.endsWith('/verify') ? 200 : 202 },
+      );
+    },
+  });
+  assert.deepEqual(await api.google('signed-id-token'), challenge);
+  assert.deepEqual(
+    await api.verifyGoogleLink({
+      challengeId: challenge.challengeId,
+      phone: '+4915112345678',
+      otp: '123456',
+    }),
+    session,
+  );
+  assert.deepEqual(
+    await api.resendGoogleLink({ challengeId: challenge.challengeId }),
+    challenge,
+  );
+  assert.deepEqual(
+    calls.map((call) => new URL(call.url).pathname),
+    [
+      '/api/v1/auth/google',
+      '/api/v1/auth/google/link/verify',
+      '/api/v1/auth/google/link/resend',
+    ],
+  );
+  assert.deepEqual(JSON.parse(calls[0].body), {
+    credential: 'signed-id-token',
+  });
+  assert.ok(calls.every((call) => call.credentials === 'include'));
+  const bad = createAuthClient({
+    fetchImpl: async () =>
+      Response.json({ data: verification }, { status: 202 }),
+  });
+  await assert.rejects(
+    bad.google('token'),
+    (error) => error.code === 'INVALID_RESPONSE',
+  );
+});
+
 test('auth transport uses the API endpoints and cookie credentials without persisting tokens', async () => {
   const requests = [];
   const api = createAuthClient({

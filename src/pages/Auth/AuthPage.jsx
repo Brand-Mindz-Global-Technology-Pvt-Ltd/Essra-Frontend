@@ -80,6 +80,7 @@ export default function AuthPage({ mode = 'login' }) {
   const [status, setStatus] = useState('');
   const [showDetails, setShowDetails] = useState(false);
   const [pendingSignup, setPendingSignup] = useState(null);
+  const [pendingGoogle, setPendingGoogle] = useState(null);
   const formRef = useRef(null);
   const methodRef = useRef(null);
 
@@ -92,6 +93,7 @@ export default function AuthPage({ mode = 'login' }) {
 
   function chooseAnotherMethod() {
     setPendingSignup(null);
+    setPendingGoogle(null);
     setShowDetails(false);
     setValues({});
     setErrors({});
@@ -368,7 +370,7 @@ export default function AuthPage({ mode = 'login' }) {
                       Sign up
                     </Link>
                   </div>
-                  {!showDetails && (
+                  {!showDetails && !pendingGoogle && (
                     <div
                       className={authClasses('auth-methods')}
                       aria-label="Choose how to continue"
@@ -382,7 +384,11 @@ export default function AuthPage({ mode = 'login' }) {
                         onCredential={async (credential) => {
                           setStatus('');
                           try {
-                            await auth.google(credential);
+                            const result = await auth.google(credential);
+                            if (result?.verificationRequired) {
+                              setPendingGoogle(result);
+                              return;
+                            }
                             navigate(
                               params.get('redirect') === '/profile'
                                 ? '/profile'
@@ -418,6 +424,21 @@ export default function AuthPage({ mode = 'login' }) {
                         </p>
                       )}
                     </div>
+                  )}
+                  {pendingGoogle && (
+                    <SignupVerification
+                      key={pendingGoogle.challengeId}
+                      challenge={pendingGoogle}
+                      onVerified={() =>
+                        navigate(
+                          params.get('redirect') === '/profile'
+                            ? '/profile'
+                            : '/',
+                          { replace: true },
+                        )
+                      }
+                      onChangeEmail={chooseAnotherMethod}
+                    />
                   )}
                   {pendingSignup && (
                     <SignupVerification
