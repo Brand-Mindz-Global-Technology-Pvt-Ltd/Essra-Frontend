@@ -266,6 +266,33 @@ export default function AdminOrderDetails({ orderId, customerId, onClose }) {
             </section>
           </div>
           <OrderFinancialRecords key={order.id} order={order} />
+          {order.productIssues?.length > 0 && (
+            <section className="border-t border-stone-200 pt-4">
+              <h3 className="text-lg font-semibold">
+                Customer product reports
+              </h3>
+              <p className="mt-1 text-xs text-stone-500">
+                For manual support review. These reports do not approve refunds
+                or replacements.
+              </p>
+              <ul className="mt-3 space-y-3">
+                {order.productIssues.map((issue) => (
+                  <li
+                    key={issue.id}
+                    className="rounded-lg border border-stone-200 p-3"
+                  >
+                    <p className="font-semibold">{issue.issueType}</p>
+                    <p className="mt-1 whitespace-pre-wrap break-words text-sm">
+                      {issue.description}
+                    </p>
+                    <p className="mt-2 break-all text-xs text-stone-500">
+                      Reference: {issue.id} ? {date(issue.createdAt)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <section className="border-t border-stone-200 pt-4">
             <h3 className="text-lg font-semibold">Invoice</h3>
             <p className="mt-1 break-all text-xs text-stone-500">

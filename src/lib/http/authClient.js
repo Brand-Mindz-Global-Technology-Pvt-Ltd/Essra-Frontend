@@ -106,7 +106,10 @@ export function createAuthClient({
     resendSignup: (body) =>
       request('/signup/resend', { method: 'POST', body, verification: true }),
     google: (credential) =>
-      request('/google', { method: 'POST', body: { credential } }),
+      request('/google', {
+        method: 'POST',
+        body: typeof credential === 'string' ? { credential } : credential,
+      }),
     verifyGoogleLink: (body) =>
       request('/google/link/verify', { method: 'POST', body }),
     resendGoogleLink: (body) =>

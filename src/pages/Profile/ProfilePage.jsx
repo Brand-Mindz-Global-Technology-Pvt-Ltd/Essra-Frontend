@@ -15,6 +15,7 @@ import { useAuth } from '@/hooks/AuthContext';
 import { accountClient } from '@/lib/http/accountClient';
 import { prepareProfileImage } from '@/utils/profileImage';
 import SEO from '@/components/common/SEO';
+import MobileChange from './MobileChange';
 import OrderDetails from './OrderDetails';
 
 const inputClass =
@@ -86,7 +87,7 @@ function LoadState({ state, onRetry, children }) {
 
 function DetailsForm({ user, onSaved }) {
   const [name, setName] = useState(user.name);
-  const [phone, setPhone] = useState(user.phone || '');
+
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function save(event) {
@@ -95,7 +96,7 @@ function DetailsForm({ user, onSaved }) {
     setBusy(true);
     setError('');
     try {
-      await accountClient.update({ name: name.trim(), phone: phone.trim() });
+      await accountClient.update({ name: name.trim() });
       await onSaved();
     } catch (error) {
       setError(error.message);
@@ -132,12 +133,15 @@ function DetailsForm({ user, onSaved }) {
           autoComplete="tel"
           required
           maxLength={30}
-          value={phone}
-          onChange={(event) => setPhone(event.target.value)}
+          value={user.phone || ''}
+          readOnly
           disabled={busy}
           className={inputClass}
         />
       </label>
+      <div className="sm:col-span-2">
+        <MobileChange onSaved={onSaved} />
+      </div>
       <label className="grid gap-2 text-sm font-medium">
         Email address
         <input
@@ -167,6 +171,7 @@ const addressFields = [
   ['phone', 'Phone number', 'shipping tel', 30],
   ['line1', 'Address line 1', 'shipping address-line1', 200],
   ['line2', 'Address line 2 (optional)', 'shipping address-line2', 200],
+  ['landmark', 'Landmark (optional)', 'off', 150],
   ['city', 'City', 'shipping address-level2', 100],
   ['region', 'State / region', 'shipping address-level1', 100],
   ['postalCode', 'Postal code', 'shipping postal-code', 20],
@@ -178,6 +183,9 @@ function AddressForm({ address, onSaved, onCancel }) {
     Object.fromEntries(
       addressFields.map(([name]) => [name, address?.[name] || '']),
     ),
+  );
+  const [addressType, setAddressType] = useState(
+    address?.addressType ?? (address?.id ? '' : 'Shipping'),
   );
   const [isDefault, setIsDefault] = useState(Boolean(address?.isDefault));
   const [busy, setBusy] = useState(false);
@@ -194,6 +202,7 @@ function AddressForm({ address, onSaved, onCancel }) {
             Object.entries(values).map(([key, value]) => [key, value.trim()]),
           ),
           isDefault,
+          ...(addressType ? { addressType } : {}),
         },
         address?.id,
       );
@@ -215,6 +224,22 @@ function AddressForm({ address, onSaved, onCancel }) {
         {address?.id ? 'Edit address' : 'Add an address'}
       </h3>
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <label className="grid gap-2 text-sm font-medium">
+          Address type
+          <select
+            aria-label="Address type"
+            value={addressType}
+            onChange={(e) => setAddressType(e.target.value)}
+            disabled={busy}
+            className={inputClass}
+          >
+            {address?.id && !address.addressType && (
+              <option value="">Unclassified (existing)</option>
+            )}
+            <option value="Billing">Billing</option>
+            <option value="Shipping">Shipping</option>
+          </select>
+        </label>
         {addressFields.map(([name, label, autoComplete, maxLength]) => (
           <label
             key={name}
@@ -226,8 +251,12 @@ function AddressForm({ address, onSaved, onCancel }) {
               type={name === 'phone' ? 'tel' : 'text'}
               autoComplete={autoComplete || 'off'}
               maxLength={maxLength}
-              required={name !== 'line2'}
-              pattern={name === 'line2' ? undefined : '.*\\S.*'}
+              required={!['line2', 'landmark', 'postalCode'].includes(name)}
+              pattern={
+                ['line2', 'landmark', 'postalCode'].includes(name)
+                  ? undefined
+                  : '.*\\S.*'
+              }
               value={values[name]}
               onChange={(event) =>
                 setValues((current) => ({
@@ -249,8 +278,8 @@ function AddressForm({ address, onSaved, onCancel }) {
           disabled={busy || Boolean(address?.isDefault)}
           className="h-4 w-4 accent-brand-red"
         />
-        Use as my default{' '}
-        {address?.addressType === 'Billing' ? 'billing' : 'delivery'} address
+        Use as my default {addressType === 'Billing' ? 'billing' : 'delivery'}{' '}
+        address
       </label>
       {error && (
         <p role="alert" className="mt-4 text-sm text-red-700">

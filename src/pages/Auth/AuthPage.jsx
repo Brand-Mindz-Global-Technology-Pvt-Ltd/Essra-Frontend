@@ -13,6 +13,7 @@ import SEO from '@/components/common/SEO';
 import { validateAuth, validateAuthField } from '@/utils/authValidation';
 import pantryImage from '@/assets/home/Group 1437256993.webp';
 import { useAuth } from '@/hooks/AuthContext';
+import GoogleRegistration from './GoogleRegistration';
 import SignupVerification from './SignupVerification';
 import GoogleSignIn from './GoogleSignIn';
 
@@ -66,14 +67,19 @@ export default function AuthPage({ mode = 'login' }) {
   const auth = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  const redirect = ['/profile', '/?view=checkout', '/?view=cart'].includes(
+    params.get('redirect'),
+  )
+    ? params.get('redirect')
+    : '/';
+  const [registrationCredential, setRegistrationCredential] = useState(null);
+  const [consentAccepted, setConsentAccepted] = useState(false);
   const loginPath =
-    params.get('redirect') === '/profile'
-      ? '/login?redirect=%2Fprofile'
-      : '/login';
+    '/login' +
+    (redirect !== '/' ? '?redirect=' + encodeURIComponent(redirect) : '');
   const signupPath =
-    params.get('redirect') === '/profile'
-      ? '/signup?redirect=%2Fprofile'
-      : '/signup';
+    '/signup' +
+    (redirect !== '/' ? '?redirect=' + encodeURIComponent(redirect) : '');
   const [values, setValues] = useState({});
   const [errors, setErrors] = useState({});
   const [visiblePasswords, setVisiblePasswords] = useState({});
@@ -113,9 +119,14 @@ export default function AuthPage({ mode = 'login' }) {
       formRef.current.elements.namedItem(firstInvalid)?.focus();
       return;
     }
+    if (signup && !consentAccepted) {
+      setStatus('Accept the Terms and Privacy Policy to continue.');
+      return;
+    }
     try {
       if (signup) {
         const challenge = await auth.signup({
+          consentAccepted,
           name: values.name.trim(),
           phone: values.phone.trim(),
           email: values.email.trim(),
@@ -131,7 +142,7 @@ export default function AuthPage({ mode = 'login' }) {
           password: values.password,
         });
       setValues({});
-      navigate(params.get('redirect') === '/profile' ? '/profile' : '/', {
+      navigate(redirect, {
         replace: true,
       });
     } catch (error) {
@@ -379,6 +390,17 @@ export default function AuthPage({ mode = 'login' }) {
                         Choose how you’d like to{' '}
                         {signup ? 'create your account' : 'log in'}.
                       </p>
+                      {registrationCredential && (
+                        <GoogleRegistration
+                          credential={registrationCredential}
+                          auth={auth}
+                          onSuccess={() => {
+                            setRegistrationCredential(null);
+                            navigate(redirect, { replace: true });
+                          }}
+                          onCancel={() => setRegistrationCredential(null)}
+                        />
+                      )}
                       <GoogleSignIn
                         busy={auth.busy}
                         onCredential={async (credential) => {
@@ -389,13 +411,10 @@ export default function AuthPage({ mode = 'login' }) {
                               setPendingGoogle(result);
                               return;
                             }
-                            navigate(
-                              params.get('redirect') === '/profile'
-                                ? '/profile'
-                                : '/',
-                              { replace: true },
-                            );
+                            navigate(redirect, { replace: true });
                           } catch (error) {
+                            if (error.code === 'GOOGLE_REGISTRATION_REQUIRED')
+                              setRegistrationCredential(credential);
                             setStatus(error.message);
                           }
                         }}
@@ -429,28 +448,14 @@ export default function AuthPage({ mode = 'login' }) {
                     <SignupVerification
                       key={pendingGoogle.challengeId}
                       challenge={pendingGoogle}
-                      onVerified={() =>
-                        navigate(
-                          params.get('redirect') === '/profile'
-                            ? '/profile'
-                            : '/',
-                          { replace: true },
-                        )
-                      }
+                      onVerified={() => navigate(redirect, { replace: true })}
                       onChangeEmail={chooseAnotherMethod}
                     />
                   )}
                   {pendingSignup && (
                     <SignupVerification
                       challenge={pendingSignup}
-                      onVerified={() =>
-                        navigate(
-                          params.get('redirect') === '/profile'
-                            ? '/profile'
-                            : '/',
-                          { replace: true },
-                        )
-                      }
+                      onVerified={() => navigate(redirect, { replace: true })}
                       onChangeEmail={() => {
                         setPendingSignup(null);
                         setStatus('');
@@ -489,6 +494,38 @@ export default function AuthPage({ mode = 'login' }) {
                             {field('email')}
                             {field('password')}
                             {field('confirmPassword')}
+                            <label className="flex items-start gap-3 text-sm">
+                              <input
+                                name="consentAccepted"
+                                type="checkbox"
+                                required
+                                checked={consentAccepted}
+                                onChange={(event) =>
+                                  setConsentAccepted(event.target.checked)
+                                }
+                              />
+                              <span>
+                                I accept the{' '}
+                                <Link
+                                  to="/terms-and-conditions"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="underline"
+                                >
+                                  Terms &amp; Conditions
+                                </Link>{' '}
+                                and{' '}
+                                <Link
+                                  to="/privacy-policy"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="underline"
+                                >
+                                  Privacy Policy
+                                </Link>
+                                .
+                              </span>
+                            </label>
                           </>
                         ) : (
                           <>

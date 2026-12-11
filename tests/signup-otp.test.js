@@ -105,6 +105,9 @@ test('signup waits for email OTP and starts a session only after successful veri
       ),
     );
     await click('Sign up with your details');
+    await act(async () =>
+      document.querySelector('[name="consentAccepted"]').click(),
+    );
     for (const [name, value] of Object.entries({
       name: 'Verified Customer',
       email: challenge.email,

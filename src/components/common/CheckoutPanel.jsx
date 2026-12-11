@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, LockKeyhole } from 'lucide-react';
 import { useAuth } from '@/hooks/AuthContext';
 import { useShop } from '@/hooks/ShopContext';
@@ -37,6 +37,10 @@ const fields = [
 
 export default function CheckoutPanel({ onBack }) {
   const { user } = useAuth();
+  return <CheckoutContent key={user?.id || 'guest'} onBack={onBack} />;
+}
+function CheckoutContent({ onBack }) {
+  const { user } = useAuth();
   const { cart: liveCart, clearCart, products, reloadCatalog } = useShop();
   const navigate = useNavigate();
   const [requestId] = useState(() => crypto.randomUUID());
@@ -49,6 +53,71 @@ export default function CheckoutPanel({ onBack }) {
     email: user?.email || '',
     phone: user?.phone || '',
   }));
+  const deliveryEdited = useRef(false);
+  const [savedAddresses, setSavedAddresses] = useState([]);
+  const [addressError, setAddressError] = useState('');
+  const [selectedAddress, setSelectedAddress] = useState('');
+  useEffect(() => {
+    if (!user?.id) return;
+    const controller = new AbortController();
+    accountClient
+      .profile(controller.signal)
+      .then((data) => {
+        if (controller.signal.aborted || data.user.id !== user.id) return;
+        setSavedAddresses(
+          data.addresses.filter((a) => a.addressType === 'Shipping'),
+        );
+        const address = data.addresses.find(
+          (a) => a.addressType === 'Shipping' && a.isDefault,
+        );
+        if (address && !deliveryEdited.current) {
+          setSelectedAddress(address.id);
+          setDetails((current) => ({
+            ...current,
+            name: address.recipient,
+            phone: address.phone,
+            address: [address.line1, address.line2, address.landmark]
+              .filter(Boolean)
+              .join(', '),
+            city: address.city,
+            region: address.region,
+            postalCode: address.postalCode,
+            country: address.country,
+          }));
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setAddressError(
+            'Saved addresses could not be loaded. You can enter a delivery address below.',
+          );
+      });
+    return () => controller.abort();
+  }, [user?.id]);
+  function selectAddress(id) {
+    deliveryEdited.current = true;
+    setSelectedAddress(id);
+    const address = savedAddresses.find((a) => a.id === id);
+    if (address)
+      setDetails((current) => ({
+        ...current,
+        name: address.recipient,
+        phone: address.phone,
+        address: [address.line1, address.line2, address.landmark]
+          .filter(Boolean)
+          .join(', '),
+        city: address.city,
+        region: address.region,
+        postalCode: address.postalCode,
+        country: address.country,
+      }));
+    else
+      setDetails({
+        name: user?.name || '',
+        email: user?.email || '',
+        phone: user?.phone || '',
+      });
+  }
   const [reviewing, setReviewing] = useState(false);
   const items = products.filter((product) => cart[product.id]);
   const priced = items.every(
@@ -77,12 +146,28 @@ export default function CheckoutPanel({ onBack }) {
     } catch (error) {
       if (['PRICE_CHANGED', 'PRODUCT_UNAVAILABLE'].includes(error.code))
         reloadCatalog();
-      if (error.status === 401) navigate('/login');
+      if (error.status === 401)
+        navigate('/login?redirect=' + encodeURIComponent('/?view=checkout'));
       else setError(error.message);
     } finally {
       setPlacing(false);
     }
   }
+  if (!user)
+    return (
+      <div className="py-8 text-center">
+        <p>Log in to continue checkout.</p>
+        <button
+          type="button"
+          onClick={() =>
+            navigate('/login?redirect=' + encodeURIComponent('/?view=checkout'))
+          }
+          className="mt-4 rounded-lg bg-deep-red px-5 py-3 text-white"
+        >
+          Log in to checkout
+        </button>
+      </div>
+    );
   if (!items.length)
     return (
       <div className="py-8 text-center">
@@ -145,6 +230,27 @@ export default function CheckoutPanel({ onBack }) {
                 setReviewing(true);
               }}
             >
+              <label className="grid gap-2 text-sm sm:col-span-2">
+                Saved shipping address
+                <select
+                  aria-label="Saved shipping address"
+                  value={selectedAddress}
+                  onChange={(e) => selectAddress(e.target.value)}
+                  className="h-12 rounded-lg border border-product-border px-3"
+                >
+                  <option value="">Enter a new delivery address</option>
+                  {savedAddresses.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.label} ? {a.line1}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {addressError && (
+                <p role="status" className="text-sm sm:col-span-2">
+                  {addressError}
+                </p>
+              )}
               {fields.map((field) => (
                 <label
                   key={field.name}
@@ -155,15 +261,16 @@ export default function CheckoutPanel({ onBack }) {
                     name={field.name}
                     type={field.type || 'text'}
                     autoComplete={field.autoComplete}
-                    required
+                    required={field.name !== 'postalCode'}
                     maxLength={field.name === 'address' ? 250 : 100}
                     value={details[field.name] || ''}
-                    onChange={(event) =>
+                    onChange={(event) => {
+                      deliveryEdited.current = true;
                       setDetails((current) => ({
                         ...current,
                         [field.name]: event.target.value,
-                      }))
-                    }
+                      }));
+                    }}
                     className="h-12 min-w-0 rounded-lg border border-product-border bg-cream px-3 text-base font-normal text-ink focus-visible:outline-2 focus-visible:outline-brand-red"
                   />
                 </label>

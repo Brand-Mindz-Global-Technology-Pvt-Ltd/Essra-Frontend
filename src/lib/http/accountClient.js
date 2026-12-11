@@ -64,6 +64,18 @@ export function createAccountClient({
     }
   }
   return {
+    mobileCapabilities: () => request('/mobile/capabilities'),
+    startMobileChange: (body) =>
+      request('/mobile/start', { method: 'POST', body }),
+    resendMobileChange: (body) =>
+      request('/mobile/resend', { method: 'POST', body }),
+    verifyMobileChange: (body) =>
+      request('/mobile/verify', { method: 'POST', body }),
+    reportIssue: (id, body) =>
+      request(`/orders/${encodeURIComponent(id)}/issues`, {
+        method: 'POST',
+        body,
+      }),
     profile: (signal) => request('', { signal }),
     orders: (page = 1, signal) => request(`/orders?page=${page}`, { signal }),
     placeOrder: (body) => request('/orders', { method: 'POST', body }),

@@ -20,6 +20,8 @@ test('customer list shows database fields, profile navigation, filters, paginati
     });
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   const server = await createServer({
+    // SSR fixtures do not use browser dependency pre-bundling. Avoid a scan racing server.close().
+    optimizeDeps: { noDiscovery: true, include: [] },
     server: { middlewareMode: true, hmr: false, ws: false },
     appType: 'custom',
   });
@@ -110,6 +112,13 @@ test('customer list shows database fields, profile navigation, filters, paginati
         .find((button) => button.textContent.includes(text))
         .click(),
     );
+  async function waitFor(condition, message) {
+    const deadline = Date.now() + 5000;
+    while (!condition()) {
+      if (Date.now() >= deadline) assert.fail(message);
+      await act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+    }
+  }
   const select = async (label, value) =>
     act(async () => {
       const node = document.querySelector(`select[aria-label="${label}"]`);
@@ -164,7 +173,10 @@ test('customer list shows database fields, profile navigation, filters, paginati
       ).set.call(input, 'lookup-id');
       input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
     });
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 350)));
+    await waitFor(
+      () => calls.at(-1).query.search === 'lookup-id',
+      'Search request did not complete',
+    );
     assert.equal(calls.at(-1).query.search, 'lookup-id');
     await click('Export filtered customers');
     assert.deepEqual(exports[0], {
@@ -178,7 +190,10 @@ test('customer list shows database fields, profile navigation, filters, paginati
     await act(async () =>
       document.querySelector('[aria-label="View Database Customer"]').click(),
     );
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 350)));
+    await waitFor(
+      () => document.body.textContent.includes('Customer Profile'),
+      'Customer profile did not finish loading',
+    );
     assert.ok(document.body.textContent.includes('Customer Profile'));
     await click('Back to Customers');
     assert.equal(
@@ -190,7 +205,10 @@ test('customer list shows database fields, profile navigation, filters, paginati
         .querySelector('[aria-label="Order History Database Customer"]')
         .click(),
     );
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 100)));
+    await waitFor(
+      () => document.activeElement.id === 'customer-order-history-heading',
+      'Order history did not receive focus',
+    );
     assert.equal(document.activeElement.id, 'customer-order-history-heading');
     await click('Back to Customers');
     fail = true;

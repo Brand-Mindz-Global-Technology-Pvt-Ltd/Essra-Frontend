@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Package, MapPin, CreditCard, Truck } from 'lucide-react';
 import { accountClient } from '@/lib/http/accountClient';
+import ProductIssueForm from './ProductIssueForm';
+import { downloadOrderInvoice } from '@/utils/orderInvoicePdf';
 import { printOrderInvoice } from '@/utils/orderInvoice';
 
 function money(value, currency) {
@@ -26,6 +28,8 @@ function date(value) {
 
 export default function OrderDetails({ orderId, onBack }) {
   const [state, setState] = useState({ id: null, data: null, error: null });
+  const [invoiceError, setInvoiceError] = useState('');
+  const [downloading, setDownloading] = useState(false);
   const [retry, setRetry] = useState(0);
   const heading = useRef(null);
   useEffect(() => {
@@ -84,6 +88,7 @@ export default function OrderDetails({ orderId, onBack }) {
       )}
       {data && (
         <>
+          <ProductIssueForm key={data.id} order={data} />
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-product-border pb-5">
             <div>
               <h3
@@ -102,11 +107,35 @@ export default function OrderDetails({ orderId, onBack }) {
             </span>
             <button
               type="button"
+              disabled={data.invoiceAvailable === false}
               onClick={() => printOrderInvoice(data)}
               className="rounded-lg bg-deep-red px-4 py-2 text-sm font-semibold text-white"
             >
               Print / Save invoice
             </button>
+            <button
+              type="button"
+              disabled={downloading || data.invoiceAvailable === false}
+              onClick={async () => {
+                if (downloading) return;
+                setDownloading(true);
+                setInvoiceError('');
+                try {
+                  await downloadOrderInvoice(data);
+                } catch {
+                  setInvoiceError('Invoice download failed. Please try again.');
+                } finally {
+                  setDownloading(false);
+                }
+              }}
+              className="rounded-lg border border-product-border px-4 py-2 text-sm"
+            >
+              {downloading ? 'Downloading?' : 'Download invoice PDF'}
+            </button>
+            {data.invoiceAvailable === false && (
+              <p role="status">An invoice is unavailable for this order.</p>
+            )}
+            {invoiceError && <p role="alert">{invoiceError}</p>}
           </div>
           <section className="mt-6" aria-label="Ordered items">
             <h4 className="flex items-center gap-2 font-semibold text-ink">
@@ -186,6 +215,20 @@ export default function OrderDetails({ orderId, onBack }) {
                   Delivery information
                 </h4>
                 <dl className="mt-4 grid gap-3 text-sm">
+                  <div className="flex justify-between gap-3">
+                    <dt>Shipment status</dt>
+                    <dd>
+                      {data.deliveredAt
+                        ? 'Delivered'
+                        : data.shippedAt
+                          ? 'Shipped'
+                          : 'Shipment not recorded yet'}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt>Shipping provider</dt>
+                    <dd>Not available</dd>
+                  </div>
                   <div className="flex justify-between gap-3">
                     <dt className="text-body">Tracking number</dt>
                     <dd className="break-all text-right">

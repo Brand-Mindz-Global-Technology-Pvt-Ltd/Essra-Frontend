@@ -29,6 +29,8 @@ test('account pages validate, reveal passwords and navigate without persisting c
     dom.window,
   );
   const server = await createServer({
+    // SSR fixtures do not use browser dependency pre-bundling. Avoid a scan racing server.close().
+    optimizeDeps: { noDiscovery: true, include: [] },
     server: { middlewareMode: true, hmr: false, ws: false },
     appType: 'custom',
   });
@@ -107,7 +109,7 @@ test('account pages validate, reveal passwords and navigate without persisting c
       document.querySelector('.auth-methods .auth-submit').click(),
     );
     assert.equal(document.querySelector('[role="status"]'), null);
-    assert.equal(document.querySelectorAll('.auth-form input').length, 5);
+    assert.equal(document.querySelectorAll('.auth-form input').length, 6);
     assert.equal(document.activeElement.id, 'auth-name');
     await act(async () =>
       document
@@ -125,6 +127,9 @@ test('account pages validate, reveal passwords and navigate without persisting c
     assert.equal(
       document.getElementById('auth-confirmPassword').type,
       'password',
+    );
+    await act(async () =>
+      document.querySelector('[name="consentAccepted"]').click(),
     );
     const values = {
       name: 'Test Customer',
