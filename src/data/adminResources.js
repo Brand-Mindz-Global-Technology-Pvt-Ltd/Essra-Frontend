@@ -47,6 +47,7 @@ export const adminResources = {
     singular: 'Order',
     columns: [
       ['number', 'Order ID'],
+      ['channelLabel', 'Order Channel'],
       ['customer', 'Customer'],
       ['total', 'Total'],
       ['currency', 'Currency'],

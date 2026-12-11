@@ -1,3 +1,4 @@
+import OrderFinancialRecords from './OrderFinancialRecords';
 import { useEffect, useState } from 'react';
 import { Download, Printer, RefreshCw } from 'lucide-react';
 import AdminDialog from './AdminDialog';
@@ -102,6 +103,9 @@ export default function AdminOrderDetails({ orderId, customerId, onClose }) {
               <p className="break-all text-base font-bold">{order.number}</p>
               <p className="mt-1 text-stone-500">
                 Placed {date(order.createdAt)}
+              </p>
+              <p className="mt-1 text-stone-500">
+                Order Channel: {order.channelLabel || 'Unverified'}
               </p>
             </div>
             <span className="rounded-full bg-amber-50 px-4 py-2 font-semibold text-amber-900">
@@ -261,6 +265,7 @@ export default function AdminOrderDetails({ orderId, customerId, onClose }) {
               )}
             </section>
           </div>
+          <OrderFinancialRecords key={order.id} order={order} />
           <section className="border-t border-stone-200 pt-4">
             <h3 className="text-lg font-semibold">Invoice</h3>
             <p className="mt-1 break-all text-xs text-stone-500">

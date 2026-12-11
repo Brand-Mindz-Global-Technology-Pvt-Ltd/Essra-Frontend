@@ -133,6 +133,30 @@ export function createAdminClient({
     }
   }
   return {
+    orderFinancials: (id, signal) =>
+      request('orders', { id, subresource: 'financial-records', signal }),
+    recordOrderFinancial: (id, body) =>
+      request('orders', {
+        id,
+        subresource: 'financial-records',
+        method: 'POST',
+        body,
+      }),
+    updateOrderFinancial: (id, recordId, body) =>
+      request('orders', {
+        id,
+        subresource: 'financial-records',
+        childId: recordId,
+        method: 'PATCH',
+        body,
+      }),
+    reconcileOrderFinancial: (id, body) =>
+      request('orders', {
+        id,
+        subresource: 'financial-reconciliation',
+        method: 'PUT',
+        body,
+      }),
     customerSummary: (id, signal) =>
       request('customers', { id, subresource: 'summary', signal }),
     customerOrders: (id, query, signal) =>

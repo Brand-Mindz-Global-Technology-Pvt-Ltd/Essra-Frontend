@@ -6,22 +6,21 @@ export function customerDate(value) {
     : `${date.toISOString().slice(0, 10)} (UTC)`;
 }
 
+// Financial DTOs carry decimal strings. Keep display exact even beyond Number precision.
+export function financialMoney(currency, value) {
+  const match = String(value).match(/^(-?)(\d+)(?:\.(\d{1,2}))?$/);
+  if (!match) return `${currency}: unavailable`;
+  return `${currency} ${match[1]}${match[2].replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${(match[3] || '').padEnd(2, '0')}`;
+}
 export function customerPurchases(totals = []) {
-  if (!totals.length) return 'No recorded paid purchases';
+  if (totals == null) return 'Unavailable ? financial history not verified';
+  if (!totals.length) return 'No orders';
   return totals
-    .map(({ currency, amount }) => {
-      if (amount == null)
-        return `${currency}: unavailable (refund amount unknown)`;
-      try {
-        return new Intl.NumberFormat('en', {
-          style: 'currency',
-          currency,
-          currencyDisplay: 'code',
-        }).format(amount);
-      } catch {
-        return `${currency} ${amount}`;
-      }
-    })
+    .map(({ currency, amount, limitation }) =>
+      amount == null
+        ? `${currency}: unavailable (${limitation || 'financial history incomplete'})`
+        : financialMoney(currency, amount),
+    )
     .join('; ');
 }
 

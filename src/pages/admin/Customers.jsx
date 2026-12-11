@@ -45,6 +45,11 @@ export default function Customers({ registerLeaveGuard }) {
     customerType,
     registrationSource,
   });
+  useEffect(() => {
+    window.addEventListener('essra:customer-financial-updated', reload);
+    return () =>
+      window.removeEventListener('essra:customer-financial-updated', reload);
+  }, [reload]);
   const exporting = exportState.key === queryKey && exportState.busy;
   const exportError = exportState.key === queryKey ? exportState.error : null;
   async function exportCustomers() {

@@ -94,6 +94,8 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
       const order = {
         id: 'order-123',
         number: 'ESSRA-123',
+        channel: 'Online',
+        channelLabel: 'Online / Website',
         invoiceNumber: 'INV-ESSRA-123',
         customer: 'Order Customer',
         email: 'customer@example.invalid',
@@ -392,6 +394,45 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
     hasOrders = true;
     await click('.bm-nav-link', 'Dashboard');
     await click('.bm-nav-link', 'Orders');
+    assert.match(
+      document.querySelector('.bm-table').textContent,
+      /Online \/ Website/,
+    );
+    await act(async () => {
+      const select = document.querySelector(
+        '[aria-label="Filter by order channel"]',
+      );
+      select.value = 'Offline';
+      select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    });
+    assert.ok(
+      requests.some(
+        (request) =>
+          request.url.searchParams.get('channel') === 'Offline' &&
+          request.url.searchParams.get('page') === '1',
+      ),
+    );
+    const oldCreateUrl = URL.createObjectURL,
+      oldRevokeUrl = URL.revokeObjectURL;
+    const oldAnchorClick = dom.window.HTMLAnchorElement.prototype.click;
+    let exported;
+    try {
+      URL.createObjectURL = (blob) => {
+        exported = blob;
+        return 'blob:channel-export';
+      };
+      URL.revokeObjectURL = () => {};
+      dom.window.HTMLAnchorElement.prototype.click = function () {};
+      await click('.bm-heading-actions button', 'Export page');
+      const csv = await exported.text();
+      assert.match(csv, /Order Channel/);
+      assert.match(csv, /Online \/ Website/);
+      assert.match(csv, /ESSRA-123/);
+    } finally {
+      URL.createObjectURL = oldCreateUrl;
+      URL.revokeObjectURL = oldRevokeUrl;
+      dom.window.HTMLAnchorElement.prototype.click = oldAnchorClick;
+    }
     assert.equal(document.querySelector('[aria-label^="Edit order"]'), null);
     await click('[aria-label="View order ESSRA-123"]', 'View');
     assert.match(
@@ -403,6 +444,10 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
       /Example street/,
     );
     assert.match(document.querySelector('dialog').textContent, /INV-ESSRA-123/);
+    assert.match(
+      document.querySelector('dialog').textContent,
+      /Order Channel: Online \/ Website/,
+    );
     assert.match(
       document.querySelector('dialog').textContent,
       /Price breakdown/,

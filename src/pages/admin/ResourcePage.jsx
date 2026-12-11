@@ -12,6 +12,7 @@ export default function ResourcePage({ resource }) {
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [status, setStatus] = useState('');
+  const [channel, setChannel] = useState('');
   const [page, setPage] = useState(1);
   const [editor, setEditor] = useState(null);
   const [viewedOrder, setViewedOrder] = useState(null);
@@ -27,6 +28,7 @@ export default function ResourcePage({ resource }) {
     pageSize: 20,
     search: debouncedSearch,
     status,
+    ...(resource === 'orders' ? { channel } : {}),
   });
   const rows = data?.items || [];
   const fields = Array.isArray(data?.fields) ? data.fields : [];
@@ -75,6 +77,24 @@ export default function ResourcePage({ resource }) {
           setPage(1);
         }}
         statuses={Array.isArray(data?.statuses) ? data.statuses : []}
+        extraFilters={
+          resource === 'orders' ? (
+            <select
+              aria-label="Filter by order channel"
+              value={channel}
+              onChange={(event) => {
+                setChannel(event.target.value);
+                setPage(1);
+              }}
+              className="h-[38px] rounded-lg border border-[#e8dec8] bg-white px-2 text-sm"
+            >
+              <option value="">All channels</option>
+              <option value="Online">Online / Website</option>
+              <option value="Offline">Offline / Admin</option>
+              <option value="Unverified">Unverified</option>
+            </select>
+          ) : undefined
+        }
         onPage={setPage}
         capabilities={capabilities}
         onAdd={() => setEditor({})}

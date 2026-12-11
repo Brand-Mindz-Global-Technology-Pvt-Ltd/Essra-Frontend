@@ -93,11 +93,21 @@ test('customer profile reuses scoped orders, notes and editing without duplicate
       totalOrders: 21,
       cancelledOrders: 1,
       lastPurchaseAt: '2026-01-02T00:00:00Z',
-      onlineOrders: null,
-      offlineOrders: null,
+      onlineOrders: 8,
+      offlineOrders: 5,
+      unverifiedOrders: 8,
+      refundedAmounts: [
+        { currency: 'INR', amount: '20.00' },
+        { currency: 'EUR', amount: '10.00' },
+        {
+          currency: 'USD',
+          amount: null,
+          limitation: 'Financial history incomplete',
+        },
+      ],
       purchaseTotals: [
-        { currency: 'INR', amount: '100.10' },
-        { currency: 'EUR', amount: '20.20' },
+        { currency: 'INR', amount: '100.10', grossPaidAmount: '120.10' },
+        { currency: 'EUR', amount: '20.20', grossPaidAmount: '30.20' },
         {
           currency: 'USD',
           amount: null,
@@ -124,7 +134,8 @@ test('customer profile reuses scoped orders, notes and editing without duplicate
               createdAt: '2026-01-02T00:00:00Z',
               status: 'shipped',
               paymentStatus: 'paid',
-              channel: null,
+              channel: 'Online',
+              channelLabel: 'Online / Website',
               trackingNumber: 'TRACK-123',
               items: [{ name: 'Snapshot Samba', quantity: 2 }],
             },
@@ -206,12 +217,39 @@ test('customer profile reuses scoped orders, notes and editing without duplicate
       'Snapshot Samba',
       'INR 100.10',
       'EUR 20.20',
-      'Unavailable',
+      'USD: unavailable',
     ])
       assert.ok(
         document.body.textContent.replace(/\s/g, ' ').includes(name),
         name,
       );
+    for (const [label, value] of [
+      ['Online Orders', '8'],
+      ['Offline Orders', '5'],
+      ['Unverified Orders', '8'],
+    ]) {
+      const dt = [...document.querySelectorAll('dt')].find(
+        (node) => node.textContent === label,
+      );
+      assert.ok(dt, label);
+      assert.equal(dt.nextElementSibling.textContent, value);
+    }
+    assert.match(
+      document.querySelector('table').textContent,
+      /Online \/ Website/,
+    );
+    assert.match(
+      [...document.querySelectorAll('dt')].find(
+        (node) => node.textContent === 'Total Spend',
+      ).nextElementSibling.textContent,
+      /INR 100.10/,
+    );
+    assert.match(
+      [...document.querySelectorAll('dt')].find(
+        (node) => node.textContent === 'Refunded Amount',
+      ).nextElementSibling.textContent,
+      /INR 20.00/,
+    );
     assert.equal(document.querySelectorAll('address').length, 5);
     await click(button('Next'));
     await settle();

@@ -193,6 +193,18 @@ export default function CustomerProfile({
   const details = useCustomerRequest(`${customerId}:${revision}`, loadCustomer);
   const summary = useCustomerRequest(customerId, loadSummary);
   const orders = useCustomerRequest(`${customerId}:${page}`, loadOrders);
+  const refreshFinancialSummary = summary.reload;
+  useEffect(() => {
+    window.addEventListener(
+      'essra:customer-financial-updated',
+      refreshFinancialSummary,
+    );
+    return () =>
+      window.removeEventListener(
+        'essra:customer-financial-updated',
+        refreshFinancialSummary,
+      );
+  }, [refreshFinancialSummary]);
   const customer = details.data,
     totals = summary.data;
   useEffect(() => {
@@ -430,7 +442,16 @@ export default function CustomerProfile({
                       {[
                         ['Total Order Count', totals.totalOrders],
                         [
-                          'Total Purchase Amount',
+                          'Gross Paid Amount',
+                          customerPurchases(
+                            totals.purchaseTotals.map((row) => ({
+                              ...row,
+                              amount: row.grossPaidAmount ?? null,
+                            })),
+                          ),
+                        ],
+                        [
+                          'Total Spend',
                           customerPurchases(totals.purchaseTotals),
                         ],
                         [
@@ -449,8 +470,12 @@ export default function CustomerProfile({
                         ],
                         ['Cancelled Orders', totals.cancelledOrders],
                         [
+                          'Unverified Orders',
+                          totals.unverifiedOrders ?? 'Unavailable',
+                        ],
+                        [
                           'Refunded Amount',
-                          'Unavailable — verified refund amounts not recorded',
+                          customerPurchases(totals.refundedAmounts ?? null),
                         ],
                       ].map(([title, value]) => (
                         <div
@@ -536,7 +561,11 @@ export default function CustomerProfile({
                               </button>
                             </td>
                             <td>{customerDate(order.createdAt)}</td>
-                            <td>{order.channel || 'Unavailable'}</td>
+                            <td>
+                              {order.channelLabel ||
+                                order.channel ||
+                                'Unverified'}
+                            </td>
                             <td className="max-w-72 whitespace-normal!">
                               {order.items.length ? (
                                 <ul>
