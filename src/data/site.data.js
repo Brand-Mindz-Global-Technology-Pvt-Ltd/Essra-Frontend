@@ -6,10 +6,11 @@ export const site = {
   tagline: 'Its your healthy food',
   description:
     'ESSRA crafts authentic Indian pantry staples, ready-to-cook flatbreads, and stone-ground spices with unwavering reverence for purity, traditional taste, and family vitality.',
-  announcement: 'Free Shipping ** on orders over €49, throughout Germany',
-  announcementNote: 'Free shipping on orders over €49 throughout Germany',
+  announcement: 'Free Shipping on orders over ₹499',
+  announcementNote: 'Free shipping on orders over ₹499',
   logo: essraLogo,
-  address: 'Plot No. 1, Muthamil Nagar, Madhananguppam Road,\nKallikuppam, Ambattur,\nChennai - 600053, Tamil Nadu, India',
+  address:
+    'Plot No. 1, Muthamil Nagar, Madhananguppam Road,\nKallikuppam, Ambattur,\nChennai - 600053, Tamil Nadu, India',
   manufacturer: 'Siva Sakthi Food Products',
   phone: '+91 8056046101',
   email: 'essrafoods@gmail.com',

@@ -164,7 +164,7 @@ export default function AboutPage() {
                 Our Vision
               </h3>
               <p className="mt-3 text-[13px] leading-[1.55] text-[#68635f] lg:text-sm">
-                To be Europe’s most trusted bridge to traditional Indian
+                To be a trusted bridge to traditional Indian
                 nourishment by supporting local farmers, preserving traditional
                 stone-milling practices and making honest food accessible. We
                 aspire to bring the richness of Indian food traditions into

@@ -285,7 +285,7 @@ export const home = {
     highlight: 'Naturally Good.',
     quote: '"The goodness of tradition, made for every day."',
     description:
-      'Stone-milled European heirloom pantry staples crafted in authentic heritage tradition. Unadulterated purity, honest nutrition, and family wellness in every spoonful.',
+      'Stone-milled Indian heirloom pantry staples crafted in authentic heritage tradition. Unadulterated purity, honest nutrition, and family wellness in every spoonful.',
     buttonText: 'SEE ALL PRODUCTS',
     buttonUrl: '/?shop=all#featured-products',
   },
@@ -334,17 +334,17 @@ export const home = {
       [
         'pantry',
         'The Art of Slow Fermentation: Crafting the Crispiest Heirloom Dosa & Idly Podi',
-        'From balancing urad dal proportions in European kitchens to tempering curry leaves in unrefined sesame oil — unlock the authentic texture of...',
+        'From balancing urad dal proportions in home kitchens to tempering curry leaves in unrefined sesame oil — unlock the authentic texture of...',
       ],
       [
         'breakfast',
         'The Art of Slow Fermentation: Crafting the Crispiest Heirloom Dosa & Idly Podi',
-        'From balancing urad dal proportions in European kitchens to tempering curry leaves in unrefined sesame oil — unlock the authentic texture of...',
+        'From balancing urad dal proportions in home kitchens to tempering curry leaves in unrefined sesame oil — unlock the authentic texture of...',
       ],
       [
         'recipes',
         'The Art of Slow Fermentation: Crafting the Crispiest Heirloom Dosa & Idly Podi',
-        'From balancing urad dal proportions in European kitchens to tempering curry leaves in unrefined sesame oil — unlock the authentic texture of...',
+        'From balancing urad dal proportions in home kitchens to tempering curry leaves in unrefined sesame oil — unlock the authentic texture of...',
       ],
     ].map(([slug, title, description], i) => ({
       slug,
@@ -352,7 +352,7 @@ export const home = {
       description,
       image: [dosaComboBanner, heroMealImage, dosaComboBanner][i],
       imageAlt: title,
-      body: 'From balancing urad dal proportions in European kitchens to tempering curry leaves in unrefined sesame oil, slow fermentation brings out the authentic crispness and aroma of traditional South Indian dosas.',
+      body: 'From balancing urad dal proportions in home kitchens to tempering curry leaves in unrefined sesame oil, slow fermentation brings out the authentic crispness and aroma of traditional South Indian dosas.',
       isDraft: false,
     })),
   },

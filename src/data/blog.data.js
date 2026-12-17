@@ -59,7 +59,7 @@ const crispyDosaContent = {
       ['Preparation Time', '14–18 hours (soaking, grinding & resting)', '10–15 minutes (mix with water & rest)'],
       ['Flavour Profile', 'Deeply tangy, classic fermented aroma', 'Balanced, authentic grain & lentil warmth'],
       ['Texture & Crispness', 'Lacy, airy, crisp edges with soft centre', 'Evenly crisp, golden finish every pour'],
-      ['Climate Dependency', 'Sensitive to cold European winters', 'Consistent results in every season'],
+      ['Climate Dependency', 'Sensitive to cooler temperatures', 'Consistent results in every season'],
       ['Shelf Life & Storage', '3–4 days refrigerated', 'Up to 9 months in a cool, dry pantry'],
     ],
   },

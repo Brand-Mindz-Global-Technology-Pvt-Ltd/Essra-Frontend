@@ -29,7 +29,7 @@ const FIELDS = {
     label: 'Phone number',
     type: 'tel',
     autoComplete: 'tel',
-    placeholder: '+49 151 23456789',
+    placeholder: '+91 9876543210',
     maxLength: 30,
     hint: 'Include your country code.',
   },

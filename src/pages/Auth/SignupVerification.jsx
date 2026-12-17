@@ -106,7 +106,7 @@ export default function SignupVerification({
               autoComplete="tel"
               required
               maxLength={30}
-              placeholder="Include your country code, for example +49…"
+              placeholder="Include your country code, for example +91 9876543210…"
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
               disabled={auth.busy}
