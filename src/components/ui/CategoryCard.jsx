@@ -1,10 +1,11 @@
+import { Package } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function CategoryCard({ category, active }) {
-  const Icon = category.icon;
+  const Icon = category.icon || Package;
   return (
     <Link
-      to={`/?category=${category.slug}#featured-products`}
+      to={`/?category=${encodeURIComponent(category.slug)}#featured-products`}
       aria-current={active ? 'true' : undefined}
       className={`group flex flex-col items-center gap-3 border-b-2 px-1 py-2 text-center transition-colors focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-red ${
         active

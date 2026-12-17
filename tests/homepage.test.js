@@ -49,6 +49,7 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
     appType: 'custom',
   });
   let root;
+  let categoryApi, originalCategories;
   const { createElement: h, act } = await import('react');
   try {
     const { createRoot } = await import('react-dom/client');
@@ -67,6 +68,12 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
     const { products: fixtureProducts } = await server.ssrLoadModule(
       '/src/data/products.data.js',
     );
+    const { catalogClient } = await server.ssrLoadModule('/src/lib/http/catalogClient.js');
+    const { categories } = await server.ssrLoadModule('/src/data/categories.data.js');
+    categoryApi = catalogClient;
+    originalCategories = catalogClient.categories;
+    let savedCategories = categories.map(category => ({ ...category }));
+    catalogClient.categories = async () => savedCategories;
     const fixtureCatalog = {
       products: async () =>
         fixtureProducts.map((product) => ({ ...product, inStock: true })),
@@ -457,6 +464,11 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
       document.querySelector('.product-tabs [aria-pressed="true"]').textContent,
       'Customer Favorites',
     );
+    savedCategories = [...savedCategories, { id: 'new-category', slug: 'admin-added', name: 'Admin added category', image: 'https://example.com/category.webp' }];
+    await act(async () => window.dispatchEvent(new window.Event('essra:catalog-updated')));
+    const newCategory = document.querySelector('.shop-categories a[href="/?category=admin-added#featured-products"]');
+    assert.match(newCategory.textContent, /Admin added category/);
+    assert.equal(newCategory.querySelector('img').src, 'https://example.com/category.webp');
     assert.equal(document.querySelectorAll('a[href*="?product="]').length, 0);
     await act(async () => document.querySelector('.product-grid img').click());
     assert.equal(document.querySelector('dialog[open]'), null);
@@ -483,6 +495,7 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
       'noindex, nofollow',
     );
   } finally {
+    if (categoryApi) categoryApi.categories = originalCategories;
     if (root)
       await act(async () => {
         root.unmount();

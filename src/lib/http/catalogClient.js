@@ -1,5 +1,29 @@
 import { API_BASE_URL } from '@/lib/http/config';
 export const catalogClient = {
+  async categories(signal) {
+    const controller = new AbortController();
+    const abort = () => controller.abort();
+    if (signal?.aborted) abort();
+    signal?.addEventListener('abort', abort, { once: true });
+    const timer = setTimeout(abort, 15000);
+    try {
+      const items = [];
+      for (let page = 1; ; page++) {
+        const response = await fetch(`${API_BASE_URL}/catalog/categories?page=${page}&pageSize=100`, { signal: controller.signal, cache: 'no-store' });
+        const payload = await response.json();
+        if (!response.ok || !Array.isArray(payload.data?.items) || !Number.isInteger(payload.data.total)) throw new Error('Invalid category response');
+        items.push(...payload.data.items);
+        if (items.length >= payload.data.total) return items;
+        if (!payload.data.items.length) throw new Error('Incomplete category response');
+      }
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      throw new Error('Categories could not be loaded. Please try again.');
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', abort);
+    }
+  },
   async reviews(id, page = 1, signal) {
     const controller = new AbortController();
     const abort = () => controller.abort();
