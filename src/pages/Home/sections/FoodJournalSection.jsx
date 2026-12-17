@@ -24,7 +24,7 @@ export default function FoodJournalSection() {
 
         <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3 lg:mt-12">
           {journal.items.map((article) => {
-            const to = `/?article=${article.slug}`;
+            const to = `/blogs/${article.slug}`;
             return (
               <article
                 key={article.slug}

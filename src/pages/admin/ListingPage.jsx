@@ -1,5 +1,12 @@
 import { adminClasses } from '@/styles/admin.classes';
-import { Plus, Download, Pencil, Trash2, Eye } from 'lucide-react';
+import {
+  Plus,
+  Download,
+  Pencil,
+  Trash2,
+  Eye,
+  MessageSquareText,
+} from 'lucide-react';
 import DataState from '@/components/admin/DataState';
 
 function display(value) {
@@ -32,6 +39,7 @@ export default function ListingPage({
   onEdit,
   onDelete,
   onView,
+  onReviews,
   loading,
   error,
   onRetry,
@@ -197,6 +205,16 @@ export default function ListingPage({
                                   onClick={() => onView(row)}
                                 >
                                   <Eye size={16} /> View
+                                </button>
+                              )}
+                              {onReviews && (
+                                <button
+                                  type="button"
+                                  aria-label={`Reviews for ${row.name}`}
+                                  title="Review approvals"
+                                  onClick={() => onReviews(row)}
+                                >
+                                  <MessageSquareText size={16} />
                                 </button>
                               )}
                               {!onView && (

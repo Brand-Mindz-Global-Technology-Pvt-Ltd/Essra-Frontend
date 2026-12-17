@@ -8,6 +8,7 @@ import { useShop } from '@/hooks/ShopContext';
 import { formatPrice } from '@/utils/catalog';
 import Button from '@/components/ui/Button';
 import CheckoutPanel from './CheckoutPanel';
+import CartSidebar from './CartSidebar';
 
 export default function ShopPanels() {
   const [params] = useSearchParams();
@@ -47,7 +48,7 @@ function ActiveShopPanel() {
     : policyKey
       ? policy?.label || 'Information unavailable'
       : view === 'cart'
-        ? 'Your cart'
+        ? `Your Cart (${Object.values(cart).reduce((sum, quantity) => sum + quantity, 0)})`
         : view === 'checkout'
           ? 'Checkout'
           : view === 'wishlist'
@@ -88,11 +89,10 @@ function ActiveShopPanel() {
 
   const cartProducts = products.filter((item) => cart[item.id]);
   const wishProducts = products.filter((item) => wishlist.includes(item.id));
-  const hasUnpricedItems = cartProducts.some((item) => item.price == null);
   return (
     <dialog
       ref={ref}
-      className={`${storefrontClasses('shop-dialog')} ${view === 'checkout' ? 'w-[min(1040px,calc(100%_-_2rem))]!' : ''}`}
+      className={`${storefrontClasses('shop-dialog')} ${view === 'cart' ? 'cart-sidebar' : ''} ${view === 'checkout' ? 'w-[min(1040px,calc(100%_-_2rem))]!' : ''}`}
       aria-labelledby="panel-title"
       onCancel={(event) => {
         event.preventDefault();
@@ -111,7 +111,9 @@ function ActiveShopPanel() {
         }
       }}
     >
-      <div className={storefrontClasses('dialog-heading')}>
+      <div
+        className={`${storefrontClasses('dialog-heading')} ${view === 'cart' ? 'cart-sidebar-heading' : ''}`}
+      >
         <h2 id="panel-title" tabIndex={-1}>
           {title}
         </h2>
@@ -124,7 +126,9 @@ function ActiveShopPanel() {
           <X size={21} />
         </button>
       </div>
-      <div className={storefrontClasses('dialog-body')}>
+      <div
+        className={`${storefrontClasses('dialog-body')} ${view === 'cart' ? 'cart-sidebar-body' : ''}`}
+      >
         {storageError && (
           <p role="status" className={storefrontClasses('notice')}>
             Browser storage is unavailable. Your selections will only last for
@@ -170,7 +174,13 @@ function ActiveShopPanel() {
             </Link>
           </div>
         )}
-        {(view === 'cart' || view === 'wishlist') && (
+        {view === 'cart' && (
+          <CartSidebar
+            onCheckout={() => changeView('checkout')}
+            onClose={close}
+          />
+        )}
+        {view === 'wishlist' && (
           <>
             {(view === 'cart' ? cartProducts : wishProducts).length === 0 ? (
               <div className={storefrontClasses('empty-state')}>
@@ -249,23 +259,6 @@ function ActiveShopPanel() {
                   </li>
                 ))}
               </ul>
-            )}
-            {view === 'cart' && cartProducts.length > 0 && (
-              <div className={storefrontClasses('cart-summary')}>
-                <p>
-                  {hasUnpricedItems
-                    ? 'Total unavailable until product prices are confirmed.'
-                    : `Subtotal: ${formatPrice(cartProducts.reduce((sum, item) => sum + item.price * cart[item.id], 0))}`}
-                </p>
-                <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-                  <Button onClick={() => changeView('checkout')}>
-                    Checkout
-                  </Button>
-                  <Button variant="secondary" onClick={close}>
-                    Continue shopping
-                  </Button>
-                </div>
-              </div>
             )}
           </>
         )}

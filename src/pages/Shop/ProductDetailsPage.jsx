@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   ChevronLeft,
@@ -9,8 +9,6 @@ import {
   Send,
   Truck,
   Package,
-  Clock3,
-  CookingPot,
   Star,
   Minus,
   Plus,
@@ -19,12 +17,20 @@ import { useShop } from '@/hooks/ShopContext';
 import { catalogClient } from '@/lib/http/catalogClient';
 import { formatPrice } from '@/utils/catalog';
 import ProductKnowledgeSection from './ProductKnowledgeSection';
+import ProductReviews from './ProductReviews';
+import RelatedProductsSection from './RelatedProductsSection';
 import SEO from '@/components/common/SEO';
+import ProductHighlights from '@/components/ui/ProductHighlights';
 
 export default function ProductDetailsPage() {
   const { slug } = useParams();
   const [state, setState] = useState({});
   const [revision, setRevision] = useState(0);
+  const updateReviewSummary = useCallback((id, summary) => {
+    setState(current => current.product?.id === id && (current.product.rating !== summary.average || current.product.reviewCount !== summary.total)
+      ? { ...current, product: { ...current.product, rating: summary.average, reviewCount: summary.total } }
+      : current);
+  }, []);
   const key = `${slug}:${revision}`;
   useEffect(() => {
     const controller = new AbortController();
@@ -111,10 +117,14 @@ export default function ProductDetailsPage() {
               key={current.product.id}
               product={current.product}
             />
+            <ProductHighlights product={current.product} />
             <ProductKnowledgeSection
               key={`${current.product.id}-knowledge`}
               knowledge={current.product.knowledge}
             />
+            <ProductReviews key={`${current.product.id}-reviews`} product={current.product} onSummary={updateReviewSummary} />
+            <ProductFaq key={`${current.product.id}-faq`} product={current.product} />
+            <RelatedProductsSection key={`${current.product.id}-recommendations`} product={current.product} />
           </>
         )}
       </section>
@@ -168,7 +178,7 @@ function ProductOverview({ product }) {
     }
   }
   return (
-    <div className="mx-auto grid w-[calc(100%_-_3rem)] max-w-[1200px] gap-8 lg:w-[calc(100%_-_11rem)] lg:grid-cols-[1.42fr_1fr] lg:gap-[42px] xl:w-[calc(100%_-_8rem)]">
+    <div className="mx-auto grid w-[calc(100%_-_3rem)] max-w-[1320px] gap-8 lg:w-[calc(100%_-_6rem)] lg:grid-cols-[1.2fr_1fr] lg:gap-10 xl:w-[calc(100%_-_6rem)]">
       <div className="min-w-0">
         <div className="relative aspect-[1.23/1] overflow-hidden rounded-[10px] bg-white">
           <img
@@ -237,10 +247,10 @@ function ProductOverview({ product }) {
         )}
       </div>
       <div className="min-w-0 pt-0.5">
-        <h1 className="font-dm-text text-[40px] leading-[1.2] font-normal tracking-[-.02em]">
+        <h1 className="font-dm-text text-[36px] sm:text-[44px] leading-[1.2] font-normal tracking-[-.02em]">
           {product.name}
         </h1>
-        <div className="mt-1.5 flex items-center gap-2 border-b border-[#dedbd5] pb-3.5 text-[10px]">
+        <div className="mt-1.5 flex flex-wrap items-center gap-2 border-b border-[#dedbd5] pb-3.5 text-[10px]">
           <span
             className="flex gap-px"
             aria-label={
@@ -257,18 +267,18 @@ function ProductOverview({ product }) {
               />
             ))}
           </span>
-          <span className="text-[#605550]">
+          <span className={`text-[11px] text-[#605550] ${rating ? 'underline underline-offset-2' : ''}`}>
             {rating
               ? `${rating.toFixed(1)} (${product.reviewCount || 0} Customer Reviews)`
               : 'No customer reviews yet'}
           </span>
         </div>
-        <p className="mt-7 line-clamp-4 font-poppins text-[13px] leading-[19px] font-normal text-[#5b4c47]">
+        <p className="mt-7 font-poppins text-[14px] leading-[22px] font-normal text-[#5b4c47]">
           {product.description ||
             'Product information is being updated. Please check the pack for full details.'}
         </p>
         <div className="mt-7 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 font-jakarta">
-          <p className="text-[28px] leading-tight font-semibold">
+          <p className="text-[30px] leading-tight sm:text-[32px] font-semibold">
             MRP: {formatPrice(product.price)}
           </p>
           {product.originalPrice > product.price && (
@@ -280,10 +290,10 @@ function ProductOverview({ product }) {
             <span className="text-[10px]">{product.priceNote}</span>
           )}
         </div>
-        <div className="mt-4 max-w-[335px]">
-          <div className="grid grid-cols-[1fr_104px] gap-2">
+        <div className="mt-5 w-full">
+          <div className="grid grid-cols-[minmax(0,1fr)_120px] gap-4">
             <fieldset className="font-dm-sans">
-              <legend className="mb-1.5 text-xs font-medium">
+              <legend className="mb-2 text-[13px] font-medium">
                 Package Size
               </legend>
               <div className="grid grid-cols-2 gap-2">
@@ -295,7 +305,7 @@ function ProductOverview({ product }) {
                       variant.id === product.id ? 'true' : undefined
                     }
                     preventScrollReset
-                    className={`grid min-h-11 place-items-center rounded-[2px] border px-2 text-xs lg:min-h-[31px] ${variant.id === product.id ? 'border-[#a44b4d] bg-[#f6dfe0] text-[#741b1e]' : 'border-[#e0d6ca] bg-white hover:border-[#a44b4d]'}`}
+                    className={`grid min-h-11 place-items-center rounded-[2px] border px-3 text-sm ${variant.id === product.id ? 'border-[#a44b4d] bg-[#f6dfe0] text-[#741b1e]' : 'border-[#e0d6ca] bg-white hover:border-[#a44b4d]'}`}
                   >
                     {variant.weight}
                   </Link>
@@ -303,8 +313,8 @@ function ProductOverview({ product }) {
               </div>
             </fieldset>
             <div>
-              <p className="mb-1.5 text-xs font-medium">Quantity</p>
-              <div className="grid min-h-11 grid-cols-3 items-center rounded-[2px] border border-[#e0d6ca] bg-white lg:min-h-[31px]">
+              <p className="mb-2 text-[13px] font-medium">Quantity</p>
+              <div className="grid min-h-11 grid-cols-3 items-center rounded-[2px] border border-[#e0d6ca] bg-white">
                 <button
                   type="button"
                   aria-label="Decrease quantity"
@@ -314,7 +324,7 @@ function ProductOverview({ product }) {
                 >
                   <Minus size={13} />
                 </button>
-                <output aria-label="Quantity" className="text-center text-xs">
+                <output aria-label="Quantity" className="text-center text-sm">
                   {quantity}
                 </output>
                 <button
@@ -329,12 +339,12 @@ function ProductOverview({ product }) {
               </div>
             </div>
           </div>
-          <div className="mt-7 grid grid-cols-[1fr_86px] gap-[30px]">
+          <div className="mt-7 grid grid-cols-[minmax(0,1fr)_88px] gap-4 sm:grid-cols-[minmax(0,1fr)_104px] sm:gap-5">
             <button
               type="button"
               disabled={!product.inStock || busy}
               onClick={() => purchase(false)}
-              className="inline-flex min-h-11 items-center justify-center gap-2 bg-[#74252a] px-3 font-poppins text-xs font-semibold tracking-wide text-white hover:bg-[#5d1b20] disabled:opacity-50 lg:min-h-[34px]"
+              className="inline-flex min-h-11 items-center justify-center gap-2 bg-[#74252a] px-3 font-poppins text-sm font-normal text-white hover:bg-[#5d1b20] disabled:opacity-50"
             >
               <ShoppingCart size={15} />
               {!product.inStock
@@ -348,7 +358,7 @@ function ProductOverview({ product }) {
               aria-label={`${wished ? 'Remove' : 'Save'} ${product.name} ${wished ? 'from' : 'to'} wishlist`}
               aria-pressed={wished}
               onClick={() => toggleWishlist(product.id)}
-              className="grid min-h-11 place-items-center rounded-[2px] border border-[#e0d6ca] bg-white lg:min-h-[34px]"
+              className="grid min-h-11 place-items-center rounded-[2px] border border-[#e0d6ca] bg-white"
             >
               <Heart
                 size={19}
@@ -362,7 +372,7 @@ function ProductOverview({ product }) {
             type="button"
             disabled={!product.inStock || busy}
             onClick={() => purchase(true)}
-            className="mt-3.5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[2px] border border-[#8a3034] text-xs font-semibold text-[#741b1e] hover:bg-[#f6dfe0] disabled:opacity-50 lg:min-h-[34px]"
+            className="mt-3.5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[2px] border border-[#8a3034] font-poppins text-sm font-normal text-[#741b1e] hover:bg-[#f6dfe0] disabled:opacity-50"
           >
             Buy Now <Send size={13} />
           </button>
@@ -373,7 +383,7 @@ function ProductOverview({ product }) {
           </p>
         )}
         {(product.deliveryText || product.shippingText) && (
-          <div className="mt-7 space-y-1.5 text-[11px] text-[#66534c]">
+          <div className="mt-7 space-y-2 text-[12px] text-[#66534c]">
             {product.deliveryText && (
               <p className="flex items-start gap-2">
                 <Truck size={14} className="mt-px shrink-0 text-[#741b1e]" />
@@ -388,27 +398,30 @@ function ProductOverview({ product }) {
             )}
           </div>
         )}
-        {((product.preparationMinutes && product.preparationLabel) ||
-          product.recipeLabel) && (
-          <div className="mt-7 grid max-w-[394px] grid-cols-2 gap-[26px]">
-            {product.preparationMinutes && product.preparationLabel && (
-              <div className="flex min-h-[78px] items-center justify-center gap-3 border border-[#aa8b79] bg-[#74252a] px-3 text-white">
-                <Clock3 size={25} className="shrink-0" />
-                <div className="font-jakarta">
-                  <p className="text-[15px]">{product.preparationLabel}</p>
-                  <p className="mt-0.5 text-[13px] font-semibold">{`Approx. ${product.preparationMinutes} mins`}</p>
-                </div>
-              </div>
-            )}
-            {product.recipeLabel && (
-              <div className="flex min-h-[78px] items-center justify-center gap-3 border border-[#aa8b79] bg-[#74252a] px-3 text-white">
-                <CookingPot size={26} className="shrink-0" />
-                <p className="text-[15px]">{product.recipeLabel}</p>
-              </div>
-            )}
-          </div>
-        )}
+
       </div>
     </div>
+  );
+}
+
+function ProductFaq({ product }) {
+  const faqs = (product.knowledge?.faqs || []).filter(row => row.label?.trim() && row.value?.trim());
+  const [expanded, setExpanded] = useState(0);
+  if (!faqs.length) return null;
+  return (
+    <section aria-labelledby="product-faq-heading" className="mx-auto my-12 grid w-[calc(100%_-_3rem)] max-w-[1320px] gap-8 font-poppins md:grid-cols-[0.9fr_1.4fr] md:gap-16">
+      <div>
+        <h2 id="product-faq-heading" className="font-dm-text text-[30px] leading-tight text-[#252522] sm:text-[34px]">A Little More <em className="font-normal text-[#f01823]">to know</em></h2>
+        <p className="mt-5 max-w-[390px] text-[12px] leading-5 text-[#62514e]">{product.knowledge.faqIntroduction || `A little more about ${product.name}. Find answers to your product questions below.`}</p>
+      </div>
+      <div className="border-t border-[#e4dacf]">
+        {faqs.map((row, index) => (
+          <div key={index} className="border-b border-[#e4dacf] py-3.5">
+            <h3><button type="button" id={`product-faq-question-${index}`} aria-expanded={expanded === index} aria-controls={`product-faq-answer-${index}`} onClick={() => setExpanded(expanded === index ? null : index)} className="flex w-full items-start justify-between gap-5 text-left text-[13px] leading-5 font-semibold text-[#252522] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#74252a]">{row.label}<span aria-hidden="true" className="shrink-0 text-[20px] font-normal text-[#74252a]">{expanded === index ? '\u2212' : '+'}</span></button></h3>
+            <div id={`product-faq-answer-${index}`} role="region" aria-labelledby={`product-faq-question-${index}`} hidden={expanded !== index} className="pt-2 text-[12px] leading-5 whitespace-pre-line break-words text-[#62514e]">{row.value}</div>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

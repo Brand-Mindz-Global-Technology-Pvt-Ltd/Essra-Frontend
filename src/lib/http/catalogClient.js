@@ -1,5 +1,39 @@
 import { API_BASE_URL } from '@/lib/http/config';
 export const catalogClient = {
+  async reviews(id, page = 1, signal) {
+    const controller = new AbortController();
+    const abort = () => controller.abort();
+    if (signal?.aborted) abort();
+    signal?.addEventListener('abort', abort, { once: true });
+    const timer = setTimeout(abort, 15000);
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/catalog/products/${encodeURIComponent(id)}/reviews?page=${page}&pageSize=10`,
+        { signal: controller.signal, cache: 'no-store' },
+      );
+      const payload = await response.json();
+      if (
+        !response.ok ||
+        !Array.isArray(payload.data?.items) ||
+        !payload.data?.summary
+      )
+        throw new Error(
+          payload.error?.message ||
+            'Reviews could not be loaded. Please try again.',
+        );
+      return payload.data;
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      throw new Error(
+        error.name === 'AbortError'
+          ? 'Reviews timed out. Please try again.'
+          : 'Reviews could not be loaded. Please try again.',
+      );
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', abort);
+    }
+  },
   async product(slug, signal) {
     const controller = new AbortController();
     const abort = () => controller.abort();

@@ -115,7 +115,7 @@ export default function RecordEditor({
     }
   }
   return (
-    <AdminDialog title={title} onClose={onClose} busy={busy || galleryBusy}>
+    <AdminDialog title={title} onClose={onClose} busy={busy || galleryBusy} wide={resource === 'products'}>
       {!loaded &&
         (loadError ? (
           <div role="alert">
@@ -143,6 +143,7 @@ export default function RecordEditor({
                     'preparationLabel',
                     'preparationMinutes',
                     'recipeLabel',
+                    'servings',
                     'deliveryText',
                     'shippingText',
                   ].map((name) => [name, form.get(name) || '']),
@@ -150,7 +151,7 @@ export default function RecordEditor({
               );
             }
           }}
-          className="grid gap-4"
+          className="grid min-w-0 grid-cols-1 gap-4"
           aria-busy={busy || galleryBusy}
         >
           {resource === 'products' && (
@@ -160,15 +161,15 @@ export default function RecordEditor({
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-stone-600">
                 Manage the title, photos, description, pricing, pack sizes,
-                delivery messages and maroon badges below. Optional messages and
-                badges are hidden when blank. Purchase buttons are added
+                delivery messages and the three icon highlights below. Optional delivery messages are hidden when blank. Missing servings
+                displays Not specified until a verified count is saved. Purchase buttons are added
                 automatically; ratings come from customer reviews.
               </p>
             </div>
           )}
           {safeFields.some((field) => field.type === 'checkbox') && (
-            <fieldset className="rounded-lg border border-[#e8dec8] p-4">
-              <legend className="px-2 text-sm font-semibold">
+            <fieldset className="min-w-0 rounded-lg border border-[#e8dec8] p-4">
+              <legend className="max-w-full px-2 text-sm font-semibold whitespace-normal">
                 Home page sections
               </legend>
               <p className="mb-3 text-xs text-stone-500">
@@ -208,12 +209,12 @@ export default function RecordEditor({
               key={group.id}
               className={
                 group.label
-                  ? 'rounded-lg border border-[#e8dec8] p-4'
-                  : 'border-0 p-0'
+                  ? 'min-w-0 rounded-lg border border-[#e8dec8] p-4'
+                  : 'min-w-0 border-0 p-0'
               }
             >
               {group.label && (
-                <legend className="px-2 text-sm font-semibold">
+                <legend className="max-w-full px-2 text-sm font-semibold whitespace-normal">
                   {group.label}
                 </legend>
               )}
@@ -222,7 +223,7 @@ export default function RecordEditor({
                   {group.description}
                 </p>
               )}
-              <div className="grid gap-4">
+              <div className="grid min-w-0 grid-cols-1 gap-4">
                 {group.fields.map((field) =>
                   field.type === 'productKnowledge' ? (
                     <ProductKnowledgeInput
@@ -233,7 +234,7 @@ export default function RecordEditor({
                       onBusyChange={setGalleryBusy}
                     />
                   ) : field.type === 'gallery' ? (
-                    <fieldset key={field.name} className="grid gap-2">
+                    <fieldset key={field.name} className="grid min-w-0 gap-2">
                       <legend className="mb-2 text-sm font-medium">
                         {field.label}
                       </legend>
@@ -267,7 +268,7 @@ export default function RecordEditor({
                           defaultValue={
                             loaded?.[field.name] ?? field.defaultValue ?? ''
                           }
-                          className="rounded-lg border border-[#e8dec8] bg-white p-3"
+                          className="min-w-0 w-full rounded-lg border border-[#e8dec8] bg-white p-3"
                         >
                           <option value="">Select {field.label}</option>
                           {(field.options || [])
@@ -292,7 +293,7 @@ export default function RecordEditor({
                             loaded?.[field.name] ?? field.defaultValue ?? ''
                           }
                           rows={4}
-                          className="rounded-lg border border-[#e8dec8] p-3"
+                          className="min-w-0 w-full rounded-lg border border-[#e8dec8] p-3"
                         />
                       ) : (
                         <input
@@ -335,7 +336,7 @@ export default function RecordEditor({
                                   .replace(/^-|-$/g, '');
                             }
                           }}
-                          className="rounded-lg border border-[#e8dec8] p-3"
+                          className="min-w-0 w-full rounded-lg border border-[#e8dec8] p-3"
                         />
                       )}
                       {field.hint && (

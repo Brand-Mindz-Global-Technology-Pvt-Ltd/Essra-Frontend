@@ -31,6 +31,8 @@ test('product details gallery, real package prices, quantity and purchase contro
     '/src/lib/http/catalogClient.js',
   );
   const original = catalogClient.product;
+  const originalReviews = catalogClient.reviews;
+  catalogClient.reviews = async () => ({ items: [], summary: { total: 0, average: null, verifiedCount: 0, distribution: {} }, page: 1, pageSize: 10 });
   let showBadges = true;
   const variants = [
     { id: 'ragi-200', slug: 'ragi-mix-200g', weight: '200g', price: 70 },
@@ -51,6 +53,8 @@ test('product details gallery, real package prices, quantity and purchase contro
     preparationLabel: 'Preparation Time',
     shippingText: showBadges ? 'Free shipping on orders over EUR 49' : '',
     recipeLabel: showBadges ? 'One Pot Recipe' : '',
+    servings: showBadges ? 2 : null,
+    knowledge: { faqIntroduction: 'Product-specific guidance.', faqs: [{ label: `What is ${slug}?`, value: `Details for ${slug}.` }, { label: 'How to store?', value: 'Follow the pack instructions.' }] },
     variants,
   });
   let calls = [],
@@ -117,6 +121,13 @@ test('product details gallery, real package prices, quantity and purchase contro
         .click(),
     );
     assert.deepEqual(calls.at(-1), { id: 'ragi-400', quantity: 2 });
+    const firstFaq = document.querySelector('#product-faq-question-0');
+    assert.equal(firstFaq.getAttribute('aria-expanded'), 'true');
+    assert.match(firstFaq.textContent, /ragi-mix-400g/);
+    await act(async () => document.querySelector('#product-faq-question-1').click());
+    assert.equal(document.querySelector('#product-faq-answer-0').hidden, true);
+    assert.equal(document.querySelector('#product-faq-answer-1').hidden, false);
+
     await act(async () =>
       document
         .querySelector('[aria-label="Save Ragi Mix to wishlist"]')
@@ -129,6 +140,8 @@ test('product details gallery, real package prices, quantity and purchase contro
         .click(),
     );
     assert.match(document.querySelector('section').textContent, /70/);
+    assert.match(document.querySelector('#product-faq-question-0').textContent, /ragi-mix-200g/);
+    assert.equal(document.querySelector('#product-faq-answer-0').hidden, false);
     allowed = false;
     await act(async () =>
       [...document.querySelectorAll('button')]
@@ -145,8 +158,10 @@ test('product details gallery, real package prices, quantity and purchase contro
     assert.equal(location.search, '?view=checkout');
     assert.match(
       document.querySelector('section').textContent,
-      /Approx. 10 mins/,
+      /10 MIN/,
     );
+    assert.match(document.querySelector('section').textContent, /2 PEOPLE/);
+    assert.match(document.querySelector('section').textContent, /ONE POT/);
     showBadges = false;
     await act(async () =>
       [...document.querySelectorAll('a')]
@@ -159,6 +174,7 @@ test('product details gallery, real package prices, quantity and purchase contro
     );
   } finally {
     catalogClient.product = original;
+    catalogClient.reviews = originalReviews;
     await act(async () => root.unmount());
     await server.close();
     dom.window.close();

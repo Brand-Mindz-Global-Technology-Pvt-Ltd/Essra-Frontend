@@ -28,7 +28,7 @@ export default function ProductKnowledgeSection({ knowledge = {} }) {
   return (
     <section
       aria-labelledby={`${id}-heading`}
-      className="mx-auto mt-12 mb-6 w-[calc(100%-3rem)] max-w-[1026px] font-poppins"
+      className="mx-auto mt-12 mb-6 w-[calc(100%_-_3rem)] max-w-[1320px] font-poppins"
     >
       <h2
         id={`${id}-heading`}

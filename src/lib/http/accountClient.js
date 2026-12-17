@@ -76,6 +76,11 @@ export function createAccountClient({
         method: 'POST',
         body,
       }),
+    submitProductReview: (id, body) =>
+      request(`/products/${encodeURIComponent(id)}/reviews`, {
+        method: 'POST',
+        body,
+      }),
     profile: (signal) => request('', { signal }),
     orders: (page = 1, signal) => request(`/orders?page=${page}`, { signal }),
     placeOrder: (body) => request('/orders', { method: 'POST', body }),

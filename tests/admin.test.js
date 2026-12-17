@@ -294,12 +294,12 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
     assert.match(
       document.querySelector('[aria-label="Product details badge preview"]')
         .textContent,
-      /Approx. 10 mins/,
+      /10 MIN/,
     );
     assert.match(
       document.querySelector('[aria-label="Product details badge preview"]')
         .textContent,
-      /One Pot Recipe/,
+      /ONE POT/,
     );
     await act(async () => {
       const minutes = document.querySelector(
@@ -314,7 +314,7 @@ test('admin uses API data, query pagination, real mutations and unavailable stat
     assert.match(
       document.querySelector('[aria-label="Product details badge preview"]')
         .textContent,
-      /Approx. 12 mins/,
+      /12 MIN/,
     );
     assert.equal(
       document.querySelector('input[name="bestSeller"]').checked,

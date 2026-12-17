@@ -10,6 +10,7 @@ import {
   Send,
 } from 'lucide-react';
 import SEO from '@/components/common/SEO';
+import { site } from '@/data/site.data';
 import { sendContactMessage } from '@/lib/http/contactClient';
 import contactPhoto from '@/assets/contact/Contact-banner.webp';
 
@@ -400,7 +401,7 @@ export default function ContactPage() {
               id="location-heading"
               className="mt-3 font-dm-text text-[clamp(1.75rem,2.8vw,2.5rem)] leading-tight text-[#202020]"
             >
-              Find Us in <em className="text-[#e91d23]">Germany.</em>
+              Find Us in <em className="text-[#e91d23]">Chennai.</em>
             </h2>
             <p className="mt-3 text-xs leading-relaxed text-[#5a534e]">
               Rooted in tradition, bringing authentic flavours closer to you.
@@ -408,21 +409,21 @@ export default function ContactPage() {
           </div>
           <div className="relative h-[305px] overflow-hidden bg-[#eeeee9] sm:h-[340px] xl:h-[400px]">
             <iframe
-              title="ESSRA location in Leipzig, Germany"
-              src="https://maps.google.com/maps?q=Leipzig%2C%20Germany&z=14&output=embed"
+              title="Siva Sakthi Food Products location in Chennai, India"
+              src={`https://maps.google.com/maps?q=${encodeURIComponent(site.address.replace(/\n/g, ' '))}&z=16&output=embed`}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               className="h-full w-full border-0"
             />
             <div className="absolute bottom-2 left-2 max-w-[265px] border border-[#ead0d1] bg-white/95 px-3 py-3">
               <p className="text-[9px] font-semibold text-[#8c1116]">
-                ESSRA HERITAGE FOODS
+                {site.manufacturer}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#5a534e]">
-                123-Guel Straße, Wuerttemberg, Leipzig, Germany
+                {site.address}
               </p>
               <a
-                href="https://www.google.com/maps/dir/?api=1&destination=Leipzig%2C%20Germany"
+                href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(site.address.replace(/\n/g, ' '))}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-2 inline-flex rounded-full bg-[#bf0013] px-4 py-1.5 text-[10px] font-semibold text-white transition-colors hover:bg-[#8c1116] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#bf0013]"

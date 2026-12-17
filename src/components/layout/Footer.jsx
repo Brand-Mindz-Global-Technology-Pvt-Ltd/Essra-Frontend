@@ -112,7 +112,7 @@ export default function Footer() {
             <div className="mt-4 space-y-3 font-footer text-xs text-white/70">
               {site.phone && (
                 <a
-                  href={`tel:${site.phone}`}
+                  href={`tel:${site.phone.replace(/[^+\d]/g, '')}`}
                   className="flex items-center gap-2.5 transition-colors hover:text-paper hover:underline hover:underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-paper"
                 >
                   <Phone

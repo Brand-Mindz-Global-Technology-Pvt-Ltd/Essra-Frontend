@@ -2,6 +2,8 @@ import { useState } from 'react';
 import CategoryImageInput from './CategoryImageInput';
 
 const empty = {
+  faqs: [],
+  faqIntroduction: '',
   ingredients: [],
   ingredientDeclaration: '',
   compositionSource: '',
@@ -14,7 +16,7 @@ const empty = {
   productInformation: [],
 };
 const inputClass =
-  'w-full rounded-lg border border-[#e8dec8] bg-white p-2 text-sm';
+  'min-w-0 w-full rounded-lg border border-[#e8dec8] bg-white p-2 text-sm';
 export default function ProductKnowledgeInput({
   name,
   value,
@@ -34,14 +36,14 @@ export default function ProductKnowledgeInput({
       ),
     }));
   return (
-    <div className="grid gap-5">
+    <div className="grid min-w-0 grid-cols-1 gap-5">
       <input type="hidden" name={name} value={JSON.stringify(data)} />
       <p className="text-xs text-stone-600">
         Shown in the four tabs under “All You Need to Know”. Use verified label
         information. Empty content displays an information-unavailable message;
         no health or allergen claims are generated.
       </p>
-      <fieldset disabled={locked} className="grid gap-3">
+      <fieldset disabled={locked} className="grid min-w-0 grid-cols-1 gap-3">
         <legend className="mb-2 font-semibold">
           Ingredients tab: circular photos (up to 20)
         </legend>
@@ -102,7 +104,7 @@ export default function ProductKnowledgeInput({
           Add ingredient
         </button>
       </fieldset>
-      <fieldset disabled={locked} className="grid gap-3">
+      <fieldset disabled={locked} className="grid min-w-0 grid-cols-1 gap-3">
         <legend className="mb-2 font-semibold">
           Ingredients tab: declaration side panel
         </legend>
@@ -164,17 +166,23 @@ export default function ProductKnowledgeInput({
           className={inputClass}
         />
       </label>
+      <label>
+        Product FAQ introduction
+        <textarea disabled={locked} maxLength={500} value={data.faqIntroduction} onChange={event => update('faqIntroduction', event.target.value)} className={inputClass} />
+        <span className="text-xs text-stone-500">Shown beside the FAQ heading below reviews on this product's details page. Add verified questions and answers below. The section stays hidden until questions are saved.</span>
+      </label>
       {[
+        ['faqs', 'Product details FAQ: questions and answers (up to 20)', 20],
         ['nutrition', 'Nutritional Values tab', 30],
         ['preparation', 'Preparation tab: illustrated steps in order', 12],
         ['productInformation', 'Product Information tab', 30],
       ].map(([key, label, max]) => (
-        <fieldset key={key} disabled={locked} className="grid gap-3">
+        <fieldset key={key} disabled={locked} className="grid min-w-0 grid-cols-1 gap-3">
           <legend className="mb-2 font-semibold">{label}</legend>
           {data[key].map((row, index) => (
             <div key={index} className="grid gap-2 rounded-lg border p-3">
               <label>
-                {key === 'preparation' ? 'Step heading' : 'Label'}
+                {key === 'faqs' ? 'Question' : key === 'preparation' ? 'Step heading' : 'Label'}
                 <input
                   required
                   maxLength={150}
@@ -234,7 +242,7 @@ export default function ProductKnowledgeInput({
                 </>
               )}
               <label>
-                {key === 'preparation' ? 'Instructions' : 'Value'}
+                {key === 'faqs' ? 'Answer' : key === 'preparation' ? 'Instructions' : 'Value'}
                 <textarea
                   required
                   maxLength={2000}
@@ -267,7 +275,7 @@ export default function ProductKnowledgeInput({
             }
             className="justify-self-start rounded border px-3 py-2 text-sm"
           >
-            Add {key === 'preparation' ? 'step' : 'row'}
+            Add {key === 'faqs' ? 'FAQ' : key === 'preparation' ? 'step' : 'row'}
           </button>
         </fieldset>
       ))}

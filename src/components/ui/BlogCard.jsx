@@ -3,7 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function BlogCard({ article }) {
-  const to = `/?article=${article.slug}`;
+  const to = `/blogs/${article.slug}`;
   return (
     <article className="blog-card">
       <Link to={to} tabIndex={-1} aria-hidden="true">

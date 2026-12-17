@@ -43,6 +43,7 @@ test('Google admin-customer linking uses a minimal form and confirms the session
   const server = await createServer({
     server: { middlewareMode: true, hmr: false, ws: false },
     appType: 'custom',
+    optimizeDeps: { noDiscovery: true, include: [] },
   });
   const { createElement: h, act } = await import('react');
   const { createRoot } = await import('react-dom/client');
@@ -103,6 +104,13 @@ test('Google admin-customer linking uses a minimal form and confirms the session
       (node) => node.textContent.trim() === name,
     );
   const click = (node) => act(async () => node.click());
+  const waitFor = async (condition) => {
+    const deadline = performance.now() + 5000;
+    while (!condition()) {
+      if (performance.now() >= deadline) assert.fail('Expected verification state did not render');
+      await act(async () => { await new Promise(resolve => setTimeout(resolve,20)); });
+    }
+  };
   const fill = (name, value) =>
     act(async () => {
       const node = document.querySelector(`[name="${name}"]`);
@@ -143,18 +151,19 @@ test('Google admin-customer linking uses a minimal form and confirms the session
     assert.ok(
       document.body.textContent.includes('Confirm your existing account'),
     );
+    await waitFor(() => button('Resend code') && !button('Resend code').disabled);
     await click(button('Resend code'));
     assert.equal(resends, 1);
     assert.ok(document.body.textContent.includes('Only the latest code will work'));
     assert.ok(!document.body.textContent.includes('10 minutes'));
     // Resend must not give the interface another ten-minute lifetime.
     Date.now = () => Date.parse(challenge.expiresAt) + 1000;
-    await act(async () => { await new Promise(resolve => setTimeout(resolve, 1100)); });
+    await waitFor(() => document.body.textContent.includes('This verification has expired. Choose Google again'));
     assert.ok(document.body.textContent.includes('This verification has expired. Choose Google again'));
     assert.equal(button('Verify and sign in').disabled, true);
     assert.equal(button('Resend code in 60s')?.disabled ?? button('Resend code')?.disabled, true);
     Date.now = originalNow;
-    await act(async () => { await new Promise(resolve => setTimeout(resolve, 1100)); });
+    await waitFor(() => !document.body.textContent.includes('This verification has expired. Choose Google again'));
     await fill('phone', '+4915112345678');
     await fill('otp', '111111');
     await click(button('Verify and sign in'));

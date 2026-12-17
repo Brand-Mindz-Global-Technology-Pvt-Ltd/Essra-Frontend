@@ -1,3 +1,4 @@
+import AdminProductReviews from '@/components/admin/AdminProductReviews';
 import { useEffect, useState } from 'react';
 import ListingPage from './ListingPage';
 import useAdminData from '@/hooks/useAdminData';
@@ -15,6 +16,7 @@ export default function ResourcePage({ resource }) {
   const [channel, setChannel] = useState('');
   const [page, setPage] = useState(1);
   const [editor, setEditor] = useState(null);
+  const [reviewProduct, setReviewProduct] = useState(null);
   const [viewedOrder, setViewedOrder] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -99,12 +101,19 @@ export default function ResourcePage({ resource }) {
         capabilities={capabilities}
         onAdd={() => setEditor({})}
         onEdit={setEditor}
+        onReviews={resource === 'products' ? setReviewProduct : undefined}
         onView={resource === 'orders' ? setViewedOrder : undefined}
         onDelete={(row) => {
           setMutationError('');
           setDeleteTarget(row);
         }}
       />
+      {reviewProduct && (
+        <AdminProductReviews
+          product={reviewProduct}
+          onClose={() => setReviewProduct(null)}
+        />
+      )}
       {viewedOrder && (
         <AdminOrderDetails
           orderId={viewedOrder.id}

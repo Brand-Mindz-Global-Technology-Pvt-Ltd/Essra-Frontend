@@ -182,6 +182,16 @@ export function createAdminClient({
         id: 'export',
         responseType: 'blob',
       }),
+    productReviews: (id, query, signal) =>
+      request('products', { id, subresource: 'reviews', query, signal }),
+    moderateProductReview: (id, reviewId, body) =>
+      request('products', {
+        id,
+        subresource: 'reviews',
+        childId: reviewId,
+        method: 'PATCH',
+        body,
+      }),
     get: (resource, options) => request(resource, options),
     save: (resource, body, id) =>
       request(resource, { method: id == null ? 'POST' : 'PATCH', body, id }),

@@ -271,7 +271,7 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
     assert.ok(document.querySelector('dialog[open]'));
     assert.match(
       document.querySelector('dialog').textContent,
-      /Subtotal: ₹199/,
+      /Subtotal₹199/,
     );
     await act(async () => {
       document
@@ -289,7 +289,7 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
     );
     await act(async () =>
       [...document.querySelectorAll('dialog button')]
-        .find((button) => button.textContent === 'Checkout')
+        .find((button) => button.textContent.includes('Proceed to Checkout'))
         .click(),
     );
     assert.equal(
@@ -382,7 +382,7 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
     );
     assert.equal(
       document.querySelector('#panel-title').textContent,
-      'Your cart',
+      'Your Cart (0)',
     );
     assert.deepEqual(
       JSON.parse(localStorage.getItem('essra-store-v1')).cart,

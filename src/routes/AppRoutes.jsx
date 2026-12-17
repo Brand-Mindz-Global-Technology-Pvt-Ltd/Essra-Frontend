@@ -17,6 +17,7 @@ const ShopPage = lazy(() => import('@/pages/Shop/ShopPage'));
 const ProductDetailsPage = lazy(
   () => import('@/pages/Shop/ProductDetailsPage'),
 );
+const BlogDetailsPage = lazy(() => import('@/pages/Blog/BlogDetailsPage'));
 const PolicyPage = lazy(() => import('@/pages/Policies/PolicyPage'));
 
 export default function AppRoutes() {
@@ -42,6 +43,7 @@ export default function AppRoutes() {
           <Route path="contact" element={<ContactPage />} />
           <Route path="shop" element={<ShopPage />} />
           <Route path="products/:slug" element={<ProductDetailsPage />} />
+          <Route path="blogs/:slug" element={<BlogDetailsPage />} />
           {policyNavigation.map((page) => (
             <Route
               key={page.key}
