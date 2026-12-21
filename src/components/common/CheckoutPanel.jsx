@@ -46,7 +46,7 @@ function CheckoutContent({ onBack }) {
   const [requestId] = useState(() => crypto.randomUUID());
   const [placing, setPlacing] = useState(false);
   const [placed, setPlaced] = useState(null);
-  const [paymentConfig, setPaymentConfig] = useState({ cashfreeEnabled: false });
+  const [paymentConfig, setPaymentConfig] = useState({ cashfreeEnabled: false, sandboxCheckoutEnabled: false });
   const [paymentMethod, setPaymentMethod] = useState('cash_on_delivery');
   const cart = placed?.cart || liveCart;
   const [error, setError] = useState('');
@@ -61,7 +61,7 @@ function CheckoutContent({ onBack }) {
   const [selectedAddress, setSelectedAddress] = useState('');
   useEffect(() => {
     const controller = new AbortController();
-    accountClient.paymentConfig(controller.signal).then(setPaymentConfig).catch(() => setPaymentConfig({ cashfreeEnabled: false }));
+    accountClient.paymentConfig(controller.signal).then(setPaymentConfig).catch(() => setPaymentConfig({ cashfreeEnabled: false, sandboxCheckoutEnabled: false }));
     return () => controller.abort();
   }, []);
   useEffect(() => {
@@ -139,9 +139,8 @@ function CheckoutContent({ onBack }) {
     setPlacing(true);
     setError('');
     try {
-      const order = await accountClient.placeOrder({
+      const checkout = {
         requestId,
-        paymentMethod,
         expectedTotal: appliedCoupon?.total ?? subtotal,
         ...(appliedCoupon ? {couponCode:appliedCoupon.couponCode} : {}),
         delivery: details,
@@ -149,7 +148,29 @@ function CheckoutContent({ onBack }) {
           productId: item.id,
           quantity: cart[item.id],
         })),
-      });
+      };
+      if (paymentMethod === 'cashfree' && paymentConfig.sandboxCheckoutEnabled && !paymentConfig.cashfreeEnabled) {
+        const attempt = await accountClient.createSandboxCheckout(checkout);
+        if (!attempt.paymentSessionId) throw new Error('The test payment session could not be started. Please check its status before retrying.');
+        let sdk = window.Cashfree;
+        if (!sdk) {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = 'https://sdk.cashfree.com/js/v3/cashfree.js';
+            script.async = true;
+            script.dataset.essraCashfreeSdk = 'true';
+            script.onload = resolve;
+            script.onerror = () => reject(new Error('Secure checkout could not be loaded. Please try again.'));
+            document.head.appendChild(script);
+          });
+          sdk = window.Cashfree;
+        }
+        if (!sdk) throw new Error('Secure checkout is unavailable. Please try again.');
+        await sdk({ mode: 'sandbox' }).checkout({ paymentSessionId: attempt.paymentSessionId, redirectTarget: '_self' });
+        setPlaced({ number: 'Test payment', cart: { ...cart }, awaitingPayment: true, testMode: true });
+        return;
+      }
+      const order = await accountClient.placeOrder({ ...checkout, paymentMethod });
       if (paymentMethod === 'cashfree') {
         const attempt = await accountClient.createCashfreeOrder(order.id);
         if (!attempt.paymentSessionId) throw new Error('The secure payment session could not be started. Please check order status before retrying.');
@@ -308,7 +329,7 @@ function CheckoutContent({ onBack }) {
               <fieldset className="grid gap-3 rounded-xl border border-product-border p-4 sm:col-span-2">
                 <legend className="px-1 text-sm font-semibold text-ink">Payment method</legend>
                 <label className="flex items-start gap-3 text-sm"><input type="radio" name="paymentMethod" value="cash_on_delivery" checked={paymentMethod === 'cash_on_delivery'} onChange={() => setPaymentMethod('cash_on_delivery')} /> <span><strong>Cash on delivery</strong><span className="block text-body">Pay when your order arrives.</span></span></label>
-                {paymentConfig.cashfreeEnabled && <label className="flex items-start gap-3 text-sm"><input type="radio" name="paymentMethod" value="cashfree" checked={paymentMethod === 'cashfree'} onChange={() => setPaymentMethod('cashfree')} /> <span><strong>Pay online</strong><span className="block text-body">Secure checkout with Cashfree. Your payment details stay with the payment provider.</span></span></label>}
+                {(paymentConfig.cashfreeEnabled || paymentConfig.sandboxCheckoutEnabled) && <label className="flex items-start gap-3 text-sm"><input type="radio" name="paymentMethod" value="cashfree" checked={paymentMethod === 'cashfree'} onChange={() => setPaymentMethod('cashfree')} /> <span><strong>{paymentConfig.cashfreeEnabled ? 'Pay online' : 'Pay online · test'}</strong><span className="block text-body">Secure checkout with Cashfree. Your payment details stay with the payment provider.</span>{paymentConfig.sandboxCheckoutEnabled && !paymentConfig.cashfreeEnabled && <span className="mt-2 block rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-950"><strong>Test payment only.</strong> No real payment is collected, no customer order is created, and this test does not trigger shipping or change inventory. Your cart stays available after the test.</span>}</span></label>}
               </fieldset>
               <button
                 type="submit"
@@ -372,8 +393,8 @@ function CheckoutContent({ onBack }) {
             role="status"
           >
             {placed
-              ? placed.awaitingPayment ? `Order ${placed.number} created. Payment is being confirmed. You can check its status in your orders.` : `Order ${placed.number} placed. Payment is due on delivery. View it in your orders.`
-              : paymentMethod === 'cashfree' ? 'Payment method: secure online checkout. Your order is confirmed only after payment verification.' : 'Payment method: Cash on delivery. Pay the displayed order total when your order arrives.'}
+              ? placed.testMode ? 'Test checkout opened. This test does not create a customer order or clear your cart.' : placed.awaitingPayment ? `Order ${placed.number} created. Payment is being confirmed. You can check its status in your orders.` : `Order ${placed.number} placed. Payment is due on delivery. View it in your orders.`
+              : paymentMethod === 'cashfree' && paymentConfig.sandboxCheckoutEnabled && !paymentConfig.cashfreeEnabled ? 'Test mode only: no live payment, order fulfilment or inventory update.' : paymentMethod === 'cashfree' ? 'Payment method: secure online checkout. Your order is confirmed only after payment verification.' : 'Payment method: Cash on delivery. Pay the displayed order total when your order arrives.'}
           </div>
           {error && (
             <p role="alert" className="mt-3 text-sm text-brand-red">
@@ -392,7 +413,7 @@ function CheckoutContent({ onBack }) {
                 ? 'Placing order…'
                 : placed
                   ? 'Order placed'
-                  : paymentMethod === 'cashfree' ? 'Continue to secure payment' : 'Place cash on delivery order'}
+                  : paymentMethod === 'cashfree' && paymentConfig.sandboxCheckoutEnabled && !paymentConfig.cashfreeEnabled ? 'Continue to test payment' : paymentMethod === 'cashfree' ? 'Continue to secure payment' : 'Place cash on delivery order'}
             </button>
           )}
         </aside>
