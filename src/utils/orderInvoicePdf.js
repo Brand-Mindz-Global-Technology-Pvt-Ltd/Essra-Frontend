@@ -111,7 +111,7 @@ export function createInvoicePdf(order, fontBytes) {
     ['Subtotal', 'subtotal'],
     ['Shipping', 'shipping'],
     ['Tax', 'tax'],
-    ['Discount', 'discount'],
+    [order.couponCode ? `Discount (${order.couponCode})` : 'Discount', 'discount'],
   ])
     text(`${title}: ${money(order[key])}`);
   text(`Order total: ${money(order.total)}`, 14, '#6e2125');

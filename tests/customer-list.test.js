@@ -78,6 +78,7 @@ test('customer list shows database fields, profile navigation, filters, paginati
         : [
             {
               id: query.page === '2' ? 'second-page-id' : 'customer-id',
+              customerCode: query.page === '2' ? 'essra-02' : 'essra-01',
               name: 'Database Customer',
               phone: '+4915112345678',
               email: 'customer@example.invalid',
@@ -148,6 +149,8 @@ test('customer list shows database fields, profile navigation, filters, paginati
       document.querySelector('tbody').textContent,
       /Database Customer/,
     );
+    assert.match(document.querySelector('tbody').textContent, /essra-01/);
+    assert.doesNotMatch(document.querySelector('tbody').textContent, /customer-id/);
     assert.match(document.querySelector('tbody').textContent, /Unverified/);
     assert.match(document.querySelector('tbody').textContent, /INR/);
     assert.match(document.querySelector('tbody').textContent, /EUR/);
@@ -160,7 +163,7 @@ test('customer list shows database fields, profile navigation, filters, paginati
     assert.equal(document.querySelector('.bm-primary-button').disabled, true);
     await click('Next');
     assert.equal(calls.at(-1).query.page, '2');
-    assert.match(document.querySelector('tbody').textContent, /second-page-id/);
+    assert.match(document.querySelector('tbody').textContent, /essra-02/);
     await select('Customer type', 'Offline');
     assert.equal(calls.at(-1).query.page, '1');
     await select('Registration source', 'Admin');

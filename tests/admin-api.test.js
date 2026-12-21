@@ -167,3 +167,14 @@ test('missing admin routes and rejected writes never become sample data or fake 
   });
   await assert.rejects(unavailable.get('orders'), /Unable to reach/);
 });
+
+test('offer transport supports list/create/edit and sends selected products with admin CSRF',async()=>{
+ const calls=[];
+ const api=createAdminClient({getCsrfToken:async()=>'offer-csrf',fetchImpl:async(url,options)=>{calls.push({url:new URL(url),...options});return {ok:true,status:200,json:async()=>({data:{id:'coupon-id'}})};}});
+ await api.get('offers',{query:{page:2,status:'Active'}});
+ const offer={code:'SAVE10',scope:'Selected',productIds:['a','b'],revision:0};
+ await api.save('offers',offer);await api.save('offers',{...offer,revision:1},'coupon-id');
+ assert.equal(calls[0].url.pathname,'/api/v1/admin/offers');assert.equal(calls[0].url.searchParams.get('page'),'2');
+ assert.equal(calls[1].method,'POST');assert.equal(calls[2].method,'PATCH');assert.equal(calls[2].url.pathname,'/api/v1/admin/offers/coupon-id');
+ assert.equal(calls[1].headers['X-CSRF-Token'],'offer-csrf');assert.deepEqual(JSON.parse(calls[1].body).productIds,['a','b']);assert.ok(calls.every(call=>call.credentials==='include'));
+});

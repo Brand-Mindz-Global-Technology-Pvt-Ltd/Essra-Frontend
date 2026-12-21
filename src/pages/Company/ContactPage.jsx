@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   Archive,
   Handshake,
@@ -11,16 +11,9 @@ import {
 } from 'lucide-react';
 import SEO from '@/components/common/SEO';
 import { site } from '@/data/site.data';
-import { sendContactMessage } from '@/lib/http/contactClient';
+import { getContactOptions, sendContactMessage } from '@/lib/http/contactClient';
 import contactPhoto from '@/assets/contact/Contact-banner.webp';
 
-const subjects = [
-  'Package Delivery & Tracking Issue',
-  'Product Enquiry',
-  'Order Enquiry',
-  'Returns & Refunds',
-  'Other',
-];
 const fieldClass =
   'h-10 w-full min-w-0 rounded-md border border-transparent bg-[#f5f4f1] px-3 text-base text-[#202020] placeholder:text-[#a59b96] focus-visible:border-brand-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red disabled:opacity-60 md:text-sm';
 const labelClass =
@@ -55,12 +48,37 @@ const quickAnswers = [
 ];
 
 export default function ContactPage() {
+  const location = useLocation();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
   const [attachment, setAttachment] = useState(null);
   const [readingFile, setReadingFile] = useState(false);
+  const [departments, setDepartments] = useState([]);
+  const [departmentsLoading, setDepartmentsLoading] = useState(true);
+  const [departmentsError, setDepartmentsError] = useState('');
+  const [departmentId, setDepartmentId] = useState('');
   const fileInput = useRef(null);
+  const contact = location.state?.contact || {};
+  useEffect(() => {
+    let active = true;
+    getContactOptions()
+      .then((items) => {
+        if (!active) return;
+        setDepartments(items);
+        setDepartmentId((current) => current || items[0]?.id || '');
+        setDepartmentsError('');
+      })
+      .catch((loadError) => {
+        if (active) setDepartmentsError(loadError.message);
+      })
+      .finally(() => {
+        if (active) setDepartmentsLoading(false);
+      });
+    if (location.hash === '#contact-form')
+      requestAnimationFrame(() => document.getElementById('contact-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    return () => { active = false; };
+  }, [location.hash]);
   async function chooseFile(event) {
     const file = event.target.files?.[0];
     setAttachment(null);
@@ -98,11 +116,27 @@ export default function ContactPage() {
     if (busy || readingFile) return;
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form));
+    // Build the API contract explicitly so legacy `subject` fields or other
+    // form-only keys can never reach the strict backend schema.
+    const payload = {
+      name: values.name,
+      email: values.email,
+      phone: values.phone,
+      orderId: values.orderId || '',
+      departmentId,
+      message: values.message,
+      website: values.website || '',
+      attachment,
+    };
+    if (!departmentId || !departments.some((item) => item.id === departmentId)) {
+      setError('Please choose an available enquiry department.');
+      return;
+    }
     setBusy(true);
     setError('');
     setSent(false);
     try {
-      await sendContactMessage({ ...values, attachment });
+      await sendContactMessage(payload);
       form.reset();
       setAttachment(null);
       setSent(true);
@@ -161,6 +195,7 @@ export default function ContactPage() {
                 Send Us a Direct Message
               </h2>
               <form
+                id="contact-form"
                 onSubmit={submit}
                 className="grid gap-3"
                 aria-busy={busy}
@@ -175,6 +210,7 @@ export default function ContactPage() {
                       autoComplete="name"
                       placeholder="Jane Doe"
                       required
+                      defaultValue={contact.name || ''}
                       maxLength={100}
                       disabled={busy}
                       className={fieldClass}
@@ -190,6 +226,7 @@ export default function ContactPage() {
                       autoComplete="email"
                       placeholder="jane@example.com"
                       required
+                      defaultValue={contact.email || ''}
                       maxLength={254}
                       disabled={busy}
                       className={fieldClass}
@@ -205,6 +242,7 @@ export default function ContactPage() {
                       autoComplete="tel"
                       placeholder="+1 (555) 000-0000"
                       required
+                      defaultValue={contact.phone || ''}
                       maxLength={30}
                       disabled={busy}
                       className={fieldClass}
@@ -231,14 +269,15 @@ export default function ContactPage() {
                   </span>
                   <span className="relative block">
                     <select
-                      name="subject"
+                      name="departmentId"
                       required
-                      disabled={busy}
-                      defaultValue={subjects[0]}
+                      disabled={busy || departmentsLoading || !departments.length}
+                      value={departmentId}
+                      onChange={(event) => setDepartmentId(event.target.value)}
                       className={fieldClass + ' appearance-none pr-9'}
                     >
-                      {subjects.map((subject) => (
-                        <option key={subject}>{subject}</option>
+                      {departments.map((department) => (
+                        <option key={department.id} value={department.id}>{department.name}</option>
                       ))}
                     </select>
                     <ChevronDown
@@ -249,6 +288,7 @@ export default function ContactPage() {
                     />
                   </span>
                 </label>
+                {departmentsError && <p role="alert" className="text-xs text-brand-red">{departmentsError}</p>}
                 <label>
                   <span className={labelClass}>
                     How Can We Help You?{' '}
@@ -319,12 +359,12 @@ export default function ContactPage() {
                     role="status"
                     className="text-xs leading-relaxed text-product-name"
                   >
-                    Your message has been sent. Thank you for contacting ESSRA.
+                    Your enquiry has been received by ESSRA. We’ll follow up using the contact details you provided.
                   </p>
                 )}
                 <button
                   type="submit"
-                  disabled={busy || readingFile}
+                  disabled={busy || readingFile || departmentsLoading || !departments.length || !departmentId}
                   className="inline-flex min-h-8 w-full items-center justify-center gap-2 rounded-full bg-[#a11a1a] px-5 py-2 font-manrope text-xs font-semibold lg:min-h-10 lg:text-sm text-white shadow-[0_3px_5px_rgb(37_35_31/0.12)] transition-colors hover:bg-deep-red focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brand-red disabled:cursor-wait disabled:opacity-60"
                 >
                   <Send size={14} aria-hidden="true" />

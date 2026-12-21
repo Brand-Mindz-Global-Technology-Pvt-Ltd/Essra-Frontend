@@ -333,18 +333,18 @@ export const home = {
     items: [
       [
         'pantry',
-        'The Art of Slow Fermentation: Crafting the Crispiest Heirloom Dosa & Idly Podi',
-        'From balancing urad dal proportions in home kitchens to tempering curry leaves in unrefined sesame oil — unlock the authentic texture of...',
+        'Build a Better Pantry for Everyday South Indian Cooking',
+        "Learn how everyday staples can make meals easier to plan and prepare.",
       ],
       [
         'breakfast',
-        'The Art of Slow Fermentation: Crafting the Crispiest Heirloom Dosa & Idly Podi',
-        'From balancing urad dal proportions in home kitchens to tempering curry leaves in unrefined sesame oil — unlock the authentic texture of...',
+        'The Art of Crispy Dosa',
+        "Learn how fermentation, batter consistency and pan temperature affect a crisp dosa.",
       ],
       [
         'recipes',
-        'The Art of Slow Fermentation: Crafting the Crispiest Heirloom Dosa & Idly Podi',
-        'From balancing urad dal proportions in home kitchens to tempering curry leaves in unrefined sesame oil — unlock the authentic texture of...',
+        'Wholesome Breakfasts Made Simple',
+        "Find simple South Indian breakfast ideas for busy mornings and shared tables.",
       ],
     ].map(([slug, title, description], i) => ({
       slug,
@@ -352,7 +352,7 @@ export const home = {
       description,
       image: [dosaComboBanner, heroMealImage, dosaComboBanner][i],
       imageAlt: title,
-      body: 'From balancing urad dal proportions in home kitchens to tempering curry leaves in unrefined sesame oil, slow fermentation brings out the authentic crispness and aroma of traditional South Indian dosas.',
+      body: description,
       isDraft: false,
     })),
   },

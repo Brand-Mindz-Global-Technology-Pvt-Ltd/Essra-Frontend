@@ -69,7 +69,7 @@ export function printOrderInvoice(order) {
     ['Subtotal', 'subtotal'],
     ['Shipping', 'shipping'],
     ['Tax', 'tax'],
-    ['Discount', 'discount'],
+    [order.couponCode ? `Discount (${order.couponCode})` : 'Discount', 'discount'],
   ])
     if (order[key] != null) add('p', `${label}: ${money(order[key])}`);
   add('h2', `Order total: ${money(order.total)}`);

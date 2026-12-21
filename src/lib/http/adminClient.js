@@ -7,6 +7,9 @@ const resources = new Set([
   'categories',
   'products',
   'orders',
+  'offers',
+  'enquiries',
+  'blogs',
   'settings',
 ]);
 
@@ -68,15 +71,11 @@ export function createAdminClient({
         },
       );
       if (response.status === 204) return null;
-      if (response.ok && responseType === 'blob') {
-        if (
-          !response.headers
-            .get('Content-Type')
-            ?.toLowerCase()
-            .startsWith('text/csv')
-        )
+      if (response.ok && ['blob', 'attachment'].includes(responseType)) {
+        const contentType = response.headers.get('Content-Type')?.toLowerCase() || '';
+        if (responseType === 'blob' ? !contentType.startsWith('text/csv') : !['application/pdf', 'image/jpeg', 'image/png', 'image/webp'].some((type) => contentType.startsWith(type)))
           throw new AdminClientError(
-            'The customer export returned an invalid file.',
+            'The admin service returned an invalid file.',
             502,
           );
         return await response.blob();
@@ -192,6 +191,12 @@ export function createAdminClient({
         method: 'PATCH',
         body,
       }),
+    enquiryList: (query, signal) => request('enquiries', { query, signal }),
+    enquiryDetails: (id, signal) => request('enquiries', { id, signal }),
+    updateEnquiry: (id, body) => request('enquiries', { id, method: 'PATCH', body }),
+    enquiryAttachment: (id, signal) => request('enquiries', { id, subresource: 'attachment', signal, responseType: 'attachment' }),
+    enquiryDepartments: (signal) => request('enquiries', { subresource: 'departments', signal }),
+    saveEnquiryDepartment: (body, id) => request('enquiries', { subresource: 'departments', childId: id, method: id ? 'PATCH' : 'POST', body }),
     get: (resource, options) => request(resource, options),
     save: (resource, body, id) =>
       request(resource, { method: id == null ? 'POST' : 'PATCH', body, id }),

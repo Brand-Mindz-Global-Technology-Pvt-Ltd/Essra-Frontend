@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   UserRound,
+  ReceiptText,
   MapPin,
   ShoppingBag,
   LogOut,
@@ -10,11 +11,13 @@ import {
   Trash2,
   Pencil,
   Check,
+  MessageCircle,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/AuthContext';
 import { accountClient } from '@/lib/http/accountClient';
 import { prepareProfileImage } from '@/utils/profileImage';
 import SEO from '@/components/common/SEO';
+import { customerDate, customerPurchases } from '@/utils/customerList';
 import MobileChange from './MobileChange';
 import OrderDetails from './OrderDetails';
 
@@ -25,6 +28,8 @@ const primaryClass =
 const secondaryClass =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-product-border bg-paper px-5 py-2.5 text-sm font-semibold text-deep-red hover:bg-cream disabled:opacity-50';
 
+const purchaseAmounts = (rows) => customerPurchases(rows).replace(/\bINR (?=-?\d)/g, '\u20b9');
+
 function useAccountData(kind, page, revision, userId) {
   const key = `${userId}:${kind}:${page}:${revision}`;
   const [state, setState] = useState({ key: null, data: null, error: null });
@@ -34,7 +39,7 @@ function useAccountData(kind, page, revision, userId) {
     const request =
       kind === 'profile'
         ? accountClient.profile(controller.signal)
-        : accountClient.orders(page, controller.signal);
+        : kind === 'summary' ? accountClient.summary(controller.signal) : accountClient.orders(page, controller.signal);
     request
       .then((data) => {
         if (
@@ -47,6 +52,7 @@ function useAccountData(kind, page, revision, userId) {
           (!Array.isArray(data?.items) || !Number.isInteger(data.total))
         )
           throw new Error('Your orders could not be loaded.');
+        if (kind === 'summary' && (data?.customerId !== userId || !Array.isArray(data.purchaseTotals))) throw new Error('Your purchase summary could not be loaded.');
         if (!controller.signal.aborted) setState({ key, data, error: null });
       })
       .catch((error) => {
@@ -350,6 +356,16 @@ function Orders({ state, page, onPage, onRetry }) {
                       {order.status}
                     </span>
                   </div>
+                  <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+                    {[
+                      ['Order channel',order.channelLabel || order.channel || 'Unverified'],
+                      ['Payment status',order.paymentStatus || 'Not recorded'],
+                      ['Invoice',order.invoiceNumber || `INV-${order.number}`],
+                      ['Tracking number',order.trackingNumber || 'Not recorded'],
+                      ['Shipped',order.shippedAt ? customerDate(order.shippedAt) : 'Not recorded'],
+                      ['Delivered',order.deliveredAt ? customerDate(order.deliveredAt) : 'Not recorded'],
+                    ].map(([title,value]) => <div key={title}><dt className="text-xs text-body">{title}</dt><dd className="mt-1 break-words text-ink">{value}</dd></div>)}
+                  </dl>
                   <ul className="mt-4 space-y-2 text-sm text-body">
                     {(Array.isArray(order.items) ? order.items : []).map(
                       (item, index) => (
@@ -422,7 +438,7 @@ export default function ProfilePage() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const requestedTab = params.get('tab');
-  const tab = ['details', 'addresses', 'orders'].includes(requestedTab)
+  const tab = ['details', 'addresses', 'summary', 'orders'].includes(requestedTab)
     ? requestedTab
     : 'details';
   function setTab(value) {
@@ -441,6 +457,7 @@ export default function ProfilePage() {
   const [error, setError] = useState('');
   const profile = useAccountData('profile', 1, revision, auth.user?.id);
   const orders = useAccountData('orders', page, revision, auth.user?.id);
+  const summary = useAccountData('summary', 1, revision, tab === 'summary' ? auth.user?.id : null);
   const reload = () => setRevision((value) => value + 1);
   async function changed(text) {
     setMessage(text);
@@ -526,6 +543,13 @@ export default function ProfilePage() {
         <p className="mt-3 text-sm text-body">
           Your details, saved addresses and orders, all in one place.
         </p>
+        <Link
+          to="/contact#contact-form"
+          state={{ contact: { name: user.name, email: user.email, phone: user.phone } }}
+          className={`${secondaryClass} mt-4 w-fit`}
+        >
+          <MessageCircle size={17} aria-hidden="true" /> Contact us about an enquiry
+        </Link>
         <div className="mt-8 grid items-start gap-6 lg:grid-cols-[290px_minmax(0,1fr)]">
           <aside className="rounded-2xl border border-product-border bg-paper p-6 shadow-[0_6px_24px_rgb(37_35_31/0.04)]">
             <div className="mx-auto grid h-24 w-24 place-items-center overflow-hidden rounded-full border border-product-border bg-cream">
@@ -585,6 +609,7 @@ export default function ProfilePage() {
               {[
                 ['details', 'Account details', UserRound],
                 ['addresses', 'Addresses', MapPin],
+                ['summary', 'Purchase summary', ReceiptText],
                 ['orders', 'My orders', ShoppingBag],
               ].map(([id, label, Icon]) => (
                 <button
@@ -636,17 +661,47 @@ export default function ProfilePage() {
                 ? 'Account details'
                 : tab === 'addresses'
                   ? 'Your addresses'
-                  : 'My orders'}
+                  : tab === 'summary' ? 'Purchase summary' : 'My orders'}
             </h2>
             {tab === 'details' && (
               <LoadState state={profile} onRetry={reload}>
                 {profile.data && (
+                  <>
+                  <dl aria-label="Customer information" className="mt-6 grid gap-4 rounded-xl border border-product-border bg-cream p-4 sm:grid-cols-2">
+                    {[
+                      ['Customer ID', profile.data.user.customerCode || 'Not assigned'],
+                      ['Customer type', profile.data.user.customerType || 'Unverified'],
+                      ['Registration source', profile.data.user.registrationSource || 'Unverified'],
+                      ['Registration date', customerDate(profile.data.user.createdAt)],
+                      ['Account status', profile.data.user.status || 'Not recorded'],
+                    ].map(([title,value]) => <div key={title}><dt className="text-xs text-body">{title}</dt><dd className="mt-1 break-words text-sm font-semibold text-ink">{value}</dd></div>)}
+                  </dl>
                   <DetailsForm
                     key={`${profile.data.user.name}:${profile.data.user.phone}`}
                     user={profile.data.user}
                     onSaved={() => changed('Your details have been saved.')}
                   />
+                  </>
                 )}
+              </LoadState>
+            )}
+            {tab === 'summary' && (
+              <LoadState state={summary} onRetry={reload}>
+                {summary.data && <>
+                  <dl className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {[
+                      ['Total order count', summary.data.totalOrders],
+                      ['Total spend', purchaseAmounts(summary.data.purchaseTotals)],
+                      ['Online orders', summary.data.onlineOrders],
+                      ['Offline orders', summary.data.offlineOrders],
+                      ['Other / unverified orders', summary.data.unverifiedOrders],
+                      ['Last purchase', customerDate(summary.data.lastPurchaseAt)],
+                      ['Cancelled orders', summary.data.cancelledOrders],
+                      ['Refunded amount', purchaseAmounts(summary.data.refundedAmounts ?? null)],
+                    ].map(([title,value]) => <div key={title} className="min-w-0 rounded-xl border border-product-border bg-cream p-4"><dt className="text-xs text-body">{title}</dt><dd className="mt-2 break-words font-semibold text-deep-red">{value ?? 'Not recorded'}</dd></div>)}
+                  </dl>
+                  <p className="mt-5 text-xs leading-relaxed text-body">Total spend is completed payments minus completed refunds. Pending or failed payments are excluded. Amounts remain separate for each currency; incomplete financial history is shown as unavailable.</p>
+                </>}
               </LoadState>
             )}
             {tab === 'addresses' && (
@@ -708,6 +763,7 @@ export default function ProfilePage() {
                               {address.recipient}
                             </p>
                             <p>{address.line1}</p>
+                            {address.landmark && <p>Landmark: {address.landmark}</p>}
                             {address.line2 && <p>{address.line2}</p>}
                             <p>
                               {address.city}, {address.region}{' '}

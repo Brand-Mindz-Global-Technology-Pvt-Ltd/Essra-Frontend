@@ -39,7 +39,7 @@ test('all supplied policy content is rendered with headings, section anchors and
   );
   const root = createRoot(document.getElementById('root'));
   try {
-    assert.equal(pages.length, 5);
+    assert.equal(pages.length, 6);
     for (const page of pages) {
       const route = policyNavigation.find((item) => item.key === page.key);
       assert.equal(route.path, '/' + page.slug);
@@ -72,7 +72,7 @@ test('all supplied policy content is rendered with headings, section anchors and
       const support = document.querySelector(
         'ul[aria-label="Customer Support policies"]',
       );
-      assert.equal(support.querySelectorAll('a').length, 5);
+      assert.equal(support.querySelectorAll('a').length, 6);
       for (const policy of policyNavigation)
         assert.ok(support.querySelector(`a[href="${policy.path}"]`));
       const company = document.querySelector(

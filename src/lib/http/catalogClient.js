@@ -1,5 +1,23 @@
 import { API_BASE_URL } from '@/lib/http/config';
 export const catalogClient = {
+  async blogs(signal) {
+    const items = [];
+    for (let page = 1; ; page++) {
+      const response = await fetch(`${API_BASE_URL}/blogs?page=${page}&pageSize=100`, { signal, cache: 'no-store' });
+      const payload = await response.json();
+      if (!response.ok || !Array.isArray(payload.data?.items) || !Number.isInteger(payload.data.total)) throw new Error(payload.error?.message || 'Articles could not be loaded.');
+      items.push(...payload.data.items);
+      if (items.length >= payload.data.total) return items;
+      if (!payload.data.items.length) throw new Error('Incomplete article response.');
+    }
+  },
+  async blog(slug, signal) {
+    const response = await fetch(`${API_BASE_URL}/blogs/${encodeURIComponent(slug)}`, { signal, cache: 'no-store' });
+    const payload = await response.json();
+    if (!response.ok) throw Object.assign(new Error(payload.error?.message || 'Article could not be loaded.'), { status: response.status });
+    if (!payload.data?.slug || !payload.data?.content) throw new Error('Invalid article response.');
+    return payload.data;
+  },
   async categories(signal) {
     const controller = new AbortController();
     const abort = () => controller.abort();

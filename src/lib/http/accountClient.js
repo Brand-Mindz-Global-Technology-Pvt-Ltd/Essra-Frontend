@@ -82,7 +82,9 @@ export function createAccountClient({
         body,
       }),
     profile: (signal) => request('', { signal }),
+    summary: (signal) => request('/summary', { signal }),
     orders: (page = 1, signal) => request(`/orders?page=${page}`, { signal }),
+    quoteOrder: (body, signal) => request('/orders/quote', {method:'POST',body,signal}),
     placeOrder: (body) => request('/orders', { method: 'POST', body }),
     order: (id, signal) =>
       request(`/orders/${encodeURIComponent(id)}`, { signal }),

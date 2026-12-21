@@ -43,6 +43,7 @@ test('customer profile reuses scoped orders, notes and editing without duplicate
   const id = '11111111-1111-4111-8111-111111111111';
   let customer = {
     id,
+    customerCode: 'essra-01',
     name: 'Offline Customer',
     phone: '+919876543210',
     email: null,
@@ -53,6 +54,7 @@ test('customer profile reuses scoped orders, notes and editing without duplicate
     revision: 2,
     notes: 'Private note',
     notesUpdatedBy: 'First admin',
+    notesUpdatedAt: '2026-01-02T00:00:00Z',
     createdBy: 'First admin',
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: null,
@@ -200,6 +202,17 @@ test('customer profile reuses scoped orders, notes and editing without duplicate
   try {
     await render();
     await settle();
+    const sectionNav = document.querySelector('[aria-label="Customer profile sections"]');
+    assert.equal(sectionNav.querySelectorAll('button').length,5);
+    for (const control of sectionNav.querySelectorAll('button')) {
+      const target=document.getElementById(control.getAttribute('aria-controls'));
+      assert.ok(target,control.textContent);
+      await click(control);
+      assert.equal(document.activeElement,target);
+    }
+    assert.ok(document.body.textContent.includes('essra-01'));
+    for (const field of ['Customer Name','Mobile Number','Email Address','Registration Source','Registration Date','Customer Status','Total Order Count','Total Spend','Online Orders','Offline Orders','Last Purchase Date','Cancelled Orders','Refunded Amount','Notes Updated By','Notes Updated Date']) assert.ok([...document.querySelectorAll('dt')].some(node=>node.textContent===field),field);
+    for (const column of ['Order ID','Order Date','Order Channel','Purchased Products','Order Amount','Payment Status','Order Status','Invoice','Tracking Details']) assert.ok([...document.querySelectorAll('th')].some(node=>node.textContent===column),column);
     assert.equal(calls.detail, 1);
     assert.equal(calls.summary, 1);
     assert.deepEqual(calls.pages, [1]);

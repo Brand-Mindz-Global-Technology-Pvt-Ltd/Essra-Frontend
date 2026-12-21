@@ -1,5 +1,6 @@
 export const policyNavigation = [
   { key: 'privacy', title: 'Privacy Policy', path: '/privacy-policy' },
+  { key: 'cookies', title: 'Cookie Policy', path: '/cookie-policy' },
   { key: 'terms', title: 'Terms & Conditions', path: '/terms-and-conditions' },
   {
     key: 'refund',

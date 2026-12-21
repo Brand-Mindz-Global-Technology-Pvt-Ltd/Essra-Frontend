@@ -13,8 +13,8 @@ import { formatPrice } from '@/utils/catalog';
 import './CartSidebar.css';
 
 export default function CartSidebar({ onCheckout, onClose }) {
-  const { products, cart, setQuantity, addToCart } = useShop();
-  const [coupon, setCoupon] = useState('');
+  const { products, cart, setQuantity, addToCart, appliedCoupon, selectedCouponCode, couponBusy, couponError, couponNeedsRefresh, applyCoupon, removeCoupon } = useShop();
+  const [coupon, setCoupon] = useState(selectedCouponCode || '');
   const [couponMessage, setCouponMessage] = useState('');
   const items = products.filter((item) => cart[item.id]);
   const priced = items.every((item) => Number.isFinite(item.price));
@@ -110,11 +110,10 @@ export default function CartSidebar({ onCheckout, onClose }) {
             </ul>
             <form
               className="cart-sidebar-coupon"
-              onSubmit={(event) => {
+              onSubmit={async (event) => {
                 event.preventDefault();
-                setCouponMessage(
-                  'Coupon codes are not available yet. No discount has been applied.',
-                );
+                setCouponMessage('');
+                try { if(!applyCoupon) throw new Error('Coupons are unavailable. Please try again later.'); const quote=await applyCoupon(coupon); setCouponMessage(`Coupon ${quote.couponCode} applied.`); } catch(error) { setCouponMessage(error.message); }
               }}
             >
               <label>
@@ -130,11 +129,14 @@ export default function CartSidebar({ onCheckout, onClose }) {
                   maxLength={100}
                 />
               </label>
-              <button type="submit" disabled={!coupon.trim()}>
-                Apply
+              <button type="submit" disabled={!coupon.trim() || couponBusy}>
+                {couponBusy ? 'Applying...' : 'Apply'}
               </button>
             </form>
-            {couponMessage && (
+            {appliedCoupon && <p className="cart-sidebar-feedback">{appliedCoupon.couponCode}: save {formatPrice(appliedCoupon.discount)} <button type="button" onClick={() => { removeCoupon();setCouponMessage(''); }}>Remove coupon</button></p>}
+            {couponNeedsRefresh && <p role="status" className="cart-sidebar-feedback">Your cart changed. Reapply the coupon or remove it to continue. <button type="button" onClick={removeCoupon}>Remove coupon</button></p>}
+            {couponError && <p role="alert" className="cart-sidebar-feedback">{couponError}</p>}
+            {couponMessage && couponMessage !== couponError && (
               <p className="cart-sidebar-feedback" role="status">
                 {couponMessage}
               </p>
@@ -173,18 +175,19 @@ export default function CartSidebar({ onCheckout, onClose }) {
           <dl>
             <div>
               <dt>Subtotal</dt>
-              <dd>{money(subtotal)}</dd>
+              <dd>{money(appliedCoupon?.subtotal ?? subtotal)}</dd>
             </div>
             <div>
               <dt>Estimated shipping</dt>
               <dd>{formatPrice(0)}</dd>
             </div>
+            {appliedCoupon && <div><dt>Coupon discount</dt><dd>-{formatPrice(appliedCoupon.discount)}</dd></div>}
             <div className="cart-sidebar-total">
               <dt>Estimated total</dt>
-              <dd>{money(subtotal)}</dd>
+              <dd>{money(appliedCoupon?.total ?? subtotal)}</dd>
             </div>
           </dl>
-          <button type="button" disabled={!priced} onClick={onCheckout}>
+          <button type="button" disabled={!priced || couponBusy || couponNeedsRefresh} onClick={onCheckout}>
             Proceed to Checkout <ArrowRight size={22} />
           </button>
         </footer>

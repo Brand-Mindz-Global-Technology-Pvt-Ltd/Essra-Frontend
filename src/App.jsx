@@ -3,6 +3,7 @@ import AppRoutes from '@/routes/AppRoutes';
 import ErrorBoundary from '@/components/common/ErrorBoundary';
 import ShopProvider from '@/components/common/ShopProvider';
 import AuthProvider from '@/components/common/AuthProvider';
+import { CookieConsentProvider } from '@/components/common/CookieConsent';
 
 export default function App() {
   return (
@@ -10,7 +11,9 @@ export default function App() {
       <BrowserRouter>
         <AuthProvider>
           <ShopProvider>
-            <AppRoutes />
+            <CookieConsentProvider>
+              <AppRoutes />
+            </CookieConsentProvider>
           </ShopProvider>
         </AuthProvider>
       </BrowserRouter>

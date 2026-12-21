@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { CheckCircle2, LogIn, X } from 'lucide-react';
 import useProductCatalog from '@/hooks/useProductCatalog';
 import { ShopContext } from '@/hooks/ShopContext';
 import { useAuth } from '@/hooks/AuthContext';
+import { accountClient } from '@/lib/http/accountClient';
 import { readStore, STORE_KEY } from '@/utils/storage';
 const emptyStore = { cart: {}, wishlist: [] };
 
@@ -24,8 +25,14 @@ export default function ShopProvider({ children, catalogApi }) {
   const storeRef = useRef(store);
   const [storageError, setStorageError] = useState(false);
 
+  const [couponState, setCouponState] = useState(null);
+  const [couponBusy, setCouponBusy] = useState(false);
+  const [couponError, setCouponError] = useState('');
+  const couponRequest = useRef(0);
+
   const commitStore = useCallback((next) => {
     if (typeof next === 'function') next = next(storeRef.current);
+    if(next.ownerId !== storeRef.current.ownerId || Object.keys(next.cart || {}).length === 0) { couponRequest.current++;setCouponState(null);setCouponBusy(false);setCouponError(''); }
     storeRef.current = next;
     setStore(next);
     try {
@@ -67,6 +74,31 @@ export default function ShopProvider({ children, catalogApi }) {
       ? store
       : emptyStore;
 
+  const couponKey = JSON.stringify([auth.user?.id || null, Object.entries(visibleStore.cart).sort(([a],[b])=>a.localeCompare(b)).map(([id,quantity])=>[id,quantity,products.find(product=>product.id===id)?.price])]);
+  const currentCouponKey = useRef(couponKey);
+  useLayoutEffect(() => { currentCouponKey.current = couponKey; }, [couponKey]);
+  const selectedCouponCode = couponState?.ownerId === auth.user?.id ? couponState?.quote.couponCode || '' : '';
+  const appliedCoupon = couponState?.key === couponKey ? couponState.quote : null;
+  const couponNeedsRefresh = Boolean(couponState && couponState.ownerId === auth.user?.id && couponState.key !== couponKey);
+  function removeCoupon() { couponRequest.current++; setCouponState(null); setCouponError(''); setCouponBusy(false); }
+  async function applyCoupon(code) {
+    if (!await canChangeCart()) throw new Error('Please log in before applying a coupon.');
+    const request = ++couponRequest.current;
+    const key = couponKey;
+    setCouponBusy(true); setCouponError('');
+    try {
+      const quote = await accountClient.quoteOrder({couponCode:code.trim(),items:Object.entries(visibleStore.cart).map(([productId,quantity])=>({productId,quantity}))});
+      if (request !== couponRequest.current || currentCouponKey.current !== key) throw new Error('Your cart changed. Apply the coupon again.');
+      if (!Number.isFinite(quote.subtotal) || !Number.isFinite(quote.discount) || !Number.isFinite(quote.total) || quote.discount < 0 || quote.total < 0 || Math.round(quote.total*100)+Math.round(quote.discount*100)!==Math.round(quote.subtotal*100) || quote.currency !== 'INR') throw new Error('The coupon total could not be confirmed.');
+      const cartCents = Object.entries(visibleStore.cart).reduce((sum,[id,quantity])=>sum+Math.round(Number(products.find(product=>product.id===id)?.price)*100)*quantity,0);
+      if(Math.round(quote.subtotal*100)!==cartCents) { reloadCatalog();throw new Error('Product prices changed. Review the updated cart and apply the coupon again.'); }
+      setCouponState({key,ownerId:auth.user.id,quote});
+      return quote;
+    } catch(error) {
+      if (request === couponRequest.current) { setCouponState(null); setCouponError(error.message); }
+      throw error;
+    } finally { if(request === couponRequest.current) setCouponBusy(false); }
+  }
   async function canChangeCart() {
     if (auth.checking || auth.busy) {
       setNotice({
@@ -176,6 +208,7 @@ export default function ShopProvider({ children, catalogApi }) {
         catalogLoading,
         catalogError,
         reloadCatalog,
+        appliedCoupon, selectedCouponCode, couponBusy, couponError, couponNeedsRefresh, applyCoupon, removeCoupon,
         ...visibleStore,
         addToCart,
         setQuantity,

@@ -81,14 +81,33 @@ const crispyDosaContent = {
   ],
 };
 
-// Keep article presentation data separate from the page and its sections.
-const existingArticles = home.journal.items.map((article, index) => ({
+const pantryContent = {
+  author: 'ESSRA Editorial Team', authorDescription: 'Practical ideas for stocking and using everyday South Indian pantry staples.', readingMinutes: 4,
+  introduction: 'A useful pantry makes everyday cooking easier. A small collection of grains, pulses, flour and seasoning can support many familiar meals without turning the cupboard into a store room.',
+  summary: 'Start with ingredients your household already enjoys, then choose pack sizes that fit how often you cook.',
+  sections: [{ id: 'choose-pantry-staples', heading: 'Choose Staples You', headingContinuation: 'Use Often', highlight: '', paragraphs: ['Keep everyday ingredients such as rice, lentils and cooking flour easy to see and reach. Add regional staples that suit the meals you regularly prepare.', 'Check pack sizes and use older stock first. Clear labels and airtight containers make it easier to keep track of what is available.'] }, { id: 'keep-pantry-fresh', heading: 'Store Food Simply', headingContinuation: '', highlight: '', paragraphs: ['Store dry ingredients in clean, dry, closed containers away from heat and moisture. Follow the storage directions on each product pack.'] }],
+  preparation: null, comparison: null, closing: null, faqHeading: 'Pantry Questions', faq: [], referencesHeading: 'Sources', references: [],
+};
+const breakfastContent = crispyDosaContent;
+const recipeContent = {
+  author: 'ESSRA Editorial Team', authorDescription: 'Simple cooking inspiration for busy mornings and shared tables.', readingMinutes: 4,
+  introduction: 'A nourishing breakfast can be straightforward. Plan around a grain or pulse you enjoy, add a freshly prepared accompaniment, and choose a cooking method that fits the time you have.',
+  summary: 'A little preparation the night before can make a calmer start to the day.',
+  sections: [{ id: 'make-breakfast-easier', heading: 'Make Breakfast', headingContinuation: 'Easier to Plan', highlight: '', paragraphs: ['Choose one or two breakfast ideas for the week and keep the ingredients together. If a recipe needs soaking or resting, note that step in advance.', 'Cook only the quantity you need and serve it with accompaniments that suit your family. Adjust spice and texture to personal preference.'] }, { id: 'use-familiar-flavours', heading: 'Build on Familiar', headingContinuation: 'Flavours', highlight: '', paragraphs: ['Traditional ingredients can be used in flexible ways. Pair a grain-based dish with vegetables, chutney or another accompaniment to make a meal that feels complete.'] }],
+  preparation: null, comparison: null, closing: null, faqHeading: 'Breakfast Questions', faq: [], referencesHeading: 'Sources', references: [],
+};
+
+// Each local fallback has its own heading and article body. Published database
+// articles remain independently authored in the admin Blog module.
+const fallbackBySlug = {
+  pantry: { heading: 'Build a Better Pantry', highlight: 'for Everyday Cooking', content: pantryContent },
+  breakfast: { heading: 'The Art of', highlight: 'Crispy Dosa.', content: breakfastContent },
+  recipes: { heading: 'Wholesome Breakfasts', highlight: 'Made Simple', content: recipeContent },
+};
+const existingArticles = home.journal.items.map((article) => ({
   ...article,
-  heading: index === 0 ? 'The Art of' : article.title,
-  highlight: index === 0 ? 'Crispy Dosa.' : '',
-  heroAlt: 'ESSRA dosa breakfast with traditional accompaniments',
-  // The current journal cards all describe this fermentation article.
-  content: crispyDosaContent,
+  ...fallbackBySlug[article.slug],
+  heroAlt: article.imageAlt,
 }));
 
 const relatedStories = [

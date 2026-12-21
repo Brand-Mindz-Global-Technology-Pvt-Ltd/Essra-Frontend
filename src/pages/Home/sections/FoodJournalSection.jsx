@@ -1,9 +1,20 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { home } from '@/data/home.data';
+import { catalogClient } from '@/lib/http/catalogClient';
 
 export default function FoodJournalSection() {
   const { journal } = home;
+  const [articles, setArticles] = useState(journal.items);
+  useEffect(() => {
+    const controller = new AbortController();
+    catalogClient.blogs(controller.signal).then((published) => {
+      const current = published.filter((article) => !article.relatedStory);
+      if (current.length) setArticles(current.slice(0, 3));
+    }).catch(() => {});
+    return () => controller.abort();
+  }, [journal.items]);
 
   return (
     <section
@@ -23,7 +34,7 @@ export default function FoodJournalSection() {
         </h2>
 
         <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3 lg:mt-12">
-          {journal.items.map((article) => {
+          {articles.map((article) => {
             const to = `/blogs/${article.slug}`;
             return (
               <article

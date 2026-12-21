@@ -83,7 +83,7 @@ export default function AuthPage({ mode = 'login' }) {
   const [values, setValues] = useState({});
   const [errors, setErrors] = useState({});
   const [visiblePasswords, setVisiblePasswords] = useState({});
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState(() => signup && params.get('reason') === 'registration-required' ? 'Please sign up to log in.' : '');
   const [showDetails, setShowDetails] = useState(false);
   const [pendingSignup, setPendingSignup] = useState(null);
   const [pendingGoogle, setPendingGoogle] = useState(null);
@@ -413,8 +413,16 @@ export default function AuthPage({ mode = 'login' }) {
                             }
                             navigate(redirect, { replace: true });
                           } catch (error) {
-                            if (error.code === 'GOOGLE_REGISTRATION_REQUIRED')
+                            if (error.code === 'GOOGLE_REGISTRATION_REQUIRED') {
+                              if (!signup) {
+                                const next = new URLSearchParams();
+                                if (redirect !== '/') next.set('redirect', redirect);
+                                next.set('reason', 'registration-required');
+                                navigate('/signup?' + next.toString(), { replace: true });
+                                return;
+                              }
                               setRegistrationCredential(credential);
+                            }
                             setStatus(error.message);
                           }
                         }}

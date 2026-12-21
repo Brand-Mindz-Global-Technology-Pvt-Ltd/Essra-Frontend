@@ -1,6 +1,6 @@
 ﻿export default function ArticleHero({ article }) {
   return (
-    <header className="mx-auto w-full max-w-[826px]">
+    <header className="mx-auto w-full max-w-[1100px]">
       <p className="flex items-center justify-center gap-3 font-poppins text-[9px] leading-[14px] font-semibold tracking-[0.14em] text-[#bf0013]">
         <span aria-hidden="true" className="h-px w-[27px] bg-[#ec1421]" />
         THE ESSRA FOOD JOURNAL
@@ -13,11 +13,11 @@
       <img
         src={article.image}
         alt={article.heroAlt}
-        width="826"
-        height="534"
+        width="1100"
+        height="711"
         fetchPriority="high"
         decoding="async"
-        className="mt-6 aspect-[826/534] w-full rounded-xl border-2 border-[#eee7da] object-cover object-center sm:mt-[23px]"
+        className="mt-6 aspect-[1100/711] w-full rounded-xl border-2 border-[#eee7da] object-cover object-center sm:mt-[23px]"
       />
     </header>
   );

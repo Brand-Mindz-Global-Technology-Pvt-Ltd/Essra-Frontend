@@ -10,6 +10,9 @@ import {
   Package,
   ShoppingCart,
   SlidersHorizontal,
+  Tag,
+  MessageSquareText,
+  FileText,
   LogOut,
   X,
 } from 'lucide-react';
@@ -18,6 +21,9 @@ const primaryItems = [
   { label: 'Dashboard', icon: LayoutDashboard },
   { label: 'Customers', icon: Users },
   { label: 'Orders', icon: ShoppingCart },
+  { label: 'Enquiries', icon: MessageSquareText },
+  { label: 'Blog', icon: FileText },
+  { label: 'Offers', icon: Tag },
   { label: 'Category', icon: Grid2X2 },
   { label: 'Products', icon: Package },
 ];

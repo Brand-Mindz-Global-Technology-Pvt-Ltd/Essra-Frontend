@@ -260,7 +260,7 @@ export default function OrderDetails({ orderId, onBack }) {
                   ['Subtotal', data.subtotal],
                   ['Shipping', data.shipping],
                   ['Tax', data.tax],
-                  ['Discount', data.discount],
+                  [data.couponCode ? `Discount (${data.couponCode})` : 'Discount', data.discount],
                 ].map(([label, value]) => (
                   <div key={label} className="flex justify-between gap-3">
                     <dt className="text-body">{label}</dt>

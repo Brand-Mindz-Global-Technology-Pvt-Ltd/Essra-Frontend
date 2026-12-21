@@ -298,6 +298,23 @@ export default function CustomerProfile({
           </button>
         )}
       </div>
+      {customer && (
+        <nav aria-label="Customer profile sections" className="mb-5 flex flex-wrap gap-2 rounded-lg border border-[#e8dec8] bg-white p-3">
+          {[
+            ['customer-information-heading', 'Customer Information'],
+            ['saved-addresses-heading', 'Saved Addresses'],
+            ['purchase-summary-heading', 'Purchase Summary'],
+            ['customer-order-history-heading', 'Order History'],
+            ['internal-notes-heading', 'Internal Notes'],
+          ].map(([id, title]) => (
+            <button key={id} type="button" aria-controls={id} onClick={() => {
+              const heading = document.getElementById(id);
+              heading?.scrollIntoView?.({ block: 'start', behavior: 'auto' });
+              heading?.focus({ preventScroll: true });
+            }} className="rounded-md border border-[#e8dec8] px-3 py-2 text-sm text-[#6e2125] hover:bg-[#fbf9f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6e2125]">{title}</button>
+          ))}
+        </nav>
+      )}
       {(message || activeNotice) && (
         <p
           role="status"
@@ -319,13 +336,14 @@ export default function CustomerProfile({
             >
               <h3
                 id="customer-information-heading"
+                tabIndex={-1}
                 className="text-lg font-semibold"
               >
                 Customer Information
               </h3>
               <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {[
-                  ['Customer ID', customer.id],
+                  ['Customer ID', customer.customerCode || 'Not assigned'],
                   ['Customer Name', customer.name],
                   ['Mobile Number', customer.phone],
                   ['Email Address', customer.email || 'Not provided'],
@@ -356,6 +374,7 @@ export default function CustomerProfile({
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h3
                   id="saved-addresses-heading"
+                tabIndex={-1}
                   className="text-lg font-semibold"
                 >
                   Saved Addresses
@@ -427,6 +446,7 @@ export default function CustomerProfile({
             >
               <h3
                 id="purchase-summary-heading"
+                tabIndex={-1}
                 className="text-lg font-semibold"
               >
                 Purchase Summary
@@ -657,6 +677,7 @@ export default function CustomerProfile({
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h3
                   id="internal-notes-heading"
+                tabIndex={-1}
                   className="text-lg font-semibold"
                 >
                   Internal Notes

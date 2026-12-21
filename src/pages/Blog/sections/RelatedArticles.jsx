@@ -2,9 +2,20 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ChevronFirst, ChevronLast } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { blogArticles } from '@/data/blog.data';
+import { catalogClient } from '@/lib/http/catalogClient';
 
 export default function RelatedArticles({ currentSlug }) {
-  const articles = useMemo(() => blogArticles.filter((article) => article.relatedStory && article.slug !== currentSlug), [currentSlug]);
+  const [remoteArticles, setRemoteArticles] = useState([]);
+  useEffect(() => {
+    const controller = new AbortController();
+    catalogClient.blogs(controller.signal).then(setRemoteArticles).catch(() => {});
+    return () => controller.abort();
+  }, []);
+  const articles = useMemo(() => {
+    const merged = new Map();
+    for (const article of [...remoteArticles, ...blogArticles]) if (!merged.has(article.slug)) merged.set(article.slug, article);
+    return [...merged.values()].filter((article) => article.relatedStory && article.slug !== currentSlug);
+  }, [currentSlug, remoteArticles]);
   const track = useRef(null);
   const [edges, setEdges] = useState({ previous: false, next: false });
 
@@ -35,7 +46,7 @@ export default function RelatedArticles({ currentSlug }) {
 
   return (
     <section aria-labelledby="related-journal-heading" className="bg-[#faf9f6] px-5 pt-6 pb-8 sm:px-8">
-      <div className="mx-auto max-w-[982px]">
+      <div className="mx-auto w-full max-w-[1320px]">
         <div className="mb-6 flex items-center justify-between gap-4">
           <h2 id="related-journal-heading" className="font-dm-text text-[26px] leading-[1.2] font-normal text-[#252522] sm:text-[30px]">
             More From Our <em className="font-normal text-[#f01823]">Food Journal.</em>

@@ -296,7 +296,7 @@ export default function CustomerEditor({
                 <input
                   readOnly
                   aria-label="Customer ID"
-                  value={record.id || 'Automatically generated on save'}
+                  value={details?.customerCode || record.customerCode || (record.id ? 'Loading reference...' : 'Automatically generated on save')}
                   className={inputClass}
                 />
               </label>
@@ -387,7 +387,7 @@ export default function CustomerEditor({
                 className="mt-3 rounded border border-red-200 bg-red-50 p-3 text-sm"
               >
                 <p>
-                  Existing customer: {duplicate.name} ({duplicate.id}) —{' '}
+                  Existing customer: {duplicate.name} ({duplicate.customerCode || 'Reference unavailable'}) —{' '}
                   {duplicate.phone}. A duplicate cannot be created.
                 </p>
                 <button

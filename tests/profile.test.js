@@ -22,6 +22,11 @@ test('profile loads real API data, saves details and addresses, shows orders and
   const originalFetch = globalThis.fetch;
   const user = {
     id: 'profile-user',
+    customerCode: 'essra-01',
+    registrationSource: 'Admin',
+    customerType: 'Offline',
+    status: 'Active',
+    createdAt: '2026-01-01T00:00:00Z',
     name: 'API Customer',
     username: 'api-customer',
     email: 'profile@example.invalid',
@@ -34,6 +39,7 @@ test('profile loads real API data, saves details and addresses, shows orders and
     const path = new URL(url, 'http://localhost').pathname;
     let data;
     if (path.endsWith('/auth/me')) data = { user, csrfToken: 'account-csrf' };
+    else if (path.endsWith('/account/summary')) data = { customerId:user.id,totalOrders:3,onlineOrders:2,offlineOrders:1,unverifiedOrders:0,cancelledOrders:1,lastPurchaseAt:'2026-12-01T10:00:00Z',purchaseTotals:[{currency:'INR',amount:'250.00'}],refundedAmounts:[{currency:'INR',amount:'50.00'}] };
     else if (path.endsWith('/account/orders/api-order'))
       data = {
         id: 'api-order',
@@ -191,6 +197,12 @@ test('profile loads real API data, saves details and addresses, shows orders and
       document.querySelector('[role="status"]').textContent,
       /saved/,
     );
+    assert.ok(document.querySelector('[aria-label="Customer information"]').textContent.includes('essra-01'));
+    await click('Purchase summary');
+    assert.match(document.body.textContent, /\u20b9250.00/);
+    assert.match(document.body.textContent, /\u20b950.00/);
+    for(const title of ['Total order count','Online orders','Offline orders','Last purchase','Cancelled orders','Refunded amount']) assert.ok(document.body.textContent.includes(title));
+    assert.doesNotMatch(document.body.textContent,/Internal Notes|Notes Updated By/);
     await click('Addresses');
     assert.match(document.body.textContent, /no saved addresses/);
     await click('Add address');

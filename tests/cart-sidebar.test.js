@@ -93,7 +93,7 @@ test('cart drawer uses catalog totals, delegates protected actions, and never in
     );
     assert.match(
       document.querySelector('[role="status"]').textContent,
-      /No discount has been applied/,
+      /Coupons are unavailable/,
     );
     assert.match(
       document.querySelector('.cart-sidebar-total').textContent,

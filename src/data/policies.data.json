@@ -112,7 +112,11 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "Our website may use cookies and similar technologies to improve browsing experiences, remember preferences, and understand website usage. You can manage cookie preferences through your browser settings."
+            "text": "ESSRA uses essential session cookies and browser storage required for secure sign-in and core shopping functions. We do not currently use analytics or advertising trackers. For details and to manage optional preferences, see our Cookie Policy."
+          },
+          {
+            "type": "paragraph",
+            "text": "The cart and wishlist for a signed-in customer are stored in local browser storage and are associated with that customer account."
           }
         ]
       },
@@ -772,6 +776,108 @@
           {
             "type": "paragraph",
             "text": "We reserve the right to modify or update this Cancellation Policy at any time. Any changes will be published on this page with the revised date."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Cookie Policy",
+    "slug": "cookie-policy",
+    "key": "cookies",
+    "intro": [
+      "This Cookie Policy explains how ESSRA Foods uses cookies and similar browser storage when you visit our website. We aim to use only what is needed for the service you request and to give you control over optional categories."
+    ],
+    "sections": [
+      {
+        "heading": "1. What cookies are",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Cookies are small text values stored by a website in your browser. Similar technologies, including localStorage, can store information in your browser without being cookies. This policy uses “cookies” as a convenient term for both where appropriate."
+          }
+        ]
+      },
+      {
+        "heading": "2. How ESSRA uses cookies and storage",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "ESSRA uses essential session cookies for authentication and security. For signed-in customers, the website also stores cart quantities and wishlist product IDs in localStorage so they are available when you return. These values are associated with the signed-in account and are not used as proof of identity or as a source of authoritative prices or order data."
+          },
+          {
+            "type": "paragraph",
+            "text": "The site does not currently use analytics or marketing trackers. The consent controls let you save optional preferences for future integrations; saving an optional preference does not activate a tracker that is not present."
+          }
+        ]
+      },
+      {
+        "heading": "3. Essential authentication and security cookies",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Essential cookies support customer and administrator sign-in, authenticated requests, and session security. In production, the customer session cookie is named __Host-essra_session and the administrator session cookie is named __Host-essra_admin_session. Administrator cookies are used only in the admin area. These cookies are HttpOnly and Secure in production, use SameSite=Lax, and are scoped to the ESSRA API host. They are required for the requested account functionality and are always active; optional cookie preferences do not disable them."
+          },
+          {
+            "type": "paragraph",
+            "text": "The standard session lifetime is 7 days by default and can be configured by ESSRA within a 1–30 day range. Administrator email-code sign-in creates an 8-hour session. Sessions may end sooner if you sign out, your account is deactivated, or the server revokes the session. The server also removes expired session records during routine cleanup."
+          }
+        ]
+      },
+      {
+        "heading": "4. Google Sign-In and third-party services",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "When you choose Google Sign-In, Google Identity Services is loaded from Google and Google processes the sign-in interaction under its own terms and privacy information. ESSRA does not create or control Google cookies. Google’s browser storage and cookie behavior may vary by browser and Google service. After verification, ESSRA uses its own essential session cookie for your ESSRA account."
+          },
+          {
+            "type": "paragraph",
+            "text": "Payment and other service providers may use technologies on their own services. Their use is governed by their own privacy and cookie notices. ESSRA does not currently embed analytics or advertising trackers."
+          }
+        ]
+      },
+      {
+        "heading": "5. Cart and wishlist storage and retention",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "For a signed-in customer, the browser stores cart and wishlist data in localStorage under the key essra-store-v1. This is browser storage, not a cookie. It can persist across browser restarts and has no separate fixed expiry. The site clears it when it detects a signed-out state; you can also remove it through your browser’s site-data controls. Avoid leaving your account signed in on a shared device."
+          },
+          {
+            "type": "paragraph",
+            "text": "The consent preference is stored in localStorage under essra-cookie-consent-v1 with the selected optional categories, policy version, and the time the choice was saved. It is retained until you change or clear it, or until ESSRA publishes a material preference-policy version that requires a new choice."
+          }
+        ]
+      },
+      {
+        "heading": "6. Optional analytics and marketing categories",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Analytics and marketing preferences are optional and start disabled. ESSRA currently has no analytics or marketing tracker active on this website. If such tools are introduced, ESSRA will update this policy and configure them to remain off unless the relevant category has been allowed."
+          }
+        ]
+      },
+      {
+        "heading": "7. Managing or withdrawing your preferences",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "When you first visit, the website asks you to accept all optional categories or reject optional categories. Your choice is saved in this browser and the banner will not ask again on later visits while that saved choice remains valid. Essential session cookies remain active because they are needed for authentication and security. To withdraw or change your choice, clear this website's local storage/site data in your browser; this may also sign you out or remove your saved cart and wishlist."
+          },
+          {
+            "type": "paragraph",
+            "text": "We store a consent version and timestamp with your selection. If a material change requires a new choice, the consent version will be updated and the preference prompt will appear again."
+          }
+        ]
+      },
+      {
+        "heading": "8. Contact ESSRA",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "For questions about this Cookie Policy or your preferences, contact ESSRA at essrafoods@gmail.com or +91 8056046101, or use the contact form on our website."
           }
         ]
       }

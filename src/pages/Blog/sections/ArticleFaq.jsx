@@ -1,7 +1,7 @@
 import ArticleShare from './ArticleShare';
 
 export default function ArticleFaq({ article }) {
-  const { faq = [], references = [] } = article.content;
+  const { faq = [], references = [], faqHeading, referencesHeading } = article.content;
   if (!faq.length && !references.length) return null;
 
   return (
@@ -9,7 +9,7 @@ export default function ArticleFaq({ article }) {
       {faq.length > 0 && (
         <section aria-labelledby="article-faq-heading">
           <h2 id="article-faq-heading" className="font-dm-text text-[27px] leading-[1.3] font-normal tracking-normal text-[#252522]">
-            Frequently Asked <em className="font-normal text-[#f01823]">Questions</em>
+            {faqHeading || 'Frequently Asked Questions'}
           </h2>
           <ol className="mt-2 divide-y divide-[#e5ddcf]">
             {faq.map((item, index) => (
@@ -23,7 +23,7 @@ export default function ArticleFaq({ article }) {
       )}
       {references.length > 0 && (
         <section aria-labelledby="article-references-heading" className="mt-4 border-t border-[#e5ddcf] pt-4 pb-4">
-          <h2 id="article-references-heading" className="text-[16px] font-semibold tracking-normal text-[#252522]">References</h2>
+          <h2 id="article-references-heading" className="text-[16px] font-semibold tracking-normal text-[#252522]">{referencesHeading || 'References'}</h2>
           <ul className="mt-3 space-y-1 text-[12px] leading-[1.6] tracking-normal text-[#741b1e]">
             {references.map((reference) => <li key={reference.url}><a href={reference.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#bf0013] focus-visible:outline-2 focus-visible:outline-offset-2">{reference.label}</a></li>)}
           </ul>

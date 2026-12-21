@@ -19,6 +19,7 @@ const trustBadges = [
 
 const FOOTER_SUPPORT_KEYS = [
   'privacy',
+  'cookies',
   'terms',
   'refund',
   'shipping',

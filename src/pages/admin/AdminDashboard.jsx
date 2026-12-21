@@ -7,6 +7,9 @@ import Customers from './Customers';
 import Categories from './Categories';
 import Products from './Products';
 import Orders from './Orders';
+import Offers from './Offers';
+import Enquiries from './Enquiries';
+import Blogs from './Blogs';
 import Settings from './Settings';
 import AdminAuthProvider from '@/components/admin/AdminAuthProvider';
 import { useAdminAuth } from '@/hooks/AdminAuthContext';
@@ -56,6 +59,9 @@ export function AdminWorkspace() {
     Category: <Categories />,
     Products: <Products />,
     Orders: <Orders />,
+    Offers: <Offers />,
+    Enquiries: <Enquiries />,
+    Blog: <Blogs />,
     Settings: <Settings />,
   };
 

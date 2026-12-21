@@ -246,7 +246,7 @@ export default function AdminOrderDetails({ orderId, customerId, onClose }) {
                   ['Subtotal', 'subtotal'],
                   ['Shipping', 'shipping'],
                   ['Tax', 'tax'],
-                  ['Discount', 'discount'],
+                  [order?.couponCode ? `Discount (${order.couponCode})` : 'Discount', 'discount'],
                 ].map(([title, key]) => (
                   <div key={key} className="flex justify-between gap-4">
                     <dt>{title}</dt>

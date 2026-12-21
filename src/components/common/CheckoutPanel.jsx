@@ -41,7 +41,7 @@ export default function CheckoutPanel({ onBack }) {
 }
 function CheckoutContent({ onBack }) {
   const { user } = useAuth();
-  const { cart: liveCart, clearCart, products, reloadCatalog } = useShop();
+  const { cart: liveCart, clearCart, products, reloadCatalog, appliedCoupon, couponBusy, couponNeedsRefresh, removeCoupon } = useShop();
   const navigate = useNavigate();
   const [requestId] = useState(() => crypto.randomUUID());
   const [placing, setPlacing] = useState(false);
@@ -128,13 +128,14 @@ function CheckoutContent({ onBack }) {
     0,
   );
   async function placeOrder() {
-    if (placing || placed) return;
+    if (placing || placed || couponBusy || couponNeedsRefresh) return;
     setPlacing(true);
     setError('');
     try {
       const order = await accountClient.placeOrder({
         requestId,
-        expectedTotal: subtotal,
+        expectedTotal: appliedCoupon?.total ?? subtotal,
+        ...(appliedCoupon ? {couponCode:appliedCoupon.couponCode} : {}),
         delivery: details,
         items: items.map((item) => ({
           productId: item.id,
@@ -320,9 +321,14 @@ function CheckoutContent({ onBack }) {
             <p className="flex justify-between gap-4 font-semibold text-ink">
               <span>Subtotal</span>
               <span className="font-price">
-                {priced ? formatPrice(subtotal) : 'To be confirmed'}
+                {priced ? formatPrice(placed?.subtotal ?? appliedCoupon?.subtotal ?? subtotal) : 'To be confirmed'}
               </span>
             </p>
+            {(placed?.discount || appliedCoupon?.discount) > 0 && <>
+              <p className="mt-3 flex justify-between gap-4"><span>Coupon discount ({placed?.couponCode || appliedCoupon?.couponCode})</span><span>-{formatPrice(placed?.discount ?? appliedCoupon?.discount)}</span></p>
+              <p className="mt-3 flex justify-between gap-4 font-semibold"><span>Order total</span><span>{formatPrice(placed?.total ?? appliedCoupon?.total)}</span></p>
+            </>}
+            {couponNeedsRefresh && <p role="alert" className="mt-3">Your cart changed. Return to your cart to reapply the coupon, or <button type="button" className="underline" onClick={removeCoupon}>remove coupon</button>.</p>}
             <p className="mt-3 leading-relaxed text-body">
               The displayed total is the amount payable on delivery.
             </p>
@@ -343,7 +349,7 @@ function CheckoutContent({ onBack }) {
           {reviewing && (
             <button
               type="button"
-              disabled={placing || Boolean(placed) || !priced}
+              disabled={placing || Boolean(placed) || !priced || couponBusy || couponNeedsRefresh}
               onClick={placeOrder}
               className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action-red px-6 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
             >

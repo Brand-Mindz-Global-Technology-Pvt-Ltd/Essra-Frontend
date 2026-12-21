@@ -1,10 +1,11 @@
 // Display schemas only. Records, totals, permissions and editable fields come from APIs.
 export const adminResources = {
+  offers: {title:'Offers',singular:'Coupon',columns:[['code','Coupon code'],['name','Offer name'],['discountType','Type'],['discountValue','Value'],['scope','Products'],['minimumSpend','Minimum spend (INR)'],['expiresAt','Expires (UTC)'],['uses','Uses'],['status','Status']]},
   customers: {
     title: 'Customers',
     singular: 'Customer',
     columns: [
-      ['id', 'Customer ID'],
+      ['customerCode', 'Customer ID'],
       ['name', 'Customer Name'],
       ['phone', 'Mobile Number'],
       ['email', 'Email Address'],

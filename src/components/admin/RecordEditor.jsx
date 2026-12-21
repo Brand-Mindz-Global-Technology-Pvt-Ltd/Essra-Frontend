@@ -92,7 +92,7 @@ export default function RecordEditor({
     const values = Object.fromEntries(
       safeFields.map((field) => [
         field.name,
-        ['gallery', 'productKnowledge'].includes(field.type)
+        field.type === 'multiselect' ? form.getAll(field.name) : ['gallery', 'productKnowledge'].includes(field.type)
           ? JSON.parse(form.get(field.name) || '[]')
           : field.type === 'checkbox'
             ? form.has(field.name)
@@ -225,7 +225,9 @@ export default function RecordEditor({
               )}
               <div className="grid min-w-0 grid-cols-1 gap-4">
                 {group.fields.map((field) =>
-                  field.type === 'productKnowledge' ? (
+                  field.type === 'hidden' ? <input key={field.name} type="hidden" name={field.name} defaultValue={loaded?.[field.name] ?? field.defaultValue ?? ''} /> : field.type === 'multiselect' ? (
+                    <label key={field.name} className="grid min-w-0 gap-2 text-sm">{field.label}<select multiple name={field.name} defaultValue={loaded?.[field.name] || []} disabled={busy || galleryBusy} size={7} className="min-w-0 w-full rounded-lg border border-[#e8dec8] bg-white p-3">{(field.options || []).map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select><span className="text-xs text-stone-500">{field.hint}</span></label>
+                  ) : field.type === 'productKnowledge' ? (
                     <ProductKnowledgeInput
                       key={field.name}
                       name={field.name}

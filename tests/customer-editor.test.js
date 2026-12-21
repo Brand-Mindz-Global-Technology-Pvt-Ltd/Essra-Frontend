@@ -49,6 +49,7 @@ test('customer Add/Edit validates mobiles, blocks duplicates/submissions, preser
     writes = [];
   const customer = {
     id: '11111111-1111-4111-8111-111111111111',
+    customerCode: 'essra-01',
     name: 'Stored Customer',
     phone: '+919876543211',
     phoneCountry: 'IN',

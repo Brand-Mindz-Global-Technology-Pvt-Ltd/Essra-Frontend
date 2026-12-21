@@ -67,6 +67,7 @@ test('Google admin-customer linking uses a minimal form and confirms the session
     name: 'Recorded customer',
     email: challenge.email,
   };
+  let unknownCustomer = false;
   let linked = false,
     retainCookie = false,
     verifies = 0,
@@ -74,6 +75,7 @@ test('Google admin-customer linking uses a minimal form and confirms the session
     checks = 0;
   const api = {
     google: async (credential) => {
+      if (unknownCustomer) throw Object.assign(Error('Registration required'), { code: 'GOOGLE_REGISTRATION_REQUIRED' });
       assert.equal(credential, 'signed-local-token');
       return challenge;
     },
@@ -132,7 +134,8 @@ test('Google admin-customer linking uses a minimal form and confirms the session
             h(
               Routes,
               null,
-              h(Route, { path: '/login', element: h(Page) }),
+              h(Route, { path: '/login', element: h(Page, { key: 'login' }) }),
+              h(Route, { path: '/signup', element: h(Page, { key: 'signup', mode: 'signup' }) }),
               h(Route, {
                 path: '/profile',
                 element: h('p', null, 'Existing customer profile'),
@@ -188,6 +191,23 @@ test('Google admin-customer linking uses a minimal form and confirms the session
     assert.equal(verifies, 3);
     assert.equal(checks, 3);
     assert.ok(!window.localStorage.getItem('credential'));
+    unknownCustomer = true;
+    await act(async () => root.unmount());
+    const nextRoot = createRoot(document.getElementById('root'));
+    try {
+      const { AuthContext } = await server.ssrLoadModule('/src/hooks/AuthContext.js');
+      const mockAuth = { user: null, checking: false, busy: false, google: api.google };
+      await act(async () => nextRoot.render(h(AuthContext.Provider, {value:mockAuth}, h(MemoryRouter, {initialEntries:['/login?redirect=%2Fprofile']}, h(Routes,null,
+        h(Route,{path:'/login',element:h(Page,{key:'login'})}),
+        h(Route,{path:'/signup',element:h(Page,{key:'signup',mode:'signup'})})
+      )))));
+      await waitFor(() => button('Continue with Google'));
+      await click(button('Continue with Google'));
+      await waitFor(() => document.body.textContent.includes('Please sign up to log in.'));
+      assert.match(document.body.textContent,/Please sign up to log in/);
+      assert.ok(document.querySelector('a[href="/login?redirect=%2Fprofile"]'));
+      assert.doesNotMatch(document.body.textContent,/Confirm your existing account/);
+    } finally { await act(async () => nextRoot.unmount()); }
   } finally {
     await act(async () => root.unmount());
     await server.close();

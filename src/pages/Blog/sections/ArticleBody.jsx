@@ -7,7 +7,7 @@ export default function ArticleBody({ content, article }) {
   if (!content) return null;
 
   return (
-    <div className="mx-auto w-full max-w-[794px] pb-10 font-poppins text-[15px] leading-[1.6] tracking-[0.015em] text-[#62514e] sm:pb-14">
+    <div className="mx-auto w-full max-w-[960px] pb-10 font-poppins text-[15px] leading-[1.6] tracking-[0.015em] text-[#62514e] sm:pb-14">
       <div className="mx-0 mt-5 flex flex-col gap-3 border-y border-[#e5ddcf] py-2 sm:mx-[14px] md:flex-row md:items-center md:gap-6">
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-semibold tracking-normal text-[#252522]">
