@@ -48,7 +48,7 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
     server: { middlewareMode: true, hmr: false, ws: false },
     appType: 'custom',
   });
-  let root;
+  let root, paymentClient, originalPaymentConfig;
   let categoryApi, originalCategories;
   const { createElement: h, act } = await import('react');
   try {
@@ -294,6 +294,12 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
         element.textContent.includes('Samba Rava added to your cart.'),
       ),
     );
+    paymentClient = (await server.ssrLoadModule('/src/lib/http/accountClient.js')).accountClient;
+    originalPaymentConfig = paymentClient.paymentConfig;
+    paymentClient.paymentConfig = async () => ({
+      cashfreeEnabled: false,
+      message: 'Online payment is currently disabled.',
+    });
     await act(async () =>
       [...document.querySelectorAll('dialog button')]
         .find((button) => button.textContent.includes('Proceed to Checkout'))
@@ -335,49 +341,11 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
         new dom.window.Event('submit', { bubbles: true, cancelable: true }),
       ),
     );
-    assert.equal(
-      [...document.querySelectorAll('dialog button')].find((button) =>
-        button.textContent.includes('Place cash on delivery order'),
-      ).disabled,
-      false,
-    );
-    assert.match(
-      document.querySelector('dialog').textContent,
-      /Payment method: Cash on delivery/,
-    );
-    const { accountClient } = await server.ssrLoadModule(
-      '/src/lib/http/accountClient.js',
-    );
-    const originalPlaceTestOrder = accountClient.placeOrder;
-    let submitted;
-    accountClient.placeOrder = async (body) => {
-      submitted = body;
-      return { id: 'test-order', number: 'TEST-123', status: 'test' };
-    };
-    try {
-      await act(async () =>
-        [...document.querySelectorAll('dialog button')]
-          .find((button) =>
-            button.textContent.includes('Place cash on delivery order'),
-          )
-          .click(),
-      );
-      assert.equal(submitted.delivery.city, 'Berlin');
-      assert.equal(submitted.items[0].productId, 'samba-rava');
-      assert.equal('price' in submitted.items[0], false);
-      assert.match(
-        document.querySelector('dialog').textContent,
-        /Order TEST-123 placed/,
-      );
-      assert.equal(
-        [...document.querySelectorAll('dialog button')].find((button) =>
-          button.textContent.includes('Order placed'),
-        ).disabled,
-        true,
-      );
-    } finally {
-      accountClient.placeOrder = originalPlaceTestOrder;
-    }
+    const paymentButton = [...document.querySelectorAll('dialog button')]
+      .find((button) => button.textContent.includes('Online payment unavailable'));
+    assert.ok(paymentButton?.disabled);
+    assert.doesNotMatch(document.querySelector('dialog').textContent, /Cash on delivery|on delivery/);
+    assert.doesNotMatch(document.querySelector('dialog').textContent, /Cash on delivery|on delivery/);
     assert.equal(
       localStorage.getItem('essra-store-v1').includes('10 Test Street'),
       false,
@@ -389,15 +357,11 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
     );
     assert.equal(
       document.querySelector('#panel-title').textContent,
-      'Your Cart (0)',
+      'Your Cart (2)',
     );
     assert.deepEqual(
       JSON.parse(localStorage.getItem('essra-store-v1')).cart,
-      {},
-    );
-    assert.match(
-      document.querySelector('dialog').textContent,
-      /Your cart is waiting/,
+      { 'samba-rava': 2 },
     );
     await act(async () => {
       document.querySelector('[aria-label="Close panel"]').click();
@@ -495,6 +459,7 @@ test('homepage catalogue, overlays and persisted shopping selections work togeth
       'noindex, nofollow',
     );
   } finally {
+    if (paymentClient) paymentClient.paymentConfig = originalPaymentConfig;
     if (categoryApi) categoryApi.categories = originalCategories;
     if (root)
       await act(async () => {

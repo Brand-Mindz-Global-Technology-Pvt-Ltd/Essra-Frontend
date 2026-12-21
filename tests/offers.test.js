@@ -52,19 +52,22 @@ test('cart applies only server coupon totals, shares them, and invalidates after
  }finally{accountClient.quoteOrder=original;await x.close();}
 });
 
-test('checkout shows the server discount and sends the coupon plus net expected total',async()=>{
+test('online-only checkout shows the server discount and sends the coupon plus net expected total',async()=>{
  const x=await setup('http://localhost/');const {h,act,root,MemoryRouter,settle}=x;
- const {default:Checkout}=await x.server.ssrLoadModule('/src/components/common/CheckoutPanel.jsx');const {ShopContext}=await x.server.ssrLoadModule('/src/hooks/ShopContext.js');const {AuthContext}=await x.server.ssrLoadModule('/src/hooks/AuthContext.js');const {accountClient}=await x.server.ssrLoadModule('/src/lib/http/accountClient.js');const old={profile:accountClient.profile,placeOrder:accountClient.placeOrder};let submitted,cleared=false;
+ const {default:Checkout}=await x.server.ssrLoadModule('/src/components/common/CheckoutPanel.jsx');const {ShopContext}=await x.server.ssrLoadModule('/src/hooks/ShopContext.js');const {AuthContext}=await x.server.ssrLoadModule('/src/hooks/AuthContext.js');const {accountClient}=await x.server.ssrLoadModule('/src/lib/http/accountClient.js');const old={profile:accountClient.profile,placeOrder:accountClient.placeOrder,paymentConfig:accountClient.paymentConfig,createCashfreeOrder:accountClient.createCashfreeOrder};let submitted,cleared=false;
  const user={id:'customer',name:'Customer',email:'customer@example.test',phone:'+919876543210'};
  const shop={products:[{id:'a',name:'Product',price:100,image:'/a.png'}],cart:{a:2},appliedCoupon:{couponCode:'SAVE10',discount:20,total:180},clearCart:()=>{cleared=true;},reloadCatalog:()=>{}};
  accountClient.profile=async()=>({user,addresses:[{id:'home',addressType:'Shipping',isDefault:true,recipient:'Customer',phone:user.phone,line1:'Test street',city:'Chennai',region:'Tamil Nadu',postalCode:'600053',country:'IN'}]});
+ accountClient.paymentConfig=async()=>({cashfreeEnabled:true,environment:'sandbox'});
  accountClient.placeOrder=async body=>{submitted=body;return {id:'order',number:'ORDER-1',total:180,discount:20,couponCode:'SAVE10'};};
+ accountClient.createCashfreeOrder=async()=>({paymentSessionId:'test-session',environment:'sandbox'});
+ window.Cashfree=()=>({checkout:async()=>{}});
  try{
   await act(async()=>root.render(h(MemoryRouter,null,h(AuthContext.Provider,{value:{user}},h(ShopContext.Provider,{value:shop},h(Checkout,{onBack:()=>{}}))))));await settle();
   assert.match(document.body.textContent,/Coupon discount \(SAVE10\)/);
   await act(async()=>document.querySelector('form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true})));
-  const place=[...document.querySelectorAll('button')].find(button=>button.textContent.includes('Place cash on delivery order'));assert.ok(place);await act(async()=>place.click());
-  assert.equal(submitted.couponCode,'SAVE10');assert.equal(submitted.expectedTotal,180);assert.deepEqual(submitted.items,[{productId:'a',quantity:2}]);assert.equal(cleared,true);
+  const place=[...document.querySelectorAll('button')].find(button=>button.textContent.includes('Continue to secure payment'));assert.ok(place);await act(async()=>place.click());
+  assert.equal(submitted.paymentMethod,'cashfree');assert.equal(submitted.couponCode,'SAVE10');assert.equal(submitted.expectedTotal,180);assert.deepEqual(submitted.items,[{productId:'a',quantity:2}]);assert.equal(cleared,false);
   assert.match(document.body.textContent,/ORDER-1/);
- }finally{Object.assign(accountClient,old);await x.close();}
+ }finally{Object.assign(accountClient,old);delete window.Cashfree;await x.close();}
 });

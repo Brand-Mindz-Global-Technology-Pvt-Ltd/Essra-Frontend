@@ -41,13 +41,15 @@ export default function CheckoutPanel({ onBack }) {
 }
 function CheckoutContent({ onBack }) {
   const { user } = useAuth();
-  const { cart: liveCart, clearCart, products, reloadCatalog, appliedCoupon, couponBusy, couponNeedsRefresh, removeCoupon } = useShop();
+  const { cart: liveCart, products, reloadCatalog, appliedCoupon, couponBusy, couponNeedsRefresh, removeCoupon } = useShop();
   const navigate = useNavigate();
   const [requestId] = useState(() => crypto.randomUUID());
   const [placing, setPlacing] = useState(false);
   const [placed, setPlaced] = useState(null);
   const [paymentConfig, setPaymentConfig] = useState({ cashfreeEnabled: false });
-  const [paymentMethod, setPaymentMethod] = useState('cash_on_delivery');
+  const [paymentConfigLoading, setPaymentConfigLoading] = useState(true);
+  const [paymentConfigRevision, setPaymentConfigRevision] = useState(0);
+  const paymentMethod = 'cashfree';
   const cart = placed?.cart || liveCart;
   const [error, setError] = useState('');
   const [details, setDetails] = useState(() => ({
@@ -61,9 +63,23 @@ function CheckoutContent({ onBack }) {
   const [selectedAddress, setSelectedAddress] = useState('');
   useEffect(() => {
     const controller = new AbortController();
-    accountClient.paymentConfig(controller.signal).then(setPaymentConfig).catch(() => setPaymentConfig({ cashfreeEnabled: false, message: 'Online payment availability could not be confirmed. Please use cash on delivery or retry checkout later.' }));
+    accountClient.paymentConfig(controller.signal)
+      .then((config) => {
+        if (!controller.signal.aborted) setPaymentConfig(config);
+      })
+      .catch((requestError) => {
+        if (controller.signal.aborted || requestError?.name === 'AbortError') return;
+        setPaymentConfig({
+          cashfreeEnabled: false,
+          requestFailed: true,
+          message: 'Online payment availability could not be confirmed. Please retry before placing an order.',
+        });
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setPaymentConfigLoading(false);
+      });
     return () => controller.abort();
-  }, []);
+  }, [paymentConfigRevision]);
   useEffect(() => {
     if (!user?.id) return;
     const controller = new AbortController();
@@ -150,29 +166,24 @@ function CheckoutContent({ onBack }) {
         })),
       };
       const order = await accountClient.placeOrder({ ...checkout, paymentMethod });
-      if (paymentMethod === 'cashfree') {
-        const attempt = await accountClient.createCashfreeOrder(order.id);
-        if (!attempt.paymentSessionId) throw new Error('The secure payment session could not be started. Please check order status before retrying.');
-        let sdk = window.Cashfree;
-        if (!sdk) {
-          await new Promise((resolve, reject) => {
-            const script = document.createElement('script');
-            script.src = 'https://sdk.cashfree.com/js/v3/cashfree.js';
-            script.async = true;
-            script.onload = resolve;
-            script.onerror = () => reject(new Error('Secure checkout could not be loaded. Please try again.'));
-            document.head.appendChild(script);
-          });
-          sdk = window.Cashfree;
-        }
-        if (!sdk) throw new Error('Secure checkout is unavailable. Please try again.');
-        const cashfree = sdk({ mode: attempt.environment });
-        await cashfree.checkout({ paymentSessionId: attempt.paymentSessionId, redirectTarget: '_self' });
-        setPlaced({ ...order, cart: { ...cart }, awaitingPayment: true });
-      } else {
-        setPlaced({ ...order, cart: { ...cart } });
-        clearCart(user?.id);
+      const attempt = await accountClient.createCashfreeOrder(order.id);
+      if (!attempt.paymentSessionId) throw new Error('The secure payment session could not be started. Please check order status before retrying.');
+      let sdk = window.Cashfree;
+      if (!sdk) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'https://sdk.cashfree.com/js/v3/cashfree.js';
+          script.async = true;
+          script.onload = resolve;
+          script.onerror = () => reject(new Error('Secure checkout could not be loaded. Please try again.'));
+          document.head.appendChild(script);
+        });
+        sdk = window.Cashfree;
       }
+      if (!sdk) throw new Error('Secure checkout is unavailable. Please try again.');
+      const cashfree = sdk({ mode: attempt.environment });
+      await cashfree.checkout({ paymentSessionId: attempt.paymentSessionId, redirectTarget: '_self' });
+      setPlaced({ ...order, cart: { ...cart }, awaitingPayment: true });
     } catch (error) {
       if (['PRICE_CHANGED', 'PRODUCT_UNAVAILABLE'].includes(error.code))
         reloadCatalog();
@@ -307,15 +318,17 @@ function CheckoutContent({ onBack }) {
               ))}
               <fieldset className="grid gap-3 rounded-xl border border-product-border p-4 sm:col-span-2">
                 <legend className="px-1 text-sm font-semibold text-ink">Payment method</legend>
-                <label className="flex items-start gap-3 text-sm"><input type="radio" name="paymentMethod" value="cash_on_delivery" checked={paymentMethod === 'cash_on_delivery'} onChange={() => setPaymentMethod('cash_on_delivery')} /> <span><strong>Cash on delivery</strong><span className="block text-body">Pay when your order arrives.</span></span></label>
-                {paymentConfig.cashfreeEnabled && <label className="flex items-start gap-3 text-sm"><input type="radio" name="paymentMethod" value="cashfree" checked={paymentMethod === 'cashfree'} onChange={() => setPaymentMethod('cashfree')} /> <span><strong>Pay online</strong><span className="block text-body">Secure checkout with Cashfree. Your order is saved before payment and updates after Cashfree confirms the result.</span>{paymentConfig.environment === 'sandbox' && <span className="mt-2 block rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-950"><strong>Test environment.</strong> No real payment or shipment occurs. The test order remains visible to customers and admins, but is excluded from real sales and invoices.</span>}</span></label>}
-                {!paymentConfig.cashfreeEnabled && <p role="status" className="text-sm text-body">{paymentConfig.message || 'Online payment is currently unavailable. Cash on delivery is available.'}</p>}
+                {paymentConfig.cashfreeEnabled && <label className="flex items-start gap-3 text-sm"><input type="radio" name="paymentMethod" value="cashfree" checked readOnly /> <span><strong>Pay online with Cashfree</strong><span className="block text-body">Your order is saved before you continue to secure payment and is updated after Cashfree confirms the result.</span>{paymentConfig.environment === 'sandbox' && <span className="mt-2 block rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-950"><strong>Test environment.</strong> No real payment or shipment occurs. The test order remains visible to customers and admins, but is excluded from real sales and invoices.</span>}</span></label>}
+                {paymentConfigLoading && <p role="status" className="text-sm text-body">Checking online payment availability…</p>}
+                {!paymentConfigLoading && !paymentConfig.cashfreeEnabled && <label className="flex cursor-not-allowed items-start gap-3 text-sm text-body"><input type="radio" name="paymentMethod" value="cashfree-unavailable" disabled aria-describedby="online-payment-unavailable" /><span><strong className="text-ink">Pay online with Cashfree</strong><span id="online-payment-unavailable" className="block">{paymentConfig.message || 'Online payment is currently unavailable for this account.'}</span></span></label>}
+                {!paymentConfigLoading && !paymentConfig.cashfreeEnabled && <div className="flex justify-end"><button type="button" onClick={() => { setPaymentConfigLoading(true); setPaymentConfigRevision((revision) => revision + 1); }} className="text-sm font-semibold text-brand-red underline underline-offset-4">Check again</button></div>}
               </fieldset>
               <button
                 type="submit"
+                disabled={paymentConfigLoading || !paymentConfig.cashfreeEnabled}
                 className="mt-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-action-red px-6 py-3 text-sm font-semibold text-white hover:bg-deep-red sm:col-span-2"
               >
-                Review details <ArrowRight size={17} />
+                {paymentConfigLoading ? 'Checking online payment…' : paymentConfig.cashfreeEnabled ? <>Review details <ArrowRight size={17} /></> : 'Online payment unavailable'}
               </button>
             </form>
           )}
@@ -364,17 +377,15 @@ function CheckoutContent({ onBack }) {
               <p className="mt-3 flex justify-between gap-4 font-semibold"><span>Order total</span><span>{formatPrice(placed?.total ?? appliedCoupon?.total)}</span></p>
             </>}
             {couponNeedsRefresh && <p role="alert" className="mt-3">Your cart changed. Return to your cart to reapply the coupon, or <button type="button" className="underline" onClick={removeCoupon}>remove coupon</button>.</p>}
-            <p className="mt-3 leading-relaxed text-body">
-              The displayed total is the amount payable on delivery.
-            </p>
+            <p className="mt-3 leading-relaxed text-body">The displayed total is payable securely online. The order is confirmed only after payment verification.</p>
           </div>
           <div
             className="mt-5 rounded-lg border border-product-border bg-paper p-4 text-sm leading-relaxed text-body"
             role="status"
           >
             {placed
-              ? placed.awaitingPayment ? `Order ${placed.number} created. Payment is being confirmed. You can check its status in your orders.` : `Order ${placed.number} placed. Payment is due on delivery. View it in your orders.`
-              : paymentMethod === 'cashfree' ? `Payment method: secure online checkout${paymentConfig.environment === 'sandbox' ? ' (test mode)' : ''}. Your order is confirmed only after payment verification.` : 'Payment method: Cash on delivery. Pay the displayed order total when your order arrives.'}
+              ? placed.awaitingPayment ? `Order ${placed.number} created. Payment is being confirmed. You can check its status in your orders.` : `Order ${placed.number} is recorded. Payment is being verified.`
+              : `Payment method: secure online checkout${paymentConfig.environment === 'sandbox' ? ' (test mode)' : ''}. Your order is confirmed only after payment verification.`}
           </div>
           {error && (
             <p role="alert" className="mt-3 text-sm text-brand-red">
@@ -384,7 +395,7 @@ function CheckoutContent({ onBack }) {
           {reviewing && (
             <button
               type="button"
-              disabled={placing || Boolean(placed) || !priced || couponBusy || couponNeedsRefresh}
+              disabled={placing || Boolean(placed) || !priced || couponBusy || couponNeedsRefresh || paymentConfigLoading || !paymentConfig.cashfreeEnabled}
               onClick={placeOrder}
               className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action-red px-6 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -392,8 +403,8 @@ function CheckoutContent({ onBack }) {
               {placing
                 ? 'Placing order…'
                 : placed
-                  ? 'Order placed'
-                  : paymentMethod === 'cashfree' ? 'Continue to secure payment' : 'Place cash on delivery order'}
+                  ? 'Order recorded'
+                  : paymentConfig.cashfreeEnabled ? 'Continue to secure payment' : 'Online payment unavailable'}
             </button>
           )}
         </aside>
