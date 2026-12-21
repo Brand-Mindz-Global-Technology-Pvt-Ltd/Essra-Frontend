@@ -11,6 +11,7 @@ const resources = new Set([
   'enquiries',
   'blogs',
   'settings',
+  'payments',
 ]);
 
 export class AdminClientError extends Error {
@@ -191,6 +192,15 @@ export function createAdminClient({
         method: 'PATCH',
         body,
       }),
+    paymentList: (query, signal) => request('payments', { query, signal }),
+    paymentDetails: (id, signal) => request('payments', { id, signal }),
+    recheckPayment: (id) => request('payments', { id, subresource: 'recheck', method: 'POST', body: {} }),
+    reconcilePayments: (limit = 10) => request('payments', { subresource: 'reconcile', method: 'POST', body: { limit } }),
+    sandboxPaymentConfig: (signal) => request('payments', { id: 'sandbox', subresource: 'config', signal }),
+    sandboxPaymentList: (query, signal) => request('payments', { id: 'sandbox', query, signal }),
+    createSandboxPayment: (requestId) => request('payments', { id: 'sandbox', subresource: 'create-order', method: 'POST', body: { requestId } }),
+    retrySandboxPayment: (orderId, requestId) => request('payments', { id: 'sandbox', subresource: orderId, childId: 'retry', method: 'POST', body: { requestId } }),
+    recheckSandboxPayment: (id) => request('payments', { id: 'sandbox', subresource: id, childId: 'recheck', method: 'POST', body: {} }),
     enquiryList: (query, signal) => request('enquiries', { query, signal }),
     enquiryDetails: (id, signal) => request('enquiries', { id, signal }),
     updateEnquiry: (id, body) => request('enquiries', { id, method: 'PATCH', body }),

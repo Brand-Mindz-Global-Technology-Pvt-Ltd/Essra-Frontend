@@ -19,6 +19,7 @@ const ProductDetailsPage = lazy(
 );
 const BlogDetailsPage = lazy(() => import('@/pages/Blog/BlogDetailsPage'));
 const PolicyPage = lazy(() => import('@/pages/Policies/PolicyPage'));
+const PaymentReturnPage = lazy(() => import('@/pages/Payments/PaymentReturnPage'));
 
 export default function AppRoutes() {
   return (
@@ -41,6 +42,7 @@ export default function AppRoutes() {
           <Route path="profile" element={<ProfilePage />} />
           <Route path="about" element={<AboutPage />} />
           <Route path="contact" element={<ContactPage />} />
+          <Route path="payments/return" element={<PaymentReturnPage />} />
           <Route path="shop" element={<ShopPage />} />
           <Route path="products/:slug" element={<ProductDetailsPage />} />
           <Route path="blogs/:slug" element={<BlogDetailsPage />} />

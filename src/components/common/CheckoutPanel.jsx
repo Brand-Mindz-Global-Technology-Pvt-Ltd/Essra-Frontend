@@ -46,6 +46,8 @@ function CheckoutContent({ onBack }) {
   const [requestId] = useState(() => crypto.randomUUID());
   const [placing, setPlacing] = useState(false);
   const [placed, setPlaced] = useState(null);
+  const [paymentConfig, setPaymentConfig] = useState({ cashfreeEnabled: false });
+  const [paymentMethod, setPaymentMethod] = useState('cash_on_delivery');
   const cart = placed?.cart || liveCart;
   const [error, setError] = useState('');
   const [details, setDetails] = useState(() => ({
@@ -57,6 +59,11 @@ function CheckoutContent({ onBack }) {
   const [savedAddresses, setSavedAddresses] = useState([]);
   const [addressError, setAddressError] = useState('');
   const [selectedAddress, setSelectedAddress] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    accountClient.paymentConfig(controller.signal).then(setPaymentConfig).catch(() => setPaymentConfig({ cashfreeEnabled: false }));
+    return () => controller.abort();
+  }, []);
   useEffect(() => {
     if (!user?.id) return;
     const controller = new AbortController();
@@ -134,6 +141,7 @@ function CheckoutContent({ onBack }) {
     try {
       const order = await accountClient.placeOrder({
         requestId,
+        paymentMethod,
         expectedTotal: appliedCoupon?.total ?? subtotal,
         ...(appliedCoupon ? {couponCode:appliedCoupon.couponCode} : {}),
         delivery: details,
@@ -142,8 +150,29 @@ function CheckoutContent({ onBack }) {
           quantity: cart[item.id],
         })),
       });
-      setPlaced({ ...order, cart: { ...cart } });
-      clearCart(user?.id);
+      if (paymentMethod === 'cashfree') {
+        const attempt = await accountClient.createCashfreeOrder(order.id);
+        if (!attempt.paymentSessionId) throw new Error('The secure payment session could not be started. Please check order status before retrying.');
+        let sdk = window.Cashfree;
+        if (!sdk) {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = 'https://sdk.cashfree.com/js/v3/cashfree.js';
+            script.async = true;
+            script.onload = resolve;
+            script.onerror = () => reject(new Error('Secure checkout could not be loaded. Please try again.'));
+            document.head.appendChild(script);
+          });
+          sdk = window.Cashfree;
+        }
+        if (!sdk) throw new Error('Secure checkout is unavailable. Please try again.');
+        const cashfree = sdk({ mode: attempt.environment });
+        await cashfree.checkout({ paymentSessionId: attempt.paymentSessionId, redirectTarget: '_self' });
+        setPlaced({ ...order, cart: { ...cart }, awaitingPayment: true });
+      } else {
+        setPlaced({ ...order, cart: { ...cart } });
+        clearCart(user?.id);
+      }
     } catch (error) {
       if (['PRICE_CHANGED', 'PRODUCT_UNAVAILABLE'].includes(error.code))
         reloadCatalog();
@@ -276,6 +305,11 @@ function CheckoutContent({ onBack }) {
                   />
                 </label>
               ))}
+              <fieldset className="grid gap-3 rounded-xl border border-product-border p-4 sm:col-span-2">
+                <legend className="px-1 text-sm font-semibold text-ink">Payment method</legend>
+                <label className="flex items-start gap-3 text-sm"><input type="radio" name="paymentMethod" value="cash_on_delivery" checked={paymentMethod === 'cash_on_delivery'} onChange={() => setPaymentMethod('cash_on_delivery')} /> <span><strong>Cash on delivery</strong><span className="block text-body">Pay when your order arrives.</span></span></label>
+                {paymentConfig.cashfreeEnabled && <label className="flex items-start gap-3 text-sm"><input type="radio" name="paymentMethod" value="cashfree" checked={paymentMethod === 'cashfree'} onChange={() => setPaymentMethod('cashfree')} /> <span><strong>Pay online</strong><span className="block text-body">Secure checkout with Cashfree. Your payment details stay with the payment provider.</span></span></label>}
+              </fieldset>
               <button
                 type="submit"
                 className="mt-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-action-red px-6 py-3 text-sm font-semibold text-white hover:bg-deep-red sm:col-span-2"
@@ -338,8 +372,8 @@ function CheckoutContent({ onBack }) {
             role="status"
           >
             {placed
-              ? `Order ${placed.number} placed. Payment is due on delivery. View it in your orders.`
-              : 'Payment method: Cash on delivery. Pay the displayed order total when your order arrives.'}
+              ? placed.awaitingPayment ? `Order ${placed.number} created. Payment is being confirmed. You can check its status in your orders.` : `Order ${placed.number} placed. Payment is due on delivery. View it in your orders.`
+              : paymentMethod === 'cashfree' ? 'Payment method: secure online checkout. Your order is confirmed only after payment verification.' : 'Payment method: Cash on delivery. Pay the displayed order total when your order arrives.'}
           </div>
           {error && (
             <p role="alert" className="mt-3 text-sm text-brand-red">
@@ -358,7 +392,7 @@ function CheckoutContent({ onBack }) {
                 ? 'Placing order…'
                 : placed
                   ? 'Order placed'
-                  : 'Place cash on delivery order'}
+                  : paymentMethod === 'cashfree' ? 'Continue to secure payment' : 'Place cash on delivery order'}
             </button>
           )}
         </aside>
