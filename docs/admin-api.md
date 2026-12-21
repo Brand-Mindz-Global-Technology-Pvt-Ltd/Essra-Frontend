@@ -73,15 +73,10 @@ verified change process. Creating offline records never generates fake email or
 credentials. Activation uses the existing verified website signup flow and the
 original ID, not an automatic public mobile match.
 
-Local manual review: use the explicit loopback VITE_LOCAL_API mode in live-api.md,
-a separate migrated local database and local admin session. Create with/without
-email, test invalid name/mobile/postal codes, formatting-equivalent duplicates,
-Edit existing customer, multiple Billing/Shipping addresses and independent
-defaults. Save, reload and check audit metadata and list values. Test Cancel with
-dirty changes, stale edits, deactivation/session expiry and notes privacy through
-customer APIs. Activate a recorded-email offline customer with the existing email
-OTP signup and confirm its ID and Admin/Offline source remain unchanged. Do not
-use live services/data for this review.
+Local frontend review uses the live API configured in `live-api.md`. Treat live
+customer records as production data: limit manual review to read-only pages and
+do not create, edit, activate or deactivate customers as test data. Mutating
+workflow tests require an approved isolated environment and synthetic records.
 
 Editable fields come from API metadata, such as `{ "name": "name", "label": "Name", "type": "text", "required": true }`. Supported types: text, email, tel, number, url, date, datetime-local, textarea, image and select. Select uses `options: [{ "value": "...", "label": "..." }]`. Creation/editing require both field metadata and explicit API permission. No permission metadata means disabled actions.
 

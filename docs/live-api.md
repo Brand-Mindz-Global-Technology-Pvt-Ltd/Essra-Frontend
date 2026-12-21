@@ -1,29 +1,6 @@
 # Live API configuration
 
-## Explicit isolated local review (Section 1.1)
-
-The live defaults below are unchanged. For local-only testing, opt in explicitly
-in the development process, without editing production env files:
-
-```powershell
-$env:VITE_LOCAL_API='true'
-$env:VITE_API_BASE_URL='http://127.0.0.1:33318/api/v1'
-$env:VITE_ADMIN_API_BASE_URL='http://127.0.0.1:33318/api/v1/admin'
-npm.cmd run dev
-```
-
-This opt-in is accepted only when Vite DEV is true. In this mode both URLs must
-use localhost/127.0.0.1/::1, with no credentials, query or fragment. Remote URLs
-are rejected, and omitted settings default to 127.0.0.1:33318, never production.
-Production builds do not enable this mode. Use 127.0.0.1 for both frontend and
-backend to keep development cookies on the same site. There is no Vite proxy.
-The backend must separately use an isolated local database and development
-configuration; **do not run its production-connected default `.env`**.
-
-Remove these process-local variables or close the shell after review. Nothing in
-this stage changes production hosting variables or deploys the local migration.
-
-## Default live connection
+## Live connection (development and production)
 
 The browser calls `https://api.essrafoods.com/api/v1` directly in development and
 production. Admin calls use `https://api.essrafoods.com/api/v1/admin`.
@@ -36,10 +13,12 @@ VITE_ADMIN_API_BASE_URL=https://api.essrafoods.com/api/v1/admin
 VITE_SITE_URL=https://essrafoods.com
 ```
 
-Empty API variables use those same live defaults. Relative API paths, HTTP APIs
-and localhost API overrides are rejected to prevent accidental local routing.
-Restart Vite after changing `.env` files; rebuild production after changing its
-hosting build settings.
+The centralized HTTP configuration defaults to these URLs and rejects relative,
+HTTP, localhost, credential-bearing, query-string and fragment overrides. There
+is no Vite API proxy or local API opt-in. Restart Vite after changing `.env`
+files; rebuild production after changing its hosting build settings. Every
+frontend client imports this centralized configuration; components must not
+hardcode API origins.
 
 ## Local development sessions
 
