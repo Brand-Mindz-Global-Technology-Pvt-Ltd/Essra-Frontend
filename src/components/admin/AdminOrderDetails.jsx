@@ -293,7 +293,8 @@ export default function AdminOrderDetails({ orderId, customerId, onClose }) {
               </ul>
             </section>
           )}
-          <section className="border-t border-stone-200 pt-4">
+          {order.testPayment && <p role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"><strong>Cashfree test payment.</strong> This order is not eligible for shipment, invoicing, refunds or real revenue totals.</p>}
+          {order.invoiceAvailable !== false && <section className="border-t border-stone-200 pt-4">
             <h3 className="text-lg font-semibold">Invoice</h3>
             <p className="mt-1 break-all text-xs text-stone-500">
               {order.invoiceNumber}
@@ -322,7 +323,7 @@ export default function AdminOrderDetails({ orderId, customerId, onClose }) {
                 {downloadError}
               </p>
             )}
-          </section>
+          </section>}
         </div>
       )}
     </AdminDialog>

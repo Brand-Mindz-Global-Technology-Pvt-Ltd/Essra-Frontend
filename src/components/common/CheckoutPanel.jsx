@@ -61,7 +61,7 @@ function CheckoutContent({ onBack }) {
   const [selectedAddress, setSelectedAddress] = useState('');
   useEffect(() => {
     const controller = new AbortController();
-    accountClient.paymentConfig(controller.signal).then(setPaymentConfig).catch(() => setPaymentConfig({ cashfreeEnabled: false }));
+    accountClient.paymentConfig(controller.signal).then(setPaymentConfig).catch(() => setPaymentConfig({ cashfreeEnabled: false, message: 'Online payment availability could not be confirmed. Please use cash on delivery or retry checkout later.' }));
     return () => controller.abort();
   }, []);
   useEffect(() => {
@@ -308,7 +308,8 @@ function CheckoutContent({ onBack }) {
               <fieldset className="grid gap-3 rounded-xl border border-product-border p-4 sm:col-span-2">
                 <legend className="px-1 text-sm font-semibold text-ink">Payment method</legend>
                 <label className="flex items-start gap-3 text-sm"><input type="radio" name="paymentMethod" value="cash_on_delivery" checked={paymentMethod === 'cash_on_delivery'} onChange={() => setPaymentMethod('cash_on_delivery')} /> <span><strong>Cash on delivery</strong><span className="block text-body">Pay when your order arrives.</span></span></label>
-                {paymentConfig.cashfreeEnabled && <label className="flex items-start gap-3 text-sm"><input type="radio" name="paymentMethod" value="cashfree" checked={paymentMethod === 'cashfree'} onChange={() => setPaymentMethod('cashfree')} /> <span><strong>Pay online</strong><span className="block text-body">Secure checkout with Cashfree. Your order is saved before payment and updates after Cashfree confirms the result.</span>{paymentConfig.environment === 'sandbox' && <span className="mt-2 block rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-950"><strong>Test environment.</strong> Cashfree won’t charge real money. The order will still be recorded and its payment status updated for checkout testing.</span>}</span></label>}
+                {paymentConfig.cashfreeEnabled && <label className="flex items-start gap-3 text-sm"><input type="radio" name="paymentMethod" value="cashfree" checked={paymentMethod === 'cashfree'} onChange={() => setPaymentMethod('cashfree')} /> <span><strong>Pay online</strong><span className="block text-body">Secure checkout with Cashfree. Your order is saved before payment and updates after Cashfree confirms the result.</span>{paymentConfig.environment === 'sandbox' && <span className="mt-2 block rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-950"><strong>Test environment.</strong> No real payment or shipment occurs. The test order remains visible to customers and admins, but is excluded from real sales and invoices.</span>}</span></label>}
+                {!paymentConfig.cashfreeEnabled && <p role="status" className="text-sm text-body">{paymentConfig.message || 'Online payment is currently unavailable. Cash on delivery is available.'}</p>}
               </fieldset>
               <button
                 type="submit"

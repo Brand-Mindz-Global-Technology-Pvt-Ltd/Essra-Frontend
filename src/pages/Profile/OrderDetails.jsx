@@ -89,6 +89,7 @@ export default function OrderDetails({ orderId, onBack }) {
       {data && (
         <>
           <ProductIssueForm key={data.id} order={data} />
+          {data.testPayment && <p role="status" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"><strong>Cashfree test payment.</strong> No real payment or shipment is involved. This order is excluded from sales totals and invoices.</p>}
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-product-border pb-5">
             <div>
               <h3

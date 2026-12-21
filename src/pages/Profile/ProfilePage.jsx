@@ -359,8 +359,9 @@ function Orders({ state, page, onPage, onRetry }) {
                   <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                     {[
                       ['Order channel',order.channelLabel || order.channel || 'Unverified'],
-                      ['Payment status',order.paymentStatus || 'Not recorded'],
-                      ['Invoice',order.invoiceNumber || `INV-${order.number}`],
+                      ['Payment status',order.paymentStatus === 'test_paid' ? 'Test payment succeeded' : order.paymentStatus || 'Not recorded'],
+                      ['Payment environment',order.paymentEnvironment || 'Not recorded'],
+                      ['Invoice',order.invoiceNumber || (order.testPayment ? 'Not issued for a test payment' : `INV-${order.number}`)],
                       ['Tracking number',order.trackingNumber || 'Not recorded'],
                       ['Shipped',order.shippedAt ? customerDate(order.shippedAt) : 'Not recorded'],
                       ['Delivered',order.deliveredAt ? customerDate(order.deliveredAt) : 'Not recorded'],
