@@ -201,6 +201,10 @@ export default function ShopProvider({ children, catalogApi }) {
       cartRequest.current = false;
     }
   }
+  const clearCart = useCallback((ownerId) =>
+    commitStore((current) =>
+      current.ownerId === ownerId ? { ...current, cart: {} } : current,
+    ), [commitStore]);
   return (
     <ShopContext.Provider
       value={{
@@ -212,10 +216,7 @@ export default function ShopProvider({ children, catalogApi }) {
         ...visibleStore,
         addToCart,
         setQuantity,
-        clearCart: (ownerId) =>
-          commitStore((current) =>
-            current.ownerId === ownerId ? { ...current, cart: {} } : current,
-          ),
+        clearCart,
         toggleWishlist,
         storageError,
         cartNotice: notice?.message || '',

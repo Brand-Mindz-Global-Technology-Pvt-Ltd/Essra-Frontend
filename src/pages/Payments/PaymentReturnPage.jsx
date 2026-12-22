@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CircleAlert, CircleCheck, Clock3 } from 'lucide-react';
 import { useShop } from '@/hooks/ShopContext';
@@ -11,22 +11,62 @@ export default function PaymentReturnPage() {
   const { user, checking: authChecking } = useAuth();
   const { clearCart } = useShop();
   const [state, setState] = useState({ loading: true, data: null, error: '' });
+  const verification = useRef(null);
+  const userId = user?.id || '';
 
   useEffect(() => {
     let active = true;
-    if (!orderId || authChecking || !user) return () => { active = false; };
+    if (!orderId || authChecking || !userId) return () => { active = false; };
 
-    accountClient.verifyCashfreePayment(orderId)
+    const key = `${userId}:${orderId}`;
+    if (verification.current?.key !== key) {
+      verification.current = {
+        key,
+        promise: accountClient.verifyCashfreePayment(orderId),
+      };
+    }
+    verification.current.promise
       .then((data) => {
         if (!active) return;
-        if (data.status === 'paid') clearCart(user.id);
+        if (data.status === 'paid') clearCart(userId);
         setState({ orderId, loading: false, data, error: '' });
       })
-      .catch((error) => {
-        if (active) setState({ orderId, loading: false, data: null, error: error.message });
+      .catch(async (error) => {
+        if (!active) return;
+        if (error.status === 429) {
+          try {
+            const order = await accountClient.paymentStatus(orderId);
+            if (!active) return;
+            const paymentStatus = String(order.paymentStatus || '').toLowerCase();
+            const status = paymentStatus === 'paid'
+              ? order.reconciliationStatus === 'Review' ? 'paid_review' : 'paid'
+              : ['failed', 'expired', 'cancelled'].includes(paymentStatus)
+                ? paymentStatus
+                : 'pending';
+            if (status === 'paid') clearCart(userId);
+            setState({
+              orderId,
+              loading: false,
+              data: { ...order, status },
+              error: '',
+            });
+            return;
+          } catch {
+            // Keep the payment unconfirmed if the authoritative order record
+            // cannot be read; never translate a rate limit into payment failure.
+          }
+        }
+        setState({
+          orderId,
+          loading: false,
+          data: null,
+          error: error.status === 429
+            ? 'Your payment return is being checked. Please check your orders shortly and do not pay again.'
+            : error.message,
+        });
       });
     return () => { active = false; };
-  }, [orderId, user, authChecking, clearCart]);
+  }, [orderId, userId, authChecking, clearCart]);
 
   const needsSignIn = !authChecking && !user;
   const invalidReturn = !orderId;
@@ -36,7 +76,7 @@ export default function PaymentReturnPage() {
   const review = status === 'paid_review';
   const failed = ['failed', 'expired'].includes(status);
   const cancelled = status === 'cancelled';
-  const loading = authChecking || Boolean(orderId && user && (!currentResult || currentResult.loading));
+  const loading = authChecking || Boolean(orderId && userId && (!currentResult || currentResult.loading));
   const title = needsSignIn
     ? 'Sign in to view your order'
     : invalidReturn

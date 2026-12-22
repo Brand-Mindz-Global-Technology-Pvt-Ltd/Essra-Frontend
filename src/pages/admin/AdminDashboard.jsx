@@ -11,7 +11,6 @@ import Offers from './Offers';
 import Enquiries from './Enquiries';
 import Blogs from './Blogs';
 import Settings from './Settings';
-import Payments from './Payments';
 import AdminAuthProvider from '@/components/admin/AdminAuthProvider';
 import { useAdminAuth } from '@/hooks/AdminAuthContext';
 import AdminLogin from './AdminLogin';
@@ -40,7 +39,7 @@ function AdminAccess() {
 }
 
 export function AdminWorkspace() {
-  const [activePage, setActivePage] = useState(() => new URLSearchParams(window.location.search).get('view') === 'payments' ? 'Payments' : 'Dashboard');
+  const [activePage, setActivePage] = useState(() => new URLSearchParams(window.location.search).get('view') === 'payments' ? 'Orders' : 'Dashboard');
   const leaveGuard = useRef(null);
   const registerLeaveGuard = useCallback((guard) => {
     leaveGuard.current = guard;
@@ -53,8 +52,7 @@ export function AdminWorkspace() {
     if (page === activePage || !canLeave()) return;
     setActivePage(page);
     const url = new URL(window.location.href);
-    if (page === 'Payments') url.searchParams.set('view', 'payments');
-    else url.searchParams.delete('view');
+    url.searchParams.delete('view');
     window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
   };
 
@@ -64,7 +62,6 @@ export function AdminWorkspace() {
     Category: <Categories />,
     Products: <Products />,
     Orders: <Orders />,
-    Payments: <Payments />,
     Offers: <Offers />,
     Enquiries: <Enquiries />,
     Blog: <Blogs />,

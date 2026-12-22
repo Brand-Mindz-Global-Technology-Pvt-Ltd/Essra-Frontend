@@ -8,7 +8,7 @@ import AdminDialog from '@/components/admin/AdminDialog';
 import RecordEditor from '@/components/admin/RecordEditor';
 import AdminOrderDetails from '@/components/admin/AdminOrderDetails';
 
-export default function ResourcePage({ resource }) {
+export default function ResourcePage({ resource, renderCell }) {
   const schema = adminResources[resource];
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -60,6 +60,7 @@ export default function ResourcePage({ resource }) {
     <>
       <ListingPage
         {...schema}
+        renderCell={renderCell}
         addLabel={schema.singular}
         rows={rows}
         total={data?.total || 0}

@@ -52,6 +52,8 @@ export const adminResources = {
       ['customer', 'Customer'],
       ['total', 'Total'],
       ['currency', 'Currency'],
+      ['paymentMethod', 'Payment method'],
+      ['paymentStatus', 'Payment status'],
       ['createdAt', 'Order date'],
       ['status', 'Status'],
     ],
