@@ -318,7 +318,7 @@ function CheckoutContent({ onBack }) {
               ))}
               <fieldset className="grid gap-3 rounded-xl border border-product-border p-4 sm:col-span-2">
                 <legend className="px-1 text-sm font-semibold text-ink">Payment method</legend>
-                {paymentConfig.cashfreeEnabled && <label className="flex items-start gap-3 text-sm"><input type="radio" name="paymentMethod" value="cashfree" checked readOnly /> <span><strong>Pay online with Cashfree</strong><span className="block text-body">Your order is saved before you continue to secure payment and is updated after Cashfree confirms the result.</span>{paymentConfig.environment === 'sandbox' && <span className="mt-2 block rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-950"><strong>Test environment.</strong> No real payment or shipment occurs. The test order remains visible to customers and admins, but is excluded from real sales and invoices.</span>}</span></label>}
+                {paymentConfig.cashfreeEnabled && <label className="flex items-start gap-3 text-sm"><input type="radio" name="paymentMethod" value="cashfree" checked readOnly /> <span><strong>Pay online with Cashfree</strong><span className="block text-body">Your order is saved before you continue to secure payment and is updated after Cashfree confirms the result.</span></span></label>}
                 {paymentConfigLoading && <p role="status" className="text-sm text-body">Checking online payment availability…</p>}
                 {!paymentConfigLoading && !paymentConfig.cashfreeEnabled && <label className="flex cursor-not-allowed items-start gap-3 text-sm text-body"><input type="radio" name="paymentMethod" value="cashfree-unavailable" disabled aria-describedby="online-payment-unavailable" /><span><strong className="text-ink">Pay online with Cashfree</strong><span id="online-payment-unavailable" className="block">{paymentConfig.message || 'Online payment is currently unavailable for this account.'}</span></span></label>}
                 {!paymentConfigLoading && !paymentConfig.cashfreeEnabled && <div className="flex justify-end"><button type="button" onClick={() => { setPaymentConfigLoading(true); setPaymentConfigRevision((revision) => revision + 1); }} className="text-sm font-semibold text-brand-red underline underline-offset-4">Check again</button></div>}
@@ -385,7 +385,7 @@ function CheckoutContent({ onBack }) {
           >
             {placed
               ? placed.awaitingPayment ? `Order ${placed.number} created. Payment is being confirmed. You can check its status in your orders.` : `Order ${placed.number} is recorded. Payment is being verified.`
-              : `Payment method: secure online checkout${paymentConfig.environment === 'sandbox' ? ' (test mode)' : ''}. Your order is confirmed only after payment verification.`}
+              : 'Payment method: secure online checkout. Your order is confirmed only after payment verification.'}
           </div>
           {error && (
             <p role="alert" className="mt-3 text-sm text-brand-red">

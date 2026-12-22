@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CircleCheck, Clock3, CircleAlert } from 'lucide-react';
+import { CircleAlert, CircleCheck, Clock3 } from 'lucide-react';
 import { useShop } from '@/hooks/ShopContext';
 import { useAuth } from '@/hooks/AuthContext';
 import { accountClient } from '@/lib/http/accountClient';
@@ -8,29 +8,83 @@ import { accountClient } from '@/lib/http/accountClient';
 export default function PaymentReturnPage() {
   const [params] = useSearchParams();
   const orderId = params.get('orderId') || '';
-  const { user } = useAuth();
+  const { user, checking: authChecking } = useAuth();
   const { clearCart } = useShop();
   const [state, setState] = useState({ loading: true, data: null, error: '' });
+
   useEffect(() => {
     let active = true;
-    if (!orderId || !user) return () => { active = false; };
+    if (!orderId || authChecking || !user) return () => { active = false; };
+
     accountClient.verifyCashfreePayment(orderId)
       .then((data) => {
         if (!active) return;
-        if (['paid', 'paid_test'].includes(data.status)) clearCart(user.id);
-        setState({ loading: false, data, error: '' });
+        if (data.status === 'paid') clearCart(user.id);
+        setState({ orderId, loading: false, data, error: '' });
       })
-      .catch((error) => { if (active) setState({ loading: false, data: null, error: error.message }); });
+      .catch((error) => {
+        if (active) setState({ orderId, loading: false, data: null, error: error.message });
+      });
     return () => { active = false; };
-  }, [orderId, user, clearCart]);
-  const needsSignIn = !user || !orderId;
-  const testPaid = state.data?.status === 'paid_test';
-  const paid = state.data?.status === 'paid' || testPaid;
-  const review = state.data?.status === 'paid_review';
-  return <main className="mx-auto grid min-h-[55vh] max-w-3xl place-items-center px-5 py-16"><section className="w-full rounded-2xl border border-product-border bg-paper p-8 text-center shadow-sm">
-    {state.loading && !needsSignIn ? <Clock3 className="mx-auto text-brand-red" size={38} /> : paid ? <CircleCheck className="mx-auto text-green-700" size={38} /> : <CircleAlert className="mx-auto text-brand-red" size={38} />}
-    <h1 className="mt-4 font-dm-text text-3xl text-ink">{needsSignIn ? 'Sign in to view payment status' : state.loading ? 'Checking your payment' : paid ? 'Payment confirmed' : review ? 'Payment received, review in progress' : 'Payment not confirmed yet'}</h1>
-    <p className="mx-auto mt-3 max-w-xl text-body">{needsSignIn ? 'Please sign in to check this order.' : state.loading ? 'We are verifying the payment directly with Cashfree.' : state.error || (testPaid ? `Sandbox test payment for order ${state.data.orderNumber} succeeded. This order will not be shipped and is excluded from real revenue.` : paid ? `Order ${state.data.orderNumber} is paid.` : review ? 'Your payment needs a quick support review. Please do not pay again.' : 'Your order remains available in your account. Check its status before retrying.')}</p>
-    <div className="mt-6 flex flex-wrap justify-center gap-3"><Link className="rounded-full bg-action-red px-5 py-3 font-semibold text-white" to="/profile">View my orders</Link><Link className="rounded-full border border-product-border px-5 py-3 font-semibold text-ink" to="/shop">Continue shopping</Link></div>
-  </section></main>;
+  }, [orderId, user, authChecking, clearCart]);
+
+  const needsSignIn = !authChecking && !user;
+  const invalidReturn = !orderId;
+  const currentResult = state.orderId === orderId ? state : null;
+  const status = currentResult?.data?.status;
+  const paid = status === 'paid';
+  const review = status === 'paid_review';
+  const failed = ['failed', 'expired'].includes(status);
+  const cancelled = status === 'cancelled';
+  const loading = authChecking || Boolean(orderId && user && (!currentResult || currentResult.loading));
+  const title = needsSignIn
+    ? 'Sign in to view your order'
+    : invalidReturn
+      ? 'Payment status unavailable'
+    : loading
+      ? 'Checking your payment'
+      : paid
+        ? 'Order confirmed'
+        : review
+          ? 'Payment received, review in progress'
+          : failed
+            ? 'Payment failed'
+            : cancelled
+              ? 'Payment cancelled'
+              : 'Payment not confirmed yet';
+  const message = needsSignIn
+    ? 'Sign in with the customer account used at checkout to view the verified order status.'
+    : invalidReturn
+      ? 'The payment return did not include an order reference. Open your account orders to check the latest status.'
+    : loading
+      ? 'We are checking the payment directly with Cashfree. Please keep this page open.'
+      : currentResult?.error || (paid
+        ? `Order ${currentResult.data.orderNumber} is confirmed after payment verification.`
+        : review
+          ? 'Cashfree reported a payment, but it needs a support review. Please do not pay again.'
+          : failed
+            ? 'Cashfree did not confirm the payment. Your order remains in your account; check its status before trying again.'
+            : cancelled
+              ? 'The payment was cancelled before confirmation. Your order remains in your account.'
+              : 'We have not received final payment confirmation yet. Check your order status before starting another payment.');
+
+  return (
+    <main className="mx-auto grid min-h-[55vh] max-w-3xl place-items-center px-5 py-16">
+      <section role="status" aria-live="polite" className="w-full rounded-2xl border border-product-border bg-paper p-8 text-center shadow-sm">
+        {loading
+          ? <Clock3 className="mx-auto text-brand-red" size={38} />
+          : paid
+            ? <CircleCheck className="mx-auto text-green-700" size={38} />
+            : <CircleAlert className="mx-auto text-brand-red" size={38} />}
+        <h1 className="mt-4 font-dm-text text-3xl text-ink">{title}</h1>
+        <p className="mx-auto mt-3 max-w-xl text-body">{message}</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link className="rounded-full bg-action-red px-5 py-3 font-semibold text-white" to={needsSignIn ? '/login?redirect=%2Fprofile' : '/profile'}>
+            {needsSignIn ? 'Sign in to view orders' : 'View my orders'}
+          </Link>
+          <Link className="rounded-full border border-product-border px-5 py-3 font-semibold text-ink" to="/shop">Continue shopping</Link>
+        </div>
+      </section>
+    </main>
+  );
 }

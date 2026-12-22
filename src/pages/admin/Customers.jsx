@@ -173,30 +173,25 @@ export default function Customers({ registerLeaveGuard }) {
           onExport={exportCustomers}
           exportBusy={exporting}
           numericColumns={['totalOrders', 'purchaseTotals']}
-          notice={
+          notice={success || exporting || exportError ? (
             <div className="border-b border-[#e8dec8] px-5 py-4 text-xs leading-relaxed text-stone-600">
               {success && (
-                <p role="status" className="mt-2 font-semibold text-green-800">
+                <p role="status" className="font-semibold text-green-800">
                   {success}
                 </p>
               )}
-              {(data?.limitations || []).map((message) => (
-                <p key={message} className="mt-1">
-                  {message}
-                </p>
-              ))}
               {exporting && (
-                <p role="status" className="mt-2">
+                <p role="status" className={success ? 'mt-2' : ''}>
                   Exporting all matching customers, across every page...
                 </p>
               )}
               {exportError && (
-                <p role="alert" className="mt-2 text-[#bf0013]">
+                <p role="alert" className={`${success || exporting ? 'mt-2 ' : ''}text-[#bf0013]`}>
                   {exportError} Try Export again.
                 </p>
               )}
             </div>
-          }
+          ) : null}
           renderCell={(key, row) => {
             if (key === 'purchaseTotals')
               return (
