@@ -10,7 +10,6 @@ const resources = new Set([
   'offers',
   'enquiries',
   'blogs',
-  'settings',
   'payments',
 ]);
 

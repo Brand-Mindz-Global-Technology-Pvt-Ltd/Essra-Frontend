@@ -99,7 +99,6 @@ const utilities = {
   'bm-empty-state': 'text-center p-[40px]! text-[#68635f]',
   'bm-table-footer':
     '[padding:14px_20px] [border-top:1px_solid_#e8dec8] flex items-center justify-between text-[#68635f] text-[12px] [&_>_div]:flex [&_>_div]:gap-[5px] [&_button]:border [&_button]:border-[#e8dec8] [&_button]:bg-[#fff] [&_button]:text-[#68635f] [&_button]:rounded-[6px] [&_button]:[padding:6px_9px] [&_button]:text-[12px] [&_button:disabled]:opacity-[0.45] [&_button:disabled]:[cursor:not-allowed] [&_button.current]:bg-[#e61919] [&_button.current]:text-[white] [&_button.current]:[border-color:#e61919]',
-  'bm-settings-panel': 'max-w-[900px] [margin:0_auto]',
   'bm-form-grid':
     'grid grid-cols-[1fr_1fr] gap-[20px] mt-[24px] [&_label]:flex [&_label]:flex-col [&_label]:gap-[8px] [&_label]:text-[#5a534e] [&_label]:text-[13px] [&_label]:font-semibold [&_input]:border [&_input]:border-[#e8dec8] [&_input]:rounded-[8px] [&_input]:[padding:12px_13px] [&_input]:[outline:none] [&_input]:text-[#202020] [&_input]:bg-[#fff] [&_input]:text-[14px] [&_textarea]:border [&_textarea]:border-[#e8dec8] [&_textarea]:rounded-[8px] [&_textarea]:[padding:12px_13px] [&_textarea]:[outline:none] [&_textarea]:text-[#202020] [&_textarea]:bg-[#fff] [&_textarea]:text-[14px] [&_input:focus]:[border-color:#bf0013] [&_input:focus]:shadow-[0_0_0_3px_#fbf9f2] [&_textarea:focus]:[border-color:#bf0013] [&_textarea:focus]:shadow-[0_0_0_3px_#fbf9f2] [&_textarea]:resize-y max-[760.01px]:grid-cols-[1fr]',
   'bm-full-field': '[grid-column:1/-1] max-[760.01px]:[grid-column:auto]',

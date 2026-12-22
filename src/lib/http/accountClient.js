@@ -87,7 +87,7 @@ export function createAccountClient({
     quoteOrder: (body, signal) => request('/orders/quote', {method:'POST',body,signal}),
     placeOrder: (body) => request('/orders', { method: 'POST', body }),
     paymentConfig: (signal) => request('/payments/config', { signal }),
-    createCashfreeOrder: (orderId) => request('/payments/cashfree/create-order', { method: 'POST', body: { orderId } }),
+    createCashfreeOrder: (orderId, paymentMode) => request('/payments/cashfree/create-order', { method: 'POST', body: { orderId, paymentMode } }),
     verifyCashfreePayment: (orderId) => request('/payments/cashfree/verify', { method: 'POST', body: { orderId } }),
     paymentStatus: (orderId, signal) => request(`/payments/orders/${encodeURIComponent(orderId)}/status`, { signal }),
     retryCashfreePayment: (orderId) => request(`/payments/orders/${encodeURIComponent(orderId)}/retry`, { method: 'POST', body: {} }),

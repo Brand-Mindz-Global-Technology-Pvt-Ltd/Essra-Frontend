@@ -1,13 +1,12 @@
 import { storefrontClasses } from '@/styles/storefront.classes';
 import { useEffect, useRef } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { X, Minus, Plus, Trash2, ShoppingBag } from 'lucide-react';
 import { home } from '@/data/home.data';
 import { supportLinks } from '@/data/site.data';
 import { useShop } from '@/hooks/ShopContext';
 import { formatPrice } from '@/utils/catalog';
 import Button from '@/components/ui/Button';
-import CheckoutPanel from './CheckoutPanel';
 import CartSidebar from './CartSidebar';
 
 export default function ShopPanels() {
@@ -15,13 +14,14 @@ export default function ShopPanels() {
   const open = Boolean(
     params.get('article') ||
     params.get('policy') ||
-    ['cart', 'wishlist', 'account', 'checkout'].includes(params.get('view')),
+    ['cart', 'wishlist', 'account'].includes(params.get('view')),
   );
   return open ? <ActiveShopPanel /> : null;
 }
 
 function ActiveShopPanel() {
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const ref = useRef(null);
   const {
     cart,
@@ -39,7 +39,7 @@ function ActiveShopPanel() {
   const open = Boolean(
     articleSlug ||
     policyKey ||
-    ['cart', 'wishlist', 'account', 'checkout'].includes(view),
+    ['cart', 'wishlist', 'account'].includes(view),
   );
   const article = home.journal.items.find((item) => item.slug === articleSlug);
   const policy = supportLinks.find((item) => item.key === policyKey);
@@ -49,9 +49,7 @@ function ActiveShopPanel() {
       ? policy?.label || 'Information unavailable'
       : view === 'cart'
         ? `Your Cart (${Object.values(cart).reduce((sum, quantity) => sum + quantity, 0)})`
-        : view === 'checkout'
-          ? 'Checkout'
-          : view === 'wishlist'
+        : view === 'wishlist'
             ? 'Your wishlist'
             : view === 'account'
               ? 'Your account'
@@ -80,19 +78,12 @@ function ActiveShopPanel() {
     ref.current.querySelector('#panel-title')?.focus();
   }, [open, view]);
 
-  function changeView(nextView) {
-    const next = new URLSearchParams(params);
-    ['product', 'article', 'policy'].forEach((key) => next.delete(key));
-    next.set('view', nextView);
-    setParams(next, { preventScrollReset: true });
-  }
-
   const cartProducts = products.filter((item) => cart[item.id]);
   const wishProducts = products.filter((item) => wishlist.includes(item.id));
   return (
     <dialog
       ref={ref}
-      className={`${storefrontClasses('shop-dialog')} ${view === 'cart' ? 'cart-sidebar' : ''} ${view === 'checkout' ? 'w-[min(1040px,calc(100%_-_2rem))]!' : ''}`}
+      className={`${storefrontClasses('shop-dialog')} ${view === 'cart' ? 'cart-sidebar' : ''}`}
       aria-labelledby="panel-title"
       onCancel={(event) => {
         event.preventDefault();
@@ -135,9 +126,6 @@ function ActiveShopPanel() {
             this visit.
           </p>
         )}
-        {view === 'checkout' && (
-          <CheckoutPanel onBack={() => changeView('cart')} />
-        )}
         {cartNotice && (view === 'cart' || view === 'wishlist') && (
           <p
             role="status"
@@ -176,7 +164,7 @@ function ActiveShopPanel() {
         )}
         {view === 'cart' && (
           <CartSidebar
-            onCheckout={() => changeView('checkout')}
+            onCheckout={() => navigate('/checkout')}
             onClose={close}
           />
         )}

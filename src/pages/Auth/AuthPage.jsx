@@ -67,7 +67,7 @@ export default function AuthPage({ mode = 'login' }) {
   const auth = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const redirect = ['/profile', '/?view=checkout', '/?view=cart'].includes(
+  const redirect = ['/profile', '/checkout', '/?view=cart'].includes(
     params.get('redirect'),
   )
     ? params.get('redirect')

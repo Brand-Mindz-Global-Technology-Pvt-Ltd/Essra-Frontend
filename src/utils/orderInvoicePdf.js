@@ -71,6 +71,22 @@ export function createInvoicePdf(order, fontBytes) {
     ].filter(Boolean))
       text(line);
   else text('Delivery address not recorded.');
+  if (order.billingAddress) {
+    section('Billing address');
+    const billing = order.billingAddress;
+    for (const line of [
+      billing.recipient || billing.name,
+      billing.line1 || billing.address,
+      billing.line2,
+      [billing.city, billing.region, billing.postalCode]
+        .filter(Boolean)
+        .join(', '),
+      billing.country,
+      billing.phone,
+      billing.email,
+    ].filter(Boolean))
+      text(line);
+  }
   section('Products ordered');
   const header = () => {
     ensure(10);

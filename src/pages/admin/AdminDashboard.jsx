@@ -10,7 +10,6 @@ import Orders from './Orders';
 import Offers from './Offers';
 import Enquiries from './Enquiries';
 import Blogs from './Blogs';
-import Settings from './Settings';
 import AdminAuthProvider from '@/components/admin/AdminAuthProvider';
 import { useAdminAuth } from '@/hooks/AdminAuthContext';
 import AdminLogin from './AdminLogin';
@@ -65,7 +64,6 @@ export function AdminWorkspace() {
     Offers: <Offers />,
     Enquiries: <Enquiries />,
     Blog: <Blogs />,
-    Settings: <Settings />,
   };
 
   return (

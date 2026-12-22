@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ChevronLeft,
   ChevronRight,
@@ -133,7 +133,7 @@ export default function ProductDetailsPage() {
 }
 function ProductOverview({ product }) {
   const { wishlist, addToCart, toggleWishlist } = useShop();
-  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const [index, setIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [busy, setBusy] = useState(false);
@@ -150,9 +150,7 @@ function ProductOverview({ product }) {
     try {
       const added = await addToCart(product.id, quantity);
       if (added && buyNow) {
-        const next = new URLSearchParams(params);
-        next.set('view', 'checkout');
-        setParams(next, { preventScrollReset: true });
+        navigate('/checkout');
       }
     } catch (error) {
       setPurchaseError(

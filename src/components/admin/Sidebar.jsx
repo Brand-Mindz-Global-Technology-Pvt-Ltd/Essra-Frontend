@@ -9,7 +9,6 @@ import {
   Grid2X2,
   Package,
   ShoppingCart,
-  SlidersHorizontal,
   Tag,
   MessageSquareText,
   FileText,
@@ -87,15 +86,6 @@ export default function Sidebar({ activePage, onNavigate, onBeforeLeave }) {
             </button>
           ))}
 
-          <button
-            className={adminClasses(
-              `bm-nav-link ${activePage === 'Settings' ? 'is-active' : ''}`,
-            )}
-            onClick={() => go('Settings')}
-          >
-            <SlidersHorizontal size={22} strokeWidth={1.9} />
-            <span>Settings</span>
-          </button>
         </nav>
 
         <div className={adminClasses('bm-sidebar-footer')}>

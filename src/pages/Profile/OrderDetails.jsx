@@ -53,6 +53,7 @@ export default function OrderDetails({ orderId, onBack }) {
   }, [state, orderId]);
   const data = state.id === orderId ? state.data : null;
   const address = data?.shippingAddress;
+  const billingAddress = data?.billingAddress;
   return (
     <div className="mt-5">
       <button
@@ -207,6 +208,24 @@ export default function OrderDetails({ orderId, onBack }) {
                   <p className="mt-3 text-sm text-body">
                     No delivery address is available for this order.
                   </p>
+                )}
+              </section>
+              <section className="rounded-xl border border-product-border bg-section-warm p-5">
+                <h4 className="flex items-center gap-2 font-semibold">
+                  <MapPin size={18} />
+                  Billing address
+                </h4>
+                {billingAddress ? (
+                  <address className="mt-4 text-sm leading-relaxed text-body not-italic">
+                    <p className="font-medium text-ink">{billingAddress.recipient || billingAddress.name}</p>
+                    <p>{billingAddress.line1 || billingAddress.address}</p>
+                    {billingAddress.line2 && <p>{billingAddress.line2}</p>}
+                    <p>{billingAddress.city}, {billingAddress.region} {billingAddress.postalCode}</p>
+                    <p>{billingAddress.country}</p>
+                    {billingAddress.phone && <p className="mt-2">{billingAddress.phone}</p>}
+                  </address>
+                ) : (
+                  <p className="mt-3 text-sm text-body">Same as shipping address.</p>
                 )}
               </section>
               <section className="rounded-xl border border-product-border bg-section-warm p-5">

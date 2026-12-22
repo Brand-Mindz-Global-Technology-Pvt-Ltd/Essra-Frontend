@@ -1,4 +1,4 @@
-/* Cart drawer styles are scoped so wishlist and checkout retain their layouts. */
+/* Cart drawer styles are scoped to the cart panel. */
 dialog.cart-sidebar {
   inset: 0 0 0 auto;
   margin: 0;

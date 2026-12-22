@@ -23,7 +23,6 @@ export default function useAdminData(resource, query = {}) {
         if (
           resource !== 'dashboard' &&
           resource !== 'profile' &&
-          resource !== 'settings' &&
           (!Array.isArray(data?.items) ||
             data.items.some(
               (item) =>

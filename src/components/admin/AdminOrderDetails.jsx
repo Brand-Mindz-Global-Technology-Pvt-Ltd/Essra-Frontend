@@ -59,6 +59,7 @@ export default function AdminOrderDetails({ orderId, customerId, onClose }) {
           currency: order.currency,
         }).format(value);
   const address = order?.shippingAddress;
+  const billingAddress = order?.billingAddress;
   async function download() {
     setDownloading(true);
     setDownloadError('');
@@ -142,6 +143,22 @@ export default function AdminOrderDetails({ orderId, customerId, onClose }) {
                 </address>
               ) : (
                 <p>Not recorded</p>
+              )}
+            </section>
+            <section className="rounded-xl border border-stone-200 p-4">
+              <h3 className="mb-3 text-lg font-semibold">Billing address</h3>
+              {billingAddress ? (
+                <address className="space-y-1 break-words not-italic">
+                  <p className="font-semibold">{billingAddress.recipient || billingAddress.name}</p>
+                  <p>{billingAddress.line1 || billingAddress.address}</p>
+                  {billingAddress.line2 && <p>{billingAddress.line2}</p>}
+                  <p>{billingAddress.city}, {billingAddress.region}</p>
+                  <p>{billingAddress.postalCode}</p>
+                  <p>{billingAddress.country}</p>
+                  <p>{billingAddress.phone}</p>
+                </address>
+              ) : (
+                <p>Same as shipping address.</p>
               )}
             </section>
           </div>

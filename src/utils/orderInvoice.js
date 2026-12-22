@@ -46,6 +46,25 @@ export function printOrderInvoice(order) {
         .filter(Boolean)
         .join(' · '),
     );
+  if (order.billingAddress) {
+    const billing = order.billingAddress;
+    add(
+      'p',
+      [
+        'Bill to:',
+        billing.recipient || billing.name,
+        billing.line1 || billing.address,
+        billing.line2,
+        billing.city,
+        billing.region,
+        billing.postalCode,
+        billing.country,
+        billing.phone,
+      ]
+        .filter(Boolean)
+        .join(' / '),
+    );
+  }
   const table = add('table', '');
   const row = (values) => {
     const tr = doc.createElement('tr');

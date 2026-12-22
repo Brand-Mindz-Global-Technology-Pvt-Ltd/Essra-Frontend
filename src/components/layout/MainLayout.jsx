@@ -9,6 +9,7 @@ import ScrollToTop from '@/components/common/ScrollToTop';
 export default function MainLayout() {
   const [params] = useSearchParams();
   const policyKey = params.get('policy');
+  if (params.get('view') === 'checkout') return <Navigate to="/checkout" replace />;
   const legacyPolicy = Object.hasOwn(policyPaths, policyKey)
     ? policyPaths[policyKey]
     : policyKey === 'retailer'
